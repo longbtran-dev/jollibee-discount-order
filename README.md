@@ -1,44 +1,68 @@
-# Fast Food Order & Discount Calculation Web App (jollibee-discount-order)
+# Đặt Hộ Jollibee Giá Rẻ, Chiết Khấu Cao (`longbtran.shop`)
 
-Giao diện web tĩnh hỗ trợ tính toán chiết khấu đơn hàng đồ ăn nhanh, tự động áp dụng ưu đãi theo bậc và xuất đơn gửi qua Zalo / Messenger.
+Ứng dụng web tĩnh (Static Web App) siêu nhẹ, tối ưu tốc độ 60fps trên Mobile & Desktop, hỗ trợ khách hàng xem thực đơn Jollibee chính hãng, tùy chỉnh Combo, tính chiết khấu tự động theo thời gian thực và sao chép đơn gửi nhanh qua **Zalo (`0985194873`)** hoặc **Facebook (`fb.com/trnblng`)**.
 
-> 🚀 **Demo Trực Tiếp:** [https://longbtran-dev.github.io/jollibee-discount-order/](https://longbtran-dev.github.io/jollibee-discount-order/)
+- **Website trực tiếp (Vercel):** [https://jollibee-discount-order.vercel.app](https://jollibee-discount-order.vercel.app)
+- **Tài liệu dành cho AI & Lập trình viên:**
+  - [`AGENTS.md`](AGENTS.md) / [`CLAUDE.md`](CLAUDE.md) — Quy tắc bắt buộc & ngữ cảnh chuẩn cho mọi AI Coding Agent.
+  - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Bản đồ kiến trúc từng module, luồng dữ liệu & các lưu ý kỹ thuật quan trọng.
+  - [`docs/PROJECT_STATE.md`](docs/PROJECT_STATE.md) — Trạng thái hiện tại, lịch sử nâng cấp gần nhất & danh sách ý tưởng dự kiến.
 
-## Tính Năng Nổi Bật
-- **Thực đơn trực quan & Tùy biến Combo**: Hiển thị danh mục món ăn, hỗ trợ đổi vị, upsize và tính giá tức thì theo thời gian thực.
-- **Báo giá tự động & Minh bạch**:
-  - Áp dụng chiết khấu theo bậc đơn hàng (mỗi 100.000đ giảm 15.000đ).
-  - Tự động miễn phí giao hàng cho đơn từ 200.000đ (tính trên giá gốc ban đầu).
-  - Phân loại đơn linh hoạt: Giao tận nơi (kèm địa chỉ) hoặc Ăn tại quán (không cần thông tin khách).
-- **Tạo đơn hàng 1 chạm**: Tự động soạn sẵn tin nhắn đơn hàng có cấu trúc để gửi qua Zalo hoặc Messenger.
-- **Hiệu ứng mượt mà & Siêu nhẹ (60fps)**:
-  - Tích hợp hiệu ứng pháo hoa chúc mừng (Canvas Confetti siêu nhẹ ~10KB) khi chốt đơn và khi đạt mốc Freeship.
-  - Hiệu ứng bay món ăn vào giỏ (Fly to Cart) và nảy giỏ hàng (Cart Bounce) tăng trải nghiệm xúc giác.
-  - Thanh tiến trình tích lũy nhận Freeship trực quan.
-- **Mobile First**: Giao diện tối ưu hoàn toàn cho thiết bị di động.
+---
 
-## Cấu Hình Hệ Thống (`config.js`)
-Các tham số cấu hình liên hệ và chính sách giá được đặt tại `config.js`:
+## Tính Năng Chính
+- **Thực đơn chuẩn Jollibee & Tùy chỉnh Combo thời gian thực:**
+  - Hỗ trợ tìm kiếm nhanh không dấu (VD: `ga gion`, `mi y`, `ban chay`), thanh danh mục có viên thuốc đỏ trượt mượt 60fps và kéo chuột ngang trên máy tính.
+  - Tùy chỉnh vị gà, đổi nước, upsize khoai/nước, thêm sốt và sửa lại cấu hình Combo ngay trong giỏ hàng.
+- **Tính chiết khấu & Phí giao hàng tự động, minh bạch:**
+  - **Giảm 15.000đ cho mỗi 100.000đ** tổng tiền gốc Jollibee (áp dụng cho đơn từ `100.000đ` trở lên).
+  - **Freeship tận nơi** cho đơn có tổng tiền gốc từ `200.000đ` (dưới `200.000đ` phí ship `10.000đ`; *Ăn tại quán* luôn `0đ` ship).
+  - Gợi ý thông minh *"Món bù đủ mốc 1 chạm"* ngay trong giỏ hàng khi khách còn thiếu ít tiền để chạm mốc giảm giá tiếp theo.
+- **Hai hình thức nhận đơn chuẩn quy trình App Jollibee:**
+  - **Giao Tận Nơi:** Nhập `Họ *`, `Tên *` (tách 2 ô cùng hàng chuẩn App Jollibee), `Số điện thoại *`, `Địa chỉ nhận hàng *`.
+  - **Ăn Tại Quán / Tới Lấy:** Nhập `Họ *`, `Tên *`, `Số điện thoại *` và chọn giờ nhận qua **Vòng cuộn thời gian (`09:00 – 21:00`)** tự động chặn các giờ đã qua và đảm bảo tối thiểu **30 phút** chuẩn bị đơn.
+- **Trung tâm Thông tin & Uy tín (`InfoModal` 3 tab mượt 60fps):**
+  - Tab **Hướng Dẫn & Video** (tự động nhúng YouTube / Shorts / MP4 khi dán link vào `config.js`), **Feedback 5★** từ khách cũ và **Chính Sách** đặt hộ.
+- **Bảo mật & Chống sao chép giao diện:**
+  - Cấu hình đầy đủ HTTP Security Headers (`X-Frame-Options: DENY`, `Content-Security-Policy`, `HSTS`) trong `vercel.json` chống nhúng `iframe` lừa đảo.
+  - Chặn `F12`, `Ctrl+Shift+I/J/C`, `Ctrl+U`, `Ctrl+S`, chuột phải & kéo ảnh, nhưng vẫn giữ nguyên quyền chuột phải / nhấn giữ **Dán (Paste)** trong các ô nhập liệu của khách.
+
+---
+
+## Tùy Chỉnh Nhanh Cho Chủ Shop (`config.js`)
+Mọi thông tin liên hệ, chữ chạy đầu trang, thứ tự ưu tiên món, nhãn *Bán chạy*, link video hướng dẫn, đánh giá khách hàng và chính sách đều tập trung tại file duy nhất [`config.js`](config.js):
+
 ```javascript
 window.JOLLIBEE_CONFIG = {
-  shopName: "Dịch Vụ Đặt Đồ Ăn Giảm Giá",
-  shopSubtitle: "Chiết khấu cao - Đặt nhanh qua Zalo & Facebook",
-  zaloPhone: "0900000000",
-  zaloLink: "https://zalo.me/0900000000",
-  facebookMessengerUrl: "https://m.me/",
-  hotline: "0900.000.000",
+  shopName: "longbtran.shop - Đặt Hộ Jollibee Giá Rẻ",
+  zaloPhone: "0985194873",
+  zaloLink: "https://zalo.me/0985194873",
+  facebookUrl: "https://www.facebook.com/trnblng",
+  facebookMessengerUrl: "https://m.me/trnblng",
+  hotline: "0985194873",
+  enableContentProtection: true, // Đổi thành false khi chủ shop cần mở F12 tự kiểm tra
   discountStep: 100000,
   discountPerStep: 15000,
   freeshipThreshold: 200000,
-  standardShippingFee: 10000
+  standardShippingFee: 10000,
+  guideVideoUrl: "" // Dán link YouTube / Shorts / .mp4 vào đây là web tự hiện video hướng dẫn
 };
 ```
 
-## Chạy Kiểm Thử
-Dự án tích hợp sẵn 26 bài kiểm thử tự động với Node.js test runner:
-```bash
-node --test tests/*.test.js
-```
+---
 
-## Triển Khai
-Đây là ứng dụng web tĩnh thuần túy (Static Web App), có thể triển khai miễn phí vĩnh viễn qua GitHub Pages, Vercel, Netlify hoặc máy chủ Nginx.
+## Phát Triển & Kiểm Thử
+Dự án không sử dụng `node_modules` để giữ kho mã nguồn gọn nhẹ tuyệt đối.
+
+1. **Biên dịch CSS tĩnh (khi sửa giao diện / class Tailwind):**
+   ```powershell
+   npx --yes tailwindcss@3.4.17 -c tailwind.config.js -i css/input.css -o css/tailwind.min.css --minify
+   ```
+2. **Chạy toàn bộ bộ kiểm thử tự động (Node.js >= 20):**
+   ```powershell
+   node --test tests/*.test.js
+   ```
+3. **Xem trước tại máy cục bộ (khi cần):**
+   ```powershell
+   python -m http.server 8080
+   ```

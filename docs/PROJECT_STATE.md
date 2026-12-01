@@ -1,0 +1,50 @@
+# Trạng Thái Dự Án & Bàn Giao Giữa Các Phiên (`docs/PROJECT_STATE.md`)
+
+> **Hướng dẫn cho mọi AI Agent:** Đọc tệp này đầu tiên khi bắt đầu phiên mới để nắm ngay trạng thái mới nhất của dự án. Sau khi hoàn thành bất kỳ thay đổi nào, hãy cập nhật lại mục **1. Snapshot Hiện Tại** và ghi thêm 1 dòng ngắn gọn vào đầu mục **2. Nhật Ký Thay Đổi Gần Nhất** trước khi commit!
+
+---
+
+## 1. Snapshot Hiện Tại
+- **Cập nhật lần cuối:** `2026-12-01`
+- **Nhánh triển khai:** `master` (tự động deploy lên Vercel `https://jollibee-discount-order.vercel.app`)
+- **Phiên bản Cache-Busting hiện hành:**
+  - `css/tailwind.min.css?v=3.4` (`index.html`)
+  - `config.js?v=3.6` & `js/app.js?v=3.6` (`index.html`)
+  - `cart-drawer.js?v=3.3` (`js/app.js`) & `time-picker.js?v=3.3` (`js/components/cart-drawer.js`)
+- **Trạng thái kiểm thử:** **100% PASS** (`node --test tests/*.test.js` — 13 bộ test bao gồm kiểm thử đồng bộ tài liệu `tests/docs_sync.test.js`).
+- **Thông tin vận hành đang cấu hình (`config.js`):**
+  - Shop: `longbtran.shop - Đặt Hộ Jollibee Giá Rẻ`
+  - SĐT / Zalo / Hotline: `0985194873` | Facebook: `https://www.facebook.com/trnblng`
+  - Giảm giá: `-15.000đ` mỗi `100.000đ` tiền gốc (đơn tối thiểu `100.000đ`) | Freeship đơn gốc từ `200.000đ` (dưới `200.000đ` ship `10.000đ`, ăn tại quán `0đ`).
+  - Giờ hoạt động nhận đơn ăn tại quán: `09:00 – 21:00` (giờ Việt Nam, chuẩn bị đơn tối thiểu `30 phút`).
+  - Bảo vệ chống F12 / chuột phải: **Đang bật** (`enableContentProtection: true`).
+  - Video hướng dẫn (`guideVideoUrl`): Đang để trống `""` chờ chủ shop quay video xong dán link YouTube / Shorts / MP4 vào là tự hiển thị.
+
+---
+
+## 2. Nhật Ký Thay Đổi Gần Nhất (Mới Nhất Ở Trên)
+- **`2026-12-01` — Hệ thống Tài liệu Đa-AI & Tự động đồng bộ (`AGENTS.md`, `CLAUDE.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/PROJECT_STATE.md`, `tests/docs_sync.test.js`):** Thiết lập bộ tài liệu chuẩn giúp chuyển đổi mượt giữa mọi AI (Claude, Cursor, Codex, Antigravity...) và giữa các phiên mà không mất ngữ cảnh; thêm test tự động cảnh báo khi thêm module mới hoặc đổi cấu hình nhưng quên cập nhật docs.
+- **`2026-11-27` (`823d514`) — Bảo mật HTTP Headers & Chống F12 thông minh (`vercel.json`, `js/protection.js`, `config.js`):** Bổ sung `X-Frame-Options: DENY`, `Content-Security-Policy` (`frame-ancestors 'none'`), `HSTS`, `nosniff` chống nhúng iframe giả mạo; chặn `F12`, `Ctrl+Shift+I/J/C/K`, `Ctrl+U`, `Ctrl+S`, kéo ảnh và chuột phải trên nền trang nhưng vẫn cho phép chuột phải / nhấn giữ **Dán (Paste)** trong `<input>` & `<textarea>`.
+- **`2026-11-27` (`cc41835`, `3fcea14`) — Thanh danh mục trượt mượt 60fps & Cuộn rAF chuẩn đích (`js/app.js`, `css/input.css`):** Thêm viên thuốc đỏ `#category-tab-indicator` lướt mượt giữa các nút danh mục; chuyển cuộn ngang & cuộn dọc sang `requestAnimationFrame` hoạt động mượt kể cả khi Windows tắt hiệu ứng hệ điều hành và chặn sự kiện `scrollend` sớm không cắt ngang hành trình cuộn (sai số `0px` trên cả 8 danh mục).
+- **`2026-11-27` (`49fd1cb`) — Khung giờ hoạt động Jollibee `09:00 – 21:00` (`js/components/time-picker.js`):** Điều chỉnh vòng cuộn giờ nhận món *Ăn Tại Quán* đúng lịch `09:00 – 21:00` (nếu khách vào xem trước `09:00` sáng thì tính `+30p/+45p/+60p` từ mốc mở cửa `09:00` → `09:30`, `09:45`, `10:00`).
+- **`2026-11-27` (`60df111`) — Sửa lỗi giao diện Mobile nút Lên đầu trang đè thanh Giỏ hàng (`index.html`):** Neo `#btn-scroll-top` vào bên trong `#floating-cart-bar` (`bottom-full mb-3`) để tự động nâng/hạ đồng bộ theo `env(safe-area-inset-bottom)` khi thanh địa chỉ Chrome/Safari iOS thu gọn.
+- **`2026-11-27` (`0360f67`) — Khắc phục triệt để lệch tâm Vòng cuộn thời gian (`js/components/time-picker.js`):** Tách viền khỏi khung cuộn `200px`, dùng `<div role="option">` và cuộn rAF khóa đúng tâm `80px..120px`, chặn 100% giờ/phút đã qua.
+- **`2026-11-26` (`609ee34`..`114b045`) — Marquee liên tục, Liên hệ Zalo/FB & InfoModal 3 tab (`index.html`, `js/components/info-modal.js`, `images/zalo-icon.svg`):** Thêm dòng thông báo chạy liên tục đầu trang (không dừng khi rê chuột), logo Zalo vector chuẩn chính thức, cụm nút Zalo/Facebook và hộp thoại 3 tab *Hướng Dẫn • Feedback 5★ • Chính Sách* chuyển tab tại chỗ 60fps.
+- **`2026-11-26` (`77034db`..`8ccf339`) — Tối ưu chuyển đổi Giỏ hàng & Thực đơn:** Đổi danh mục đầu thành *"Combo Bán Chạy Nhất"* ưu tiên combo nhóm (`158` Cặp Đôi Ăn Ý lên đầu), bắt buộc khách chọn *Giao Tận Nơi / Ăn Tại Quán* trong giỏ, tách 2 ô `Họ` – `Tên` ngang hàng chuẩn App Jollibee và thêm nút cuộn nhanh lên đầu trang.
+
+---
+
+## 3. Ý Tưởng Đang Chờ Quyết Định (Backlog Gợi Ý — Chưa Triển Khai)
+Các ý tưởng đã đề xuất cho chủ shop tham khảo (chỉ triển khai khi chủ shop yêu cầu):
+1. **Open Graph Thumbnail (`og:image`) & Favicon thương hiệu:** Tạo ảnh banner xem trước đẹp mắt và icon trình duyệt để khi gửi link `longbtran.shop` qua Zalo / Facebook hiển thị khung preview chuyên nghiệp.
+2. **Nhãn trạng thái hoạt động trực tiếp (`🟢 Đang mở nhận đơn` / `🌙 Nhận đơn đặt trước sáng mai`):** Hiển thị rõ trạng thái đóng/mở `09:00 – 21:00` cho cả khách chọn *Giao Tận Nơi* vào đêm khuya.
+3. **Mã QR chuyển khoản VietQR tĩnh tự điền số tiền thực trả:** Tạo ảnh QR tự khớp số tiền sau chiết khấu ngay bước chốt đơn (tùy quy trình thu tiền trước hay kiểm tra chi nhánh trước của chủ shop).
+4. **Đặt lại đơn cũ 1 chạm & Chia sẻ link giỏ hàng nhóm:** Lưu 3 đơn gần nhất trong `localStorage` và mã hóa giỏ hàng qua URL để nhóm bạn/văn phòng gom đơn chung đạt mốc Freeship 200k–300k.
+
+---
+
+## 4. Mẫu Ghi Chép Khi Kết Thúc Phiên Mới
+Mỗi khi hoàn tất một yêu cầu mới, AI Agent ghi thêm vào đầu mục **2. Nhật Ký Thay Đổi Gần Nhất** theo mẫu:
+```markdown
+- **`YYYY-MM-DD` (`<commit-ngắn-nếu-có>`) — <Tên tóm tắt thay đổi> (`<các-file-chính>`):** <Mô tả ngắn gọn 1–2 câu về hành vi mới hoặc lỗi đã sửa>.
+```
