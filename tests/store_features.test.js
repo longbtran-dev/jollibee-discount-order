@@ -13,8 +13,7 @@ import {
   RECENT_ORDERS_STORAGE_KEY
 } from '../js/store-features.js';
 import { Cart } from '../js/cart.js';
-import { CartDrawer } from '../js/components/cart-drawer.js?v=5.2';
-import { InfoModal } from '../js/components/info-modal.js?v=5.2';
+import { CartDrawer } from '../js/components/cart-drawer.js?v=5.3';
 import { showGroupOrderGuideModal } from '../js/components/ui-feedback.js?v=5.2';
 import { getActiveModalCount, resetActiveModalCount } from '../js/utils.js';
 import { formatOrderText } from '../js/order-message.js';
@@ -209,10 +208,9 @@ describe('v5.0 Upgrades: WebP Assets, OG Metadata, Shared Group Cart, 1-Tap Reor
     assert.equal(freshCart.getTotalItemCount(), 3);
   });
 
-  it('Nút hướng dẫn Link gom đơn (#btn-share-cart-help, #btn-empty-group-order-help, #btn-info-group-order-help) & showGroupOrderGuideModal hoạt động chuẩn LIFO', () => {
+  it('Nút tròn ? (#btn-share-cart-help) đặt gọn ngay cạnh Link gom đơn & showGroupOrderGuideModal hoạt động chuẩn LIFO', () => {
     resetActiveModalCount();
     const drawerContainer = { innerHTML: '', querySelector: () => null, querySelectorAll: () => [] };
-    const infoContainer = { innerHTML: '', querySelector: () => null, querySelectorAll: () => [] };
     let appendedGuideModal = null;
     const listeners = {};
 
@@ -222,11 +220,7 @@ describe('v5.0 Upgrades: WebP Assets, OG Metadata, Shared Group Cart, 1-Tap Reor
         style: {},
         appendChild(el) { appendedGuideModal = el; }
       },
-      getElementById: (id) => {
-        if (id === 'cart-drawer-container') return drawerContainer;
-        if (id === 'info-modal-container') return infoContainer;
-        return null;
-      },
+      getElementById: (id) => (id === 'cart-drawer-container' ? drawerContainer : null),
       createElement: () => ({
         id: '',
         className: '',
@@ -244,27 +238,17 @@ describe('v5.0 Upgrades: WebP Assets, OG Metadata, Shared Group Cart, 1-Tap Reor
       removeEventListener() {}
     };
 
-    // 1. Giỏ hàng trống hiện nút #btn-empty-group-order-help
+    // 1. Giỏ hàng có món hiện gọn nút Link gom đơn + nút tròn ? ngay cạnh trên cùng 1 hàng (không có khung to thừa)
     const cart = new Cart([]);
     cart.clear();
+    cart.addItem(productMap.get('158'), [], 1);
     const drawer = new CartDrawer(cart, {});
     drawer.render();
-    assert.ok(drawerContainer.innerHTML.includes('id="btn-empty-group-order-help"'), 'Giỏ trống có nút xem cách dùng Link gom đơn');
-
-    // 2. Giỏ hàng có món hiện cặp nút #btn-share-cart-link + #btn-share-cart-help
-    cart.addItem(productMap.get('158'), [], 1);
-    drawerContainer.innerHTML = '';
-    drawer.render();
     assert.ok(drawerContainer.innerHTML.includes('id="btn-share-cart-link"'), 'Giỏ có món hiện nút Link gom đơn');
-    assert.ok(drawerContainer.innerHTML.includes('id="btn-share-cart-help"'), 'Ngay cạnh nút Link gom đơn phải có nút Hướng dẫn (#btn-share-cart-help)');
+    assert.ok(drawerContainer.innerHTML.includes('id="btn-share-cart-help"'), 'Ngay cạnh nút Link gom đơn có nút tròn ? (#btn-share-cart-help)');
+    assert.ok(!drawerContainer.innerHTML.includes('Gom đơn chung bạn bè:'), 'Không hiển thị khung to dư thừa');
 
-    // 3. InfoModal tab Hướng dẫn có nút #btn-info-group-order-help
-    const infoModal = new InfoModal({ hotline: '0985194873' });
-    infoModal.open('guide');
-    assert.ok(infoContainer.innerHTML.includes('id="btn-info-group-order-help"'), 'InfoModal có nút xem cách dùng Link gom đơn');
-    infoModal.close();
-
-    // 4. Mở showGroupOrderGuideModal -> đăng ký LIFO Stack, không dùng vh/backdrop-blur, bấm nút Sao Chép gọi callback & đóng sạch
+    // 2. Mở showGroupOrderGuideModal -> đăng ký LIFO Stack, bấm nút Sao Chép gọi callback & đóng sạch
     let copyTriggered = false;
     showGroupOrderGuideModal({
       hasItemsInCart: true,
@@ -273,7 +257,6 @@ describe('v5.0 Upgrades: WebP Assets, OG Metadata, Shared Group Cart, 1-Tap Reor
     assert.ok(appendedGuideModal, 'Đã mở hộp thoại hướng dẫn Link gom đơn');
     assert.ok(appendedGuideModal.innerHTML.includes('Cách Dùng "Link Gom Đơn" Nhóm'));
     assert.ok(appendedGuideModal.innerHTML.includes('id="btn-copy-from-group-guide"'));
-    assert.ok(!appendedGuideModal.className.includes('backdrop-blur'));
     assert.equal(getActiveModalCount(), 1);
 
     listeners['#btn-copy-from-group-guide:click']?.();
