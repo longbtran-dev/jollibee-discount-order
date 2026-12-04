@@ -1420,7 +1420,7 @@ export class GuideVideoPlayer {
 
               <!-- Phiên bản Điện thoại / Tablet (< 1024px): Hàng nút 9 bước đặt ngay trên màn hình video để bấm xem không cần cuộn trang -->
               <div class="lg:hidden px-2.5 py-1.5 bg-gray-950/90 border-y border-gray-800">
-                <div id="guide-steps-strip" class="mouse-drag-scroll flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="tablist" aria-label="Chọn bước trong video hướng dẫn">
+                <div id="guide-steps-strip" class="mouse-drag-scroll relative flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="tablist" aria-label="Chọn bước trong video hướng dẫn">
                   ${mobileStepPillsHtml}
                 </div>
               </div>
@@ -1489,7 +1489,7 @@ export class GuideVideoPlayer {
                   <span>Lộ trình 9 bước chi tiết</span>
                   <span class="text-[#d71920]">Bấm để chuyển bước</span>
                 </div>
-                <div id="guide-desktop-playlist" class="grid grid-cols-1 gap-1 max-h-[250px] overflow-y-auto pr-0.5">
+                <div id="guide-desktop-playlist" class="relative grid grid-cols-1 gap-1 max-h-[250px] overflow-y-auto overscroll-contain pr-0.5">
                   ${desktopPlaylistHtml}
                 </div>
               </div>
@@ -1615,7 +1615,7 @@ export class GuideVideoPlayer {
     }
 
     this._syncDeviceModeButtons();
-    this._renderCurrentSceneAndPhase(true);
+    this._renderCurrentSceneAndPhase(true, { scrollStepListIfNeeded: true });
     this.play();
     return this;
   }
@@ -1745,7 +1745,7 @@ export class GuideVideoPlayer {
     }
   }
 
-  _renderCurrentSceneAndPhase(triggerTap = false) {
+  _renderCurrentSceneAndPhase(triggerTap = false, { scrollStepListIfNeeded = false } = {}) {
     const scene = GUIDE_VIDEO_SCENES[this.sceneIdx] || GUIDE_VIDEO_SCENES[0];
     const beat = getSceneBeatMeta(this.sceneIdx, this.phase, this.config);
 
@@ -1800,13 +1800,23 @@ export class GuideVideoPlayer {
         }`;
       });
 
-      const strip = this.rootEl?.querySelector?.('#guide-steps-strip');
-      if (strip && activeBtnEl && strip.scrollWidth > strip.clientWidth && typeof activeBtnEl.offsetLeft === 'number') {
-        const targetLeft = activeBtnEl.offsetLeft - (strip.clientWidth - activeBtnEl.offsetWidth) / 2;
-        if (typeof strip.scrollTo === 'function') {
-          strip.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
-        } else {
-          strip.scrollLeft = Math.max(0, targetLeft);
+      if (scrollStepListIfNeeded) {
+        const strip = this.rootEl?.querySelector?.('#guide-steps-strip');
+        if (
+          strip &&
+          activeBtnEl &&
+          typeof strip.getBoundingClientRect === 'function' &&
+          typeof activeBtnEl.getBoundingClientRect === 'function'
+        ) {
+          const stripRect = strip.getBoundingClientRect();
+          const btnRect = activeBtnEl.getBoundingClientRect();
+          if (stripRect.width > 0 && btnRect.width > 0) {
+            if (btnRect.left < stripRect.left) {
+              strip.scrollLeft = Math.max(0, (strip.scrollLeft || 0) - (stripRect.left - btnRect.left) - 8);
+            } else if (btnRect.right > stripRect.right) {
+              strip.scrollLeft = (strip.scrollLeft || 0) + (btnRect.right - stripRect.right) + 8;
+            }
+          }
         }
       }
     }
@@ -1829,10 +1839,25 @@ export class GuideVideoPlayer {
         }
       });
 
-      const playlist = this.rootEl?.querySelector?.('#guide-desktop-playlist');
-      if (playlist && activeDesktopBtn && playlist.scrollHeight > playlist.clientHeight && typeof activeDesktopBtn.offsetTop === 'number') {
-        const targetTop = activeDesktopBtn.offsetTop - (playlist.clientHeight - activeDesktopBtn.offsetHeight) / 2;
-        playlist.scrollTop = Math.max(0, targetTop);
+      // Chỉ cuộn vừa đủ khi bước được chọn bị che khuất một phần (tuyệt đối không dùng offsetTop trần khiến nhảy xuống cuối danh sách!)
+      if (scrollStepListIfNeeded) {
+        const playlist = this.rootEl?.querySelector?.('#guide-desktop-playlist');
+        if (
+          playlist &&
+          activeDesktopBtn &&
+          typeof playlist.getBoundingClientRect === 'function' &&
+          typeof activeDesktopBtn.getBoundingClientRect === 'function'
+        ) {
+          const listRect = playlist.getBoundingClientRect();
+          const btnRect = activeDesktopBtn.getBoundingClientRect();
+          if (listRect.height > 0 && btnRect.height > 0) {
+            if (btnRect.top < listRect.top) {
+              playlist.scrollTop = Math.max(0, (playlist.scrollTop || 0) - (listRect.top - btnRect.top) - 4);
+            } else if (btnRect.bottom > listRect.bottom) {
+              playlist.scrollTop = (playlist.scrollTop || 0) + (btnRect.bottom - listRect.bottom) + 4;
+            }
+          }
+        }
       }
     }
 
@@ -1885,7 +1910,7 @@ export class GuideVideoPlayer {
     this.phase = 0;
     this.sceneElapsedMs = 0;
     this._lastTs = null;
-    this._renderCurrentSceneAndPhase(true);
+    this._renderCurrentSceneAndPhase(true, { scrollStepListIfNeeded: true });
     if (keepPlaying) {
       this.play();
     } else {
@@ -1924,7 +1949,7 @@ export class GuideVideoPlayer {
         this.sceneIdx = (this.sceneIdx + 1) % GUIDE_VIDEO_SCENES.length;
         this.phase = 0;
         this.sceneElapsedMs = 0;
-        this._renderCurrentSceneAndPhase(true);
+        this._renderCurrentSceneAndPhase(true, { scrollStepListIfNeeded: true });
       }
 
       this._rafId = window.requestAnimationFrame(tick);

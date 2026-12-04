@@ -375,6 +375,77 @@ describe('InfoModal (Guide Video, Customer Reviews & Policies)', () => {
     player.destroy();
   });
 
+  it('danh sách 9 bước trên Máy tính (#guide-desktop-playlist) không bị nhảy xuống cuối khi bấm vào các bước đang hiển thị (Step 1..5)', () => {
+    const playlistEl = {
+      scrollTop: 0,
+      getBoundingClientRect() {
+        // Mô phỏng playlist nằm ở tọa độ y = 340px bên trong InfoModal, cao 250px (340..590)
+        return { top: 340, bottom: 590, left: 0, right: 320, width: 320, height: 250 };
+      }
+    };
+
+    const desktopStepBtns = GUIDE_VIDEO_SCENES.map((_, idx) => ({
+      dataset: { guideDesktopStep: String(idx) },
+      className: '',
+      // Giả lập offsetTop lớn theo modal (340 + idx * 42) — nguyên nhân từng gây lỗi nhảy xuống cuối nếu dùng offsetTop trần!
+      offsetTop: 340 + idx * 42,
+      offsetHeight: 38,
+      getBoundingClientRect() {
+        const top = 340 + idx * 42 - playlistEl.scrollTop;
+        return { top, bottom: top + 38, left: 0, right: 320, width: 320, height: 38 };
+      },
+      querySelector() { return { className: '' }; },
+      addEventListener() {}
+    }));
+
+    const rootEl = {
+      querySelector(sel) {
+        if (sel === '#guide-desktop-playlist') return playlistEl;
+        if (sel === '#guide-player-stage') return { innerHTML: '', querySelector: () => null, querySelectorAll: () => [] };
+        return null;
+      },
+      querySelectorAll(sel) {
+        if (sel === '[data-guide-desktop-step]') return desktopStepBtns;
+        return [];
+      }
+    };
+
+    let rafCb = null;
+    global.window = {
+      innerWidth: 1280,
+      addEventListener() {},
+      removeEventListener() {},
+      requestAnimationFrame(cb) { rafCb = cb; return 1; },
+      cancelAnimationFrame() { rafCb = null; }
+    };
+
+    const player = new GuideVideoPlayer(rootEl, { hotline: '0985194873' }).mount();
+    assert.equal(playlistEl.scrollTop, 0, 'Mới mở ở Bước 1 phải giữ nguyên scrollTop = 0');
+
+    // Bấm lại Bước 1, Bước 2, Bước 3, Bước 4, Bước 5 (đều nằm trọn trong [340..590]) -> scrollTop tuyệt đối KHÔNG nhảy!
+    for (const stepIdx of [0, 1, 2, 3, 4, 0]) {
+      player.goToScene(stepIdx, true);
+      assert.equal(playlistEl.scrollTop, 0, `Bấm vào Bước ${stepIdx + 1} đang nhìn thấy rõ không được làm nhảy danh sách`);
+    }
+
+    // Nếu người dùng tự cuộn danh sách xuống xem trước (VD: scrollTop = 100) trong khi Bước 1 chuyển nhịp phase 0 -> 1 -> không giật lại!
+    playlistEl.scrollTop = 100;
+    for (let t = 1000; t <= 3500; t += 100) {
+      rafCb?.(t);
+    }
+    assert.equal(playlistEl.scrollTop, 100, 'Chuyển nhịp phụ đề bên trong cùng 1 bước không được tự ý kéo cuộn danh sách');
+
+    // Bấm sang Bước 9 (nằm khuất ở đáy: 340 + 8*42 = 676..714 > 590 khi scrollTop = 0) -> chỉ cuộn vừa đủ lộ Bước 9
+    playlistEl.scrollTop = 0;
+    player.goToScene(8, true);
+    assert.ok(playlistEl.scrollTop > 100 && playlistEl.scrollTop < 140, 'Bấm bước khuất dưới đáy cuộn vừa khít lộ bước đó');
+
+    // Từ Bước 9 bấm quay về Bước 1 -> tự cuộn mượt về 0
+    player.goToScene(0, true);
+    assert.equal(playlistEl.scrollTop, 0, 'Quay về Bước 1 cuộn gọn về đầu danh sách');
+    player.destroy();
+  });
+
   it('startLiveMainPageTour soi sáng trực tiếp 6 bước trên giao diện chính mà không khóa cuộn trang (lockScroll: false)', () => {
     resetActiveModalCount();
     const bodyClasses = new Set();
