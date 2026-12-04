@@ -19,7 +19,7 @@ import {
   IconFacebook,
   IconShare2,
   IconHelpCircle
-} from '../icons.js?v=5.2';
+} from '../icons.js?v=6.0';
 
 /**
  * Hiển thị thông báo Toast nhỏ gọn, tự đóng và đạt chuẩn A11y
@@ -28,8 +28,10 @@ import {
  */
 export function showToast(message, type = 'info') {
   if (typeof document === 'undefined' || typeof document.createElement !== 'function') return;
-  const existing = document.getElementById('cart-toast');
+  const existing = typeof document.getElementById === 'function' ? document.getElementById('cart-toast') : null;
   if (existing) existing.remove();
+  const undoExisting = typeof document.getElementById === 'function' ? document.getElementById('global-undo-toast') : null;
+  if (undoExisting) undoExisting.remove();
 
   const toast = document.createElement('div');
   toast.id = 'cart-toast';
@@ -81,8 +83,10 @@ export function showToast(message, type = 'info') {
 export function showUndoToast(message, onUndo) {
   if (typeof document === 'undefined' || typeof document.createElement !== 'function') return;
 
-  const existing = document.getElementById('global-undo-toast');
+  const existing = typeof document.getElementById === 'function' ? document.getElementById('global-undo-toast') : null;
   if (existing) existing.remove();
+  const statusExisting = typeof document.getElementById === 'function' ? document.getElementById('cart-toast') : null;
+  if (statusExisting) statusExisting.remove();
 
   const toast = document.createElement('div');
   toast.id = 'global-undo-toast';
@@ -344,7 +348,7 @@ export function showOrderCopiedModal({ zaloLink = 'https://zalo.me/0985194873', 
   `;
 
   document.body.appendChild(modal);
-  const panelEl = modal.querySelector('#app-order-copied-panel');
+  const panelEl = modal.querySelector?.('#app-order-copied-panel') || null;
   const releaseFocusTrap = trapFocusInModal(panelEl || modal);
 
   let isClosed = false;
@@ -353,18 +357,18 @@ export function showOrderCopiedModal({ zaloLink = 'https://zalo.me/0985194873', 
     isClosed = true;
     unregisterOpenModal('order-copied-modal');
     releaseFocusTrap();
-    modal.classList.add('opacity-0', 'transition-opacity', 'duration-150');
-    setTimeout(() => modal.remove(), 150);
+    modal.classList?.add('opacity-0', 'transition-opacity', 'duration-150');
+    setTimeout(() => modal.remove?.(), 150);
   };
 
   registerOpenModal('order-copied-modal', close);
 
-  modal.querySelector('#btn-close-order-copied')?.addEventListener('click', close);
+  modal.querySelector?.('#btn-close-order-copied')?.addEventListener('click', close);
 
   let isDownOnBackdrop = false;
-  modal.addEventListener('mousedown', (e) => { isDownOnBackdrop = e.target === modal; });
-  modal.addEventListener('touchstart', (e) => { isDownOnBackdrop = e.target === modal; }, { passive: true });
-  modal.addEventListener('click', (e) => {
+  modal.addEventListener?.('mousedown', (e) => { isDownOnBackdrop = e.target === modal; });
+  modal.addEventListener?.('touchstart', (e) => { isDownOnBackdrop = e.target === modal; }, { passive: true });
+  modal.addEventListener?.('click', (e) => {
     if (isDownOnBackdrop && e.target === modal) close();
     isDownOnBackdrop = false;
   });

@@ -73,14 +73,70 @@ export function prefersReducedMotion() {
 }
 
 /**
- * Kiểm tra định dạng số điện thoại di động Việt Nam (10 chữ số, bắt đầu bằng 03, 05, 07, 08, 09)
+ * Chuẩn hóa số điện thoại Việt Nam từ dạng quốc tế (+84, 84) hoặc có dấu cách/chấm/gạch ngang về dạng 10 số 0xxxxxxxxx
+ * @param {string} phone
+ * @returns {string}
+ */
+export function sanitizeVietnamesePhone(phone) {
+  if (!phone) return '';
+  let cleaned = String(phone).trim().replace(/[\s.\-()]/g, '');
+  if (cleaned.startsWith('+840') && cleaned.length === 13) {
+    cleaned = '0' + cleaned.slice(4);
+  } else if (cleaned.startsWith('+84')) {
+    cleaned = '0' + cleaned.slice(3);
+  } else if (/^84[35789][0-9]{8}$/.test(cleaned)) {
+    cleaned = '0' + cleaned.slice(2);
+  }
+  return cleaned;
+}
+
+/**
+ * Kiểm tra định dạng số điện thoại di động Việt Nam (10 chữ số, bắt đầu bằng 03, 05, 07, 08, 09; hỗ trợ cả +84/dấu gạch)
  * @param {string} phone
  * @returns {boolean}
  */
 export function isValidVietnamesePhone(phone) {
   if (!phone) return false;
-  const cleanPhone = String(phone).replace(/\s+/g, '');
+  const cleanPhone = sanitizeVietnamesePhone(phone);
   return /^(0)(3|5|7|8|9)[0-9]{8}$/.test(cleanPhone);
+}
+
+/**
+ * Phản hồi xúc giác vi mô (Micro-Haptic) an toàn trên thiết bị di động có hỗ trợ
+ * @param {number|number[]} [pattern=10]
+ * @returns {boolean}
+ */
+export function triggerHaptic(pattern = 10) {
+  if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return false;
+  try {
+    return Boolean(navigator.vibrate(pattern));
+  } catch {
+    return false;
+  }
+}
+
+const boundImageErrorDocs = new WeakSet();
+
+/**
+ * Đăng ký trình nghe lỗi tải ảnh toàn cục ở pha Capture (thay thế hoàn toàn inline onerror=... để tuân thủ CSP script-src-attr 'none')
+ * @param {Document} [doc]
+ */
+export function bindGlobalImageFallback(doc = typeof document !== 'undefined' ? document : null) {
+  if (!doc || typeof doc !== 'object' || typeof doc.addEventListener !== 'function') return;
+  if (boundImageErrorDocs.has(doc)) return;
+  boundImageErrorDocs.add(doc);
+
+  doc.addEventListener('error', (e) => {
+    const img = e?.target;
+    if (!img || img.tagName !== 'IMG') return;
+    if (img.dataset?.fallbackApplied === '1') return;
+    if (img.dataset) img.dataset.fallbackApplied = '1';
+    if (img.src !== FALLBACK_FOOD_IMAGE) {
+      img.src = FALLBACK_FOOD_IMAGE;
+    }
+    img.classList?.add('is-loaded');
+    img.parentElement?.classList?.remove('skeleton-shimmer');
+  }, true);
 }
 
 /**
@@ -105,6 +161,7 @@ export function debounce(fn, delay = 200) {
 // ============================================================================
 let activeModalCount = 0;
 const openModalStack = []; // [{ id: string, onEscape: Function, lockScroll: boolean }]
+const focusTrapStack = []; // Ngăn xếp Focus Trap để chỉ lớp Modal trên cùng bắt phím Tab
 let boundEscDoc = null;
 
 function syncBodyOverflowClass() {
@@ -196,6 +253,7 @@ export function getActiveModalCount() {
 export function resetActiveModalCount() {
   activeModalCount = 0;
   openModalStack.length = 0;
+  focusTrapStack.length = 0;
   if (boundEscDoc && typeof boundEscDoc.removeEventListener === 'function') {
     boundEscDoc.removeEventListener('keydown', handleGlobalEscape);
   }
@@ -203,7 +261,7 @@ export function resetActiveModalCount() {
 }
 
 /**
- * Tiện ích bẫy tiêu điểm bàn phím (Focus Trap) bên trong Modal/Drawer và khôi phục Focus khi đóng
+ * Tiện ích bẫy tiêu điểm bàn phím (Focus Trap) bên trong Modal/Drawer theo ngăn xếp LIFO và khôi phục Focus khi đóng
  * @param {HTMLElement} modalEl
  * @param {object} [options]
  * @param {boolean} [options.autoFocus=true]
@@ -219,7 +277,8 @@ export function trapFocusInModal(modalEl, { autoFocus = true } = {}) {
     return () => {};
   }
 
-  const previousFocused = document.activeElement;
+  const targetDoc = document;
+  const previousFocused = targetDoc.activeElement;
   const focusableSelector =
     'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -230,6 +289,9 @@ export function trapFocusInModal(modalEl, { autoFocus = true } = {}) {
       return false;
     });
 
+  const trapEntry = { modalEl };
+  focusTrapStack.push(trapEntry);
+
   if (autoFocus) {
     const initialList = getFocusable();
     if (initialList.length > 0 && typeof initialList[0].focus === 'function') {
@@ -238,27 +300,53 @@ export function trapFocusInModal(modalEl, { autoFocus = true } = {}) {
   }
 
   const onKeyDown = (e) => {
-    if (!e || e.key !== 'Tab') return;
+    if (!e || e.key !== 'Tab' || e._focusTrapped) return;
+    // Nếu có một lớp Modal khác vừa mở đè lên trên, nhường quyền bẫy phím Tab cho lớp trên cùng
+    if (focusTrapStack.length > 0 && focusTrapStack[focusTrapStack.length - 1] !== trapEntry) {
+      return;
+    }
+
     const focusables = getFocusable();
     if (focusables.length === 0) return;
 
+    e._focusTrapped = true;
     const first = focusables[0];
     const last = focusables[focusables.length - 1];
+    const activeEl = targetDoc.activeElement;
+    const isInside = typeof modalEl.contains === 'function'
+      ? modalEl.contains(activeEl)
+      : focusables.includes(activeEl);
 
-    if (e.shiftKey && document.activeElement === first) {
+    if (!isInside) {
+      if (typeof e.preventDefault === 'function') e.preventDefault();
+      const target = e.shiftKey ? last : first;
+      if (typeof target.focus === 'function') target.focus();
+      return;
+    }
+
+    if (e.shiftKey && activeEl === first) {
       if (typeof e.preventDefault === 'function') e.preventDefault();
       if (typeof last.focus === 'function') last.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
+    } else if (!e.shiftKey && activeEl === last) {
       if (typeof e.preventDefault === 'function') e.preventDefault();
       if (typeof first.focus === 'function') first.focus();
     }
   };
 
   modalEl.addEventListener('keydown', onKeyDown);
+  if (typeof targetDoc.addEventListener === 'function') {
+    targetDoc.addEventListener('keydown', onKeyDown);
+  }
 
   return () => {
+    const idx = focusTrapStack.indexOf(trapEntry);
+    if (idx !== -1) focusTrapStack.splice(idx, 1);
+
     if (typeof modalEl.removeEventListener === 'function') {
       modalEl.removeEventListener('keydown', onKeyDown);
+    }
+    if (typeof targetDoc.removeEventListener === 'function') {
+      targetDoc.removeEventListener('keydown', onKeyDown);
     }
     if (previousFocused && typeof previousFocused.focus === 'function') {
       try {

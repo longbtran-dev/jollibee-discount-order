@@ -7,7 +7,6 @@
 import {
   escapeHtml,
   safeImageUrl,
-  FALLBACK_FOOD_IMAGE,
   registerOpenModal,
   unregisterOpenModal,
   trapFocusInModal
@@ -21,8 +20,8 @@ import {
   IconFacebook,
   IconPhone,
   IconCheckCircle
-} from '../icons.js?v=5.2';
-import { GuideVideoPlayer, startLiveMainPageTour } from './guide-video-player.js?v=5.4';
+} from '../icons.js?v=6.0';
+import { GuideVideoPlayer, startLiveMainPageTour } from './guide-video-player.js?v=6.0';
 
 const TAB_ORDER = ['guide', 'reviews', 'policy'];
 
@@ -291,7 +290,7 @@ export class InfoModal {
       const ratingCount = Math.min(5, Math.max(1, Number(r.rating) || 5));
       const itemStars = Array.from({ length: ratingCount }, () => IconStar('w-3 h-3 text-amber-400')).join('');
       const optionalImgHtml = r.image
-        ? `<img src="${safeImageUrl(r.image)}" alt="Feedback của ${escapeHtml(r.author || 'khách hàng')}" loading="lazy" class="mt-2.5 rounded-xl border border-gray-200 max-h-56 object-contain bg-gray-50" onerror="this.onerror=null; this.src='${FALLBACK_FOOD_IMAGE}'">`
+        ? `<img src="${safeImageUrl(r.image)}" alt="Feedback của ${escapeHtml(r.author || 'khách hàng')}" loading="lazy" class="mt-2.5 rounded-xl border border-gray-200 max-h-56 object-contain bg-gray-50">`
         : '';
 
       return `

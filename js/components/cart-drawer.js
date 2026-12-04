@@ -6,34 +6,35 @@
  * - Kích thước vùng chạm >= 36px (chuẩn Mobile A11y) & độ tương phản WCAG AA
  * - Hỗ trợ nút "Đổi món" cho Combo ngay trong giỏ & Gợi ý "Món Bù Đủ Mốc 1 Chạm"
  */
-import { formatOrderText, formatCurrency } from '../order-message.js?v=5.2';
+import { formatOrderText, formatCurrency } from '../order-message.js?v=6.0';
 import { bindMouseDragScroll } from '../mouse-drag-scroll.js';
 import {
   copyToClipboard,
   escapeHtml,
   safeImageUrl,
-  FALLBACK_FOOD_IMAGE,
+  sanitizeVietnamesePhone,
   isValidVietnamesePhone,
+  triggerHaptic,
   registerOpenModal,
   unregisterOpenModal,
   trapFocusInModal,
   debounce
 } from '../utils.js';
-import { fireOrderCelebration, animateNumberTicker } from '../effects.js?v=5.2';
+import { fireOrderCelebration, animateNumberTicker } from '../effects.js?v=6.0';
 import {
   showToast as uiShowToast,
   showConfirmDialog as uiShowConfirmDialog,
   showCopyFallbackModal as uiShowCopyFallbackModal,
   showOrderCopiedModal as uiShowOrderCopiedModal,
   showGroupOrderGuideModal as uiShowGroupOrderGuideModal
-} from './ui-feedback.js?v=5.2';
-import { getPickupDate, isPickupTimeValid, openTimeWheelPicker } from './time-picker.js?v=5.2';
+} from './ui-feedback.js?v=6.0';
+import { getPickupDate, isPickupTimeValid, openTimeWheelPicker } from './time-picker.js?v=6.0';
 import {
   getStoreOperatingStatus,
   buildSharedCartUrl,
   getRecentOrders,
   saveRecentOrderSnapshot
-} from '../store-features.js?v=5.2';
+} from '../store-features.js?v=6.0';
 import {
   IconShoppingBag,
   IconX,
@@ -56,7 +57,7 @@ import {
   IconRotateCcw,
   IconMoon,
   IconHelpCircle
-} from '../icons.js?v=5.2';
+} from '../icons.js?v=6.0';
 
 export const CUSTOMER_STORAGE_KEY = 'jb_customer_info';
 
@@ -83,6 +84,9 @@ export class CartDrawer {
     this.containerId = 'cart-drawer-container';
     this._isOpen = false;
     this._releaseFocusTrap = null;
+    this._isCopyingOrder = false;
+    this._isSharingLink = false;
+    this._shareLinkResetTimer = null;
     this.lastValidationError = null;
 
     this.customerInfo = {
@@ -205,6 +209,8 @@ export class CartDrawer {
       unregisterOpenModal('cart-drawer');
     }
     this._setFloatingCartBarHidden(false);
+    clearTimeout(this._shareLinkResetTimer);
+    this._shareLinkResetTimer = null;
     this._renderedFormMode = null;
     this._renderedUpsellIdsSig = null;
     this._lastOrderTypeSig = null;
@@ -421,8 +427,7 @@ export class CartDrawer {
         return `
           <div class="flex-shrink-0 w-44 bg-white/95 border border-amber-200 rounded-xl p-2 flex items-center gap-2 shadow-sm">
             <img src="${imgUrl}" alt="${safeName}" width="36" height="36" draggable="false"
-              class="w-9 h-9 rounded-lg object-contain bg-amber-50/60 p-0.5 flex-shrink-0"
-              onerror="this.onerror=null; this.src='${FALLBACK_FOOD_IMAGE}'">
+              class="w-9 h-9 rounded-lg object-contain bg-amber-50/60 p-0.5 flex-shrink-0">
             <div class="min-w-0 flex-1">
               <div class="text-[11px] font-bold text-gray-800 truncate" title="${safeName}">${safeName}</div>
               <div class="flex items-center justify-between gap-1 mt-0.5">
@@ -678,10 +683,12 @@ export class CartDrawer {
           <button type="button" class="btn-cart-img-preview cursor-zoom-in relative group w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-amber-50/60 p-1 border border-amber-100 flex-shrink-0 overflow-hidden flex items-center justify-center self-start mt-0.5 focus:outline-none active:scale-95 transition" 
             data-img="${safeThumb}" 
             data-name="${escapedItemName}" 
-            data-price="${item.unitPrice}" 
+            data-price="${item.unitPrice}"
+            data-desc="${escapeHtml(item.description || item.optionsText || '')}"
+            data-is-combo="${item.isCombo ? 'true' : 'false'}"
             aria-label="Phóng to ảnh ${escapedItemName}"
             title="Nhấn để xem ảnh phóng to">
-            <img src="${safeThumb}" alt="${escapedItemName}" width="56" height="56" class="w-full h-full object-contain transform group-hover:scale-105 transition" onerror="this.onerror=null; this.src='${FALLBACK_FOOD_IMAGE}'">
+            <img src="${safeThumb}" alt="${escapedItemName}" width="56" height="56" class="w-full h-full object-contain transform group-hover:scale-105 transition">
           </button>
         ` : ''}
 
@@ -1043,6 +1050,8 @@ export class CartDrawer {
         const previewBtn = existingRow.querySelector?.('.btn-cart-img-preview');
         if (previewBtn && previewBtn.dataset) {
           previewBtn.dataset.price = String(item.unitPrice);
+          previewBtn.dataset.desc = item.description || item.optionsText || '';
+          previewBtn.dataset.isCombo = item.isCombo ? 'true' : 'false';
         }
 
         const nextOptionsSig = this._getItemOptionsSignature(item);
@@ -1223,13 +1232,12 @@ export class CartDrawer {
                     return `
                       <div class="flex items-center gap-2.5 p-2.5 rounded-2xl bg-amber-50/50 hover:bg-amber-50 border border-amber-200/80 transition">
                         <img src="${safeImageUrl(prod.image)}" alt="${escapeHtml(prod.name)}" width="48" height="48"
-                          class="w-12 h-12 rounded-xl bg-white p-1 border border-amber-100 object-contain flex-shrink-0"
-                          onerror="this.onerror=null; this.src='${FALLBACK_FOOD_IMAGE}'">
+                          class="w-12 h-12 rounded-xl bg-white p-1 border border-amber-100 object-contain flex-shrink-0">
                         <div class="flex-1 min-w-0">
                           <p class="font-extrabold text-xs text-gray-900 truncate">${escapeHtml(prod.name)}</p>
                           <div class="flex items-baseline gap-1.5 mt-0.5">
                             <span class="text-xs font-black text-[#d71920]">${formatCurrency(finalP)}</span>
-                            ${disc > 0 ? `<span class="text-[10px] text-gray-400 line-through font-semibold">${formatCurrency(orig)}</span>` : ''}
+                            ${disc > 0 ? `<span class="text-[10px] text-gray-500 line-through font-semibold">${formatCurrency(orig)}</span>` : ''}
                           </div>
                         </div>
                         <button type="button" data-id="${escapeHtml(prod.id)}"
@@ -1295,7 +1303,7 @@ export class CartDrawer {
 
         <!-- Items List -->
         <div class="bg-white rounded-2xl border border-gray-200 p-3.5 shadow-sm">
-          <div class="flex items-center justify-between gap-2 pb-2 border-b border-gray-100 mb-1">
+          <div class="flex flex-wrap items-center justify-between gap-2 gap-y-1.5 pb-2 border-b border-gray-100 mb-1">
             <span id="cart-selected-count-label" class="text-xs font-bold text-gray-600 uppercase tracking-wider whitespace-nowrap">Món đã chọn (${this.cart.getTotalItemCount()})</span>
             ${items.length > 0 ? `
               <div class="flex items-center gap-1 flex-shrink-0">
@@ -1461,7 +1469,13 @@ export class CartDrawer {
     if (firstEl && firstEl.value !== undefined) this.customerInfo.firstName = firstEl.value;
 
     const phoneEl = document.getElementById('customer-phone');
-    if (phoneEl && phoneEl.value !== undefined) this.customerInfo.phone = phoneEl.value;
+    if (phoneEl && phoneEl.value !== undefined) {
+      const normalized = sanitizeVietnamesePhone(phoneEl.value);
+      this.customerInfo.phone = normalized || phoneEl.value;
+      if (normalized && isValidVietnamesePhone(normalized) && phoneEl.value !== normalized) {
+        phoneEl.value = normalized;
+      }
+    }
 
     const addrEl = document.getElementById('customer-address');
     if (addrEl && addrEl.value !== undefined) this.customerInfo.address = addrEl.value;
@@ -1555,6 +1569,18 @@ export class CartDrawer {
       }
     });
 
+    panel.addEventListener('focusout', (e) => {
+      const target = e.target;
+      if (target && target.id === 'customer-phone' && target.value) {
+        const normalized = sanitizeVietnamesePhone(target.value);
+        if (normalized && normalized !== target.value) {
+          target.value = normalized;
+          this.customerInfo.phone = normalized;
+          this._saveCustomerInfoToStorage();
+        }
+      }
+    });
+
     panel.addEventListener('click', async (e) => {
       const target = e.target;
       if (!target || typeof target.closest !== 'function') return;
@@ -1603,14 +1629,24 @@ export class CartDrawer {
         return;
       }
 
-      // 2. Xem ảnh phóng to món trong giỏ
+      // 2. Xem ảnh phóng to món trong giỏ (tính chuẩn giá đặt hộ sau chiết khấu bậc 100k)
       const previewBtn = target.closest('.btn-cart-img-preview');
       if (previewBtn) {
         const img = previewBtn.dataset.img;
         const name = previewBtn.dataset.name;
-        const price = Number(previewBtn.dataset.price) || 0;
+        const origPrice = Number(previewBtn.dataset.price) || 0;
+        const proxyDisc = origPrice >= 100000 ? Math.floor(origPrice / 100000) * 15000 : 0;
+        const description = previewBtn.dataset.desc || '';
+        const isCombo = previewBtn.dataset.isCombo === 'true';
         if (this.imageModal && img) {
-          this.imageModal.open({ title: name, image: img, price });
+          this.imageModal.open({
+            title: name,
+            image: img,
+            description,
+            price: origPrice - proxyDisc,
+            originalPrice: origPrice,
+            isCombo
+          });
         }
         return;
       }
@@ -1678,16 +1714,44 @@ export class CartDrawer {
         return;
       }
 
-      // 7. Chia sẻ Link giỏ hàng nhóm (?cart=...) & Nút xem Hướng dẫn gom đơn
+      // 7. Chia sẻ Link giỏ hàng nhóm (?cart=...) & Nút xem Hướng dẫn gom đơn (chống bấm đúp + phản hồi "Đã chép!" tại chỗ)
       const copyShareLinkNow = async () => {
+        if (this._isSharingLink) return;
         const currentItems = this.cart.getItems();
         if (currentItems.length === 0) return;
-        const shareUrl = buildSharedCartUrl(currentItems);
-        const copied = await copyToClipboard(shareUrl);
-        if (copied) {
-          this.showToast('🔗 Đã sao chép link giỏ hàng nhóm! Gửi cho bạn bè để cùng chọn thêm món gom Freeship nhé.', 'success');
-        } else {
-          this.showCopyFallbackModal(shareUrl);
+
+        this._isSharingLink = true;
+        const shareBtnEl = typeof document !== 'undefined' && typeof document.getElementById === 'function'
+          ? document.getElementById('btn-share-cart-link')
+          : null;
+        if (shareBtnEl) shareBtnEl.disabled = true;
+
+        try {
+          const shareUrl = buildSharedCartUrl(currentItems);
+          const copied = await copyToClipboard(shareUrl);
+          if (copied) {
+            triggerHaptic(12);
+            if (shareBtnEl) {
+              clearTimeout(this._shareLinkResetTimer);
+              shareBtnEl.innerHTML = `${IconCheckCircle('w-3 h-3 text-emerald-700')}<span>Đã chép!</span>`;
+              shareBtnEl.classList?.add('bg-emerald-100', 'border-emerald-400', 'text-emerald-900');
+              this._shareLinkResetTimer = setTimeout(() => {
+                const liveBtn = typeof document !== 'undefined' && typeof document.getElementById === 'function'
+                  ? document.getElementById('btn-share-cart-link')
+                  : null;
+                if (liveBtn) {
+                  liveBtn.innerHTML = `${IconShare2('w-3 h-3 text-[#d71920]')}<span>Link gom đơn</span>`;
+                  liveBtn.classList?.remove('bg-emerald-100', 'border-emerald-400', 'text-emerald-900');
+                }
+              }, 1600);
+            }
+            this.showToast('🔗 Đã sao chép link giỏ hàng nhóm! Gửi cho bạn bè để cùng chọn thêm món gom Freeship nhé.', 'success');
+          } else {
+            this.showCopyFallbackModal(shareUrl);
+          }
+        } finally {
+          if (shareBtnEl) shareBtnEl.disabled = false;
+          this._isSharingLink = false;
         }
       };
 
@@ -1721,38 +1785,49 @@ export class CartDrawer {
         return;
       }
 
-      // 9. Sao chép nội dung đơn hàng & lưu vào lịch sử Đặt lại đơn cũ 1 chạm
-      if (target.closest('#btn-copy-order')) {
+      // 9. Sao chép nội dung đơn hàng & lưu vào lịch sử Đặt lại đơn cũ 1 chạm (chống bấm đúp bất đồng bộ)
+      const copyOrderBtn = target.closest('#btn-copy-order');
+      if (copyOrderBtn) {
+        if (this._isCopyingOrder) return;
         this._saveFormInputs();
         if (!this.validateForm()) return;
 
-        fireOrderCelebration();
-        const itemsNow = this.cart.getItems();
-        const pricing = this.cart.getTotals(this.orderType, this.config);
-        const opStatus = getStoreOperatingStatus();
-        const orderText = formatOrderText(
-          this.customerInfo,
-          itemsNow,
-          pricing,
-          this.orderType,
-          { isAfterHoursPreOrder: opStatus.isAfterHours }
-        );
+        this._isCopyingOrder = true;
+        copyOrderBtn.disabled = true;
+        try {
+          this.customerInfo.phone = sanitizeVietnamesePhone(this.customerInfo.phone) || this.customerInfo.phone;
+          const itemsNow = this.cart.getItems();
+          const pricing = this.cart.getTotals(this.orderType, this.config);
+          const opStatus = getStoreOperatingStatus();
+          const orderText = formatOrderText(
+            this.customerInfo,
+            itemsNow,
+            pricing,
+            this.orderType,
+            { isAfterHoursPreOrder: opStatus.isAfterHours }
+          );
 
-        saveRecentOrderSnapshot(itemsNow, this.orderType, pricing);
-        if (typeof this.onRecentOrdersUpdated === 'function') {
-          this.onRecentOrdersUpdated();
-        }
+          saveRecentOrderSnapshot(itemsNow, this.orderType, pricing);
+          if (typeof this.onRecentOrdersUpdated === 'function') {
+            this.onRecentOrdersUpdated();
+          }
 
-        const success = await copyToClipboard(orderText);
-        if (success) {
-          this.showToast('Đã sao chép nội dung đơn hàng! Bạn có thể dán gửi cho shop.', 'success');
-          uiShowOrderCopiedModal({
-            zaloLink: this.config?.zaloLink || 'https://zalo.me/0985194873',
-            facebookUrl: this.config?.facebookUrl || 'https://www.facebook.com/trnblng',
-            hotline: this.config?.hotline || '0985194873'
-          });
-        } else {
-          this.showCopyFallbackModal(orderText);
+          const success = await copyToClipboard(orderText);
+          triggerHaptic([12, 30, 15]);
+          fireOrderCelebration();
+          if (success) {
+            this.showToast('Đã sao chép nội dung đơn hàng! Bạn có thể dán gửi cho shop.', 'success');
+            uiShowOrderCopiedModal({
+              zaloLink: this.config?.zaloLink || 'https://zalo.me/0985194873',
+              facebookUrl: this.config?.facebookUrl || 'https://www.facebook.com/trnblng',
+              hotline: this.config?.hotline || '0985194873'
+            });
+          } else {
+            this.showCopyFallbackModal(orderText);
+          }
+        } finally {
+          copyOrderBtn.disabled = false;
+          this._isCopyingOrder = false;
         }
       }
     });

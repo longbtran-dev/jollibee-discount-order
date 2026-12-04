@@ -2,28 +2,30 @@
  * Khởi tạo và điều phối giao diện ứng dụng chính
  */
 import { Cart } from './cart.js';
-import { ComboModal } from './components/combo-modal.js?v=5.2';
-import { CartDrawer } from './components/cart-drawer.js?v=5.3';
-import { ImageModal } from './components/image-modal.js?v=5.2';
-import { InfoModal } from './components/info-modal.js?v=5.4';
-import { showToast, showUndoToast, showConfirmDialog } from './components/ui-feedback.js?v=5.2';
-import { formatCurrency } from './order-message.js?v=5.2';
+import { ComboModal } from './components/combo-modal.js?v=6.0';
+import { CartDrawer } from './components/cart-drawer.js?v=6.0';
+import { ImageModal } from './components/image-modal.js?v=6.0';
+import { InfoModal } from './components/info-modal.js?v=6.0';
+import { showToast, showUndoToast, showConfirmDialog } from './components/ui-feedback.js?v=6.0';
+import { formatCurrency } from './order-message.js?v=6.0';
 import { bindMouseDragScroll } from './mouse-drag-scroll.js';
 import {
   getStoreOperatingStatus,
   decodeSharedCartParam,
   getRecentOrders,
   applyRecentOrderToCart
-} from './store-features.js?v=5.2';
+} from './store-features.js?v=6.0';
 import {
   escapeHtml,
   safeImageUrl,
-  FALLBACK_FOOD_IMAGE,
+  bindGlobalImageFallback,
+  getActiveModalCount,
+  triggerHaptic,
   normalizeVietnamese,
   formatDescriptionHtml,
   debounce
 } from './utils.js';
-import { IconSliders, IconClock, IconPlus, IconMinus, IconSearch, IconZoomIn, IconFlame, IconRotateCcw } from './icons.js?v=5.2';
+import { IconSliders, IconClock, IconPlus, IconMinus, IconSearch, IconZoomIn, IconFlame, IconRotateCcw } from './icons.js?v=6.0';
 import {
   flyToCart,
   bounceCartBadge,
@@ -31,7 +33,7 @@ import {
   runViewTransition,
   staggerAnimateCards,
   animateNumberTicker
-} from './effects.js?v=5.2';
+} from './effects.js?v=6.0';
 import { initContentProtection } from './protection.js';
 
 /**
@@ -117,6 +119,28 @@ export class JollibeeApp {
     this._globalEventsBound = false;
     this._loadedImageSet = new Set();
     this._hoursIntervalId = null;
+    this._boundSyncHours = null;
+    this._boundGlobalShortcut = null;
+  }
+
+  destroy() {
+    if (this._hoursIntervalId) {
+      clearInterval(this._hoursIntervalId);
+      this._hoursIntervalId = null;
+    }
+    if (this._menuAbortController) {
+      this._menuAbortController.abort();
+      this._menuAbortController = null;
+    }
+    if (this._boundSyncHours) {
+      if (typeof document !== 'undefined') document.removeEventListener?.('visibilitychange', this._boundSyncHours);
+      if (typeof window !== 'undefined') window.removeEventListener?.('focus', this._boundSyncHours);
+      this._boundSyncHours = null;
+    }
+    if (this._boundGlobalShortcut && typeof document !== 'undefined') {
+      document.removeEventListener?.('keydown', this._boundGlobalShortcut);
+      this._boundGlobalShortcut = null;
+    }
   }
 
   setOrderType(type, updateDrawer = true) {
@@ -373,16 +397,27 @@ export class JollibeeApp {
     if (this._menuAbortController) {
       this._menuAbortController.abort();
     }
-    this._menuAbortController = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timeoutId = this._menuAbortController
-      ? setTimeout(() => this._menuAbortController.abort(), 8000)
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    this._menuAbortController = controller;
+    let timedOut = false;
+    const timeoutId = controller
+      ? setTimeout(() => {
+          timedOut = true;
+          controller.abort();
+        }, 8000)
       : null;
 
     try {
-      const fetchOpts = this._menuAbortController ? { signal: this._menuAbortController.signal } : {};
+      const fetchOpts = controller ? { signal: controller.signal } : {};
       const response = await fetch('data/menu.json?v=5.1', fetchOpts);
+      if (controller && this._menuAbortController !== controller) {
+        return false;
+      }
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
+      if (controller && this._menuAbortController !== controller) {
+        return false;
+      }
       if (!data || !Array.isArray(data.categories)) {
         throw new Error('Cấu trúc data/menu.json không hợp lệ');
       }
@@ -396,6 +431,10 @@ export class JollibeeApp {
       });
       return true;
     } catch (err) {
+      // Nếu request bị hủy bởi lần gọi loadMenu() mới hơn (không phải do hết 8s timeout), thoát êm ái không xóa giao diện!
+      if (err?.name === 'AbortError' && !timedOut && this._menuAbortController !== controller) {
+        return false;
+      }
       console.error('Lỗi nạp thực đơn:', err);
       const tabsEl = document.getElementById('category-tabs');
       if (tabsEl) tabsEl.innerHTML = '';
@@ -706,6 +745,7 @@ export class JollibeeApp {
       if (searchInput && searchInput.value && searchInput.value.trim() !== '') {
         searchInput.value = '';
         document.getElementById('clear-search-btn')?.classList.add('hidden');
+        document.getElementById('search-kbd-hint')?.classList.remove('opacity-0');
         this.renderMenuSections('');
         targetSection = document.getElementById(`section-${slug}`);
       }
@@ -1039,6 +1079,7 @@ export class JollibeeApp {
     if (product.is_combo) {
       this.comboModal.open(product, (configuredProduct, selectedOptions) => {
         this.cart.addItem(configuredProduct, selectedOptions, 1);
+        triggerHaptic(10);
         this.updateFloatingCart();
         this.syncProductCardControls();
         this.cartDrawer.render();
@@ -1047,6 +1088,7 @@ export class JollibeeApp {
       });
     } else {
       this.cart.addItem(product, [], 1);
+      triggerHaptic(10);
       this.updateFloatingCart();
       this.syncProductCardControls();
       this.cartDrawer.render();
@@ -1173,8 +1215,7 @@ export class JollibeeApp {
                   width="112"
                   height="112"
                   ${imgLoadingAttr}
-                  class="menu-food-img${isAlreadyLoaded ? ' is-loaded' : ''} w-full h-full object-contain"
-                  onerror="this.onerror=null; this.src='${FALLBACK_FOOD_IMAGE}'; this.classList.add('is-loaded');">
+                  class="menu-food-img${isAlreadyLoaded ? ' is-loaded' : ''} w-full h-full object-contain">
                 ${isCombo ? `
                   <span class="absolute top-1 left-1 bg-[#d71920] text-white text-[9px] font-black px-1.5 py-0.5 rounded-md shadow-sm uppercase tracking-wide">
                     Combo
@@ -1320,6 +1361,7 @@ export class JollibeeApp {
     if (isCombo) {
       this.comboModal.open(product, (configuredProduct, selectedOptions) => {
         this.cart.addItem(configuredProduct, selectedOptions, 1);
+        triggerHaptic(10);
         this.updateFloatingCart();
         this.syncProductCardControls();
         bounceCartBadge(document.getElementById('floating-cart-badge'));
@@ -1336,6 +1378,7 @@ export class JollibeeApp {
       });
     } else {
       this.cart.addItem(product, [], 1);
+      triggerHaptic(10);
       this.updateFloatingCart();
       this.syncProductCardControls();
       const badgeEl = document.getElementById('floating-cart-badge');
@@ -1474,19 +1517,73 @@ export class JollibeeApp {
     const clearBtn = document.getElementById('clear-search-btn');
     const menuSectionsEl = document.getElementById('menu-sections-container');
 
-    // Chốt chặn dự phòng toàn cục: nếu bất kỳ thẻ <img> nào lỗi mạng thì tự thay bằng FALLBACK_FOOD_IMAGE
-    document.addEventListener(
-      'error',
-      e => {
-        const img = e.target;
-        if (img && String(img.tagName || '').toUpperCase() === 'IMG' && img.src !== FALLBACK_FOOD_IMAGE) {
-          img.src = FALLBACK_FOOD_IMAGE;
-          img.classList?.add('is-loaded');
-          img.parentElement?.classList?.remove('skeleton-shimmer');
+    // Chốt chặn dự phòng toàn cục: nếu bất kỳ thẻ <img> nào lỗi mạng thì tự thay bằng FALLBACK_FOOD_IMAGE (0 inline onerror)
+    bindGlobalImageFallback(document);
+
+    // Tự động cập nhật ngay huy hiệu giờ mở cửa khi người dùng quay lại tab sau khi khóa máy / chuyển ứng dụng
+    this._boundSyncHours = () => {
+      if (typeof document === 'undefined' || !document.hidden) {
+        this.syncStoreHoursBadge();
+      }
+    };
+    document.addEventListener?.('visibilitychange', this._boundSyncHours);
+    if (typeof window !== 'undefined') {
+      window.addEventListener?.('focus', this._boundSyncHours);
+    }
+
+    const syncSearchAffordances = (val) => {
+      const kbdHint = document.getElementById('search-kbd-hint');
+      if (val) {
+        clearBtn?.classList.remove('hidden');
+        kbdHint?.classList.add('opacity-0');
+      } else {
+        clearBtn?.classList.add('hidden');
+        kbdHint?.classList.remove('opacity-0');
+      }
+    };
+
+    // Phím tắt nhanh trên máy tính: nhấn "/" hoặc Ctrl+K / Cmd+K để nhảy vào ô tìm món, Escape để xóa nhanh từ khóa
+    this._boundGlobalShortcut = (e) => {
+      if (!e || getActiveModalCount() > 0) return;
+      const liveSearchInput = document.getElementById('menu-search-input');
+      if (!liveSearchInput) return;
+
+      const isCtrlOrCmdK = (e.ctrlKey || e.metaKey) && !e.altKey && String(e.key || '').toLowerCase() === 'k';
+      const activeTag = String(e.target?.tagName || '').toUpperCase();
+      const isEditableTarget =
+        activeTag === 'INPUT' ||
+        activeTag === 'TEXTAREA' ||
+        activeTag === 'SELECT' ||
+        Boolean(e.target?.isContentEditable);
+
+      if (isCtrlOrCmdK || (e.key === '/' && !isEditableTarget && !e.ctrlKey && !e.metaKey && !e.altKey)) {
+        const wasEmpty = !liveSearchInput.value;
+        e.preventDefault?.();
+        liveSearchInput.focus?.();
+        liveSearchInput.select?.();
+        if (e.key === '/' && wasEmpty) {
+          setTimeout(() => {
+            if (liveSearchInput.value === '/') {
+              liveSearchInput.value = '';
+              syncSearchAffordances('');
+            }
+          }, 0);
         }
-      },
-      true
-    );
+        return;
+      }
+
+      if (e.key === 'Escape' && (e.target === liveSearchInput || document.activeElement === liveSearchInput)) {
+        if (liveSearchInput.value) {
+          e.preventDefault?.();
+          liveSearchInput.value = '';
+          syncSearchAffordances('');
+          this.transitionMenuFilter('');
+        } else {
+          liveSearchInput.blur?.();
+        }
+      }
+    };
+    document.addEventListener?.('keydown', this._boundGlobalShortcut);
 
     // Gỡ hiệu ứng Shimmer & ghi nhớ URL ảnh đã nạp xong để không bao giờ chớp lại khi lọc tìm kiếm
     menuSectionsEl?.addEventListener(
@@ -1518,11 +1615,7 @@ export class JollibeeApp {
       if (quickSearchChip) {
         const kw = quickSearchChip.dataset.quickSearch || '';
         if (searchInput) searchInput.value = kw;
-        if (kw) {
-          clearBtn?.classList.remove('hidden');
-        } else {
-          clearBtn?.classList.add('hidden');
-        }
+        syncSearchAffordances(kw);
         this.transitionMenuFilter(kw);
         return;
       }
@@ -1530,7 +1623,7 @@ export class JollibeeApp {
       // Nút đặt lại tìm kiếm (đồng bộ ẩn nút Xóa)
       if (target.closest('#btn-reset-search')) {
         if (searchInput) searchInput.value = '';
-        clearBtn?.classList.add('hidden');
+        syncSearchAffordances('');
         this.transitionMenuFilter('');
         return;
       }
@@ -1582,11 +1675,7 @@ export class JollibeeApp {
 
     searchInput?.addEventListener('input', e => {
       const val = e.target.value;
-      if (val) {
-        clearBtn?.classList.remove('hidden');
-      } else {
-        clearBtn?.classList.add('hidden');
-      }
+      syncSearchAffordances(val);
       debouncedSearch(val);
     });
 
@@ -1595,7 +1684,7 @@ export class JollibeeApp {
         searchInput.value = '';
         searchInput.focus();
       }
-      clearBtn.classList.add('hidden');
+      syncSearchAffordances('');
       this.transitionMenuFilter('');
     });
   }

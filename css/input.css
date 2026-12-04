@@ -2,7 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Chống tràn ngang nhưng không chặn position: sticky */
+/* Chống tràn ngang nhưng không chặn position: sticky; cố định rãnh thanh cuộn chống giật ngang khi mở Modal */
+html {
+  scrollbar-gutter: stable;
+}
 html, body {
   overflow-x: clip;
   width: 100%;

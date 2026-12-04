@@ -7,7 +7,7 @@
  * - Tích hợp ngăn xếp LIFO Modal Stack & Focus Trap an toàn
  */
 import { registerOpenModal, unregisterOpenModal, trapFocusInModal } from '../utils.js';
-import { IconClock, IconX, IconCheck } from '../icons.js?v=5.2';
+import { IconClock, IconX, IconCheck } from '../icons.js?v=6.0';
 
 const OPEN_HOUR = 9;
 const LAST_PICKUP_HOUR = 21;
@@ -236,7 +236,7 @@ export function openTimeWheelPicker({ initialValue = '', onSelect, nowProvider =
 
   const wheelItemClasses = (type, selected) =>
     `time-wheel-${type}-item w-full flex items-center justify-center cursor-pointer select-none transition-colors duration-100 ${
-      selected ? 'text-xl font-black text-[#d71920]' : 'text-base font-bold text-gray-400 hover:text-gray-700'
+      selected ? 'text-xl font-black text-[#d71920]' : 'text-base font-bold text-gray-500 hover:text-gray-800'
     }`;
 
   const quickButtonClasses = (selected) =>
@@ -338,14 +338,15 @@ export function openTimeWheelPicker({ initialValue = '', onSelect, nowProvider =
     if (changed) {
       wheel.values = [...values];
       if (values.length === 0) {
-        col.innerHTML = `${spacer}<div style="height: ${ITEM_HEIGHT}px; line-height: ${ITEM_HEIGHT}px;" class="w-full flex items-center justify-center text-xs font-bold text-gray-400">--</div>${spacer}`;
+        col.innerHTML = `${spacer}<div style="height: ${ITEM_HEIGHT}px; line-height: ${ITEM_HEIGHT}px;" class="w-full flex items-center justify-center text-xs font-bold text-gray-500">--</div>${spacer}`;
+        col.removeAttribute?.('aria-activedescendant');
       } else {
         col.innerHTML =
           spacer +
           values
             .map(
               value => `
-            <div role="option" data-value="${value}" aria-selected="${value === selected ? 'true' : 'false'}"
+            <div id="tw-${type}-${value}" role="option" data-value="${value}" aria-selected="${value === selected ? 'true' : 'false'}"
               style="height: ${ITEM_HEIGHT}px; line-height: ${ITEM_HEIGHT}px; scroll-snap-align: center;"
               class="${wheelItemClasses(type, value === selected)}">${value} ${unit}</div>
           `
@@ -359,6 +360,12 @@ export function openTimeWheelPicker({ initialValue = '', onSelect, nowProvider =
         itemEl.className = wheelItemClasses(type, isSelected);
         itemEl.setAttribute?.('aria-selected', String(isSelected));
       });
+    }
+
+    if (values.length > 0 && selected && values.includes(selected)) {
+      col.setAttribute?.('aria-activedescendant', `tw-${type}-${selected}`);
+    } else {
+      col.removeAttribute?.('aria-activedescendant');
     }
 
     if (values.length > 0 && (col !== source || changed)) {

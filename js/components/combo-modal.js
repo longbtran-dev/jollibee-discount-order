@@ -3,13 +3,12 @@
  * Hỗ trợ Modal Stack LIFO, Focus Trap, A11y Accordion & nạp lại cấu hình khi Đổi món trong giỏ.
  */
 
-import { formatCurrency } from '../order-message.js?v=5.2';
-import { IconX, IconChevronDown, IconPlus, IconMinus, IconShoppingBag, IconCheck } from '../icons.js?v=5.2';
+import { formatCurrency } from '../order-message.js?v=6.0';
+import { IconX, IconChevronDown, IconPlus, IconMinus, IconShoppingBag, IconCheck } from '../icons.js?v=6.0';
 import {
   formatDescriptionHtml,
   escapeHtml,
   safeImageUrl,
-  FALLBACK_FOOD_IMAGE,
   registerOpenModal,
   unregisterOpenModal,
   trapFocusInModal
@@ -116,6 +115,7 @@ export class ComboModal {
     this.submitLabel = 'Thêm Vào Giỏ';
     this.isEditing = false;
     this._releaseFocusTrap = null;
+    this._cleanupDelegatedEvents = null;
     this._isOpen = false;
   }
 
@@ -144,6 +144,10 @@ export class ComboModal {
   }
 
   close() {
+    if (this._cleanupDelegatedEvents) {
+      this._cleanupDelegatedEvents();
+      this._cleanupDelegatedEvents = null;
+    }
     if (this._releaseFocusTrap) {
       this._releaseFocusTrap();
       this._releaseFocusTrap = null;
@@ -189,7 +193,7 @@ export class ComboModal {
         const iconHtml = isNone
           ? `<div class="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center text-gray-500 font-bold border border-gray-200 flex-shrink-0">${IconMinus('w-5 h-5')}</div>`
           : (opt.image
-              ? `<img src="${safeImageUrl(opt.image)}" alt="${escapeHtml(opt.name)}" width="48" height="48" decoding="async" class="w-12 h-12 object-contain rounded bg-white p-1 border border-amber-100 flex-shrink-0" onerror="this.onerror=null; this.src='${FALLBACK_FOOD_IMAGE}'">`
+              ? `<img src="${safeImageUrl(opt.image)}" alt="${escapeHtml(opt.name)}" width="48" height="48" decoding="async" class="w-12 h-12 object-contain rounded bg-white p-1 border border-amber-100 flex-shrink-0">`
               : `<div class="w-12 h-12 rounded bg-amber-50 flex items-center justify-center text-amber-700 border border-amber-100 flex-shrink-0">${IconShoppingBag('w-6 h-6')}</div>`);
 
         optionsListHtml += `
@@ -250,7 +254,7 @@ export class ComboModal {
           <div class="p-3 sm:p-4 bg-amber-50/40 border-b border-amber-100 flex items-start gap-3 flex-shrink-0 max-h-32 sm:max-h-40 overflow-y-auto">
             ${product.image ? `
               <button type="button" id="combo-modal-image-preview-btn" class="cursor-zoom-in relative group flex-shrink-0 focus:outline-none active:scale-95 transition" aria-label="Xem ảnh phóng to ${escapeHtml(product.name)}" title="Nhấn để xem ảnh phóng to">
-                <img src="${safeImageUrl(product.image)}" alt="${escapeHtml(product.name)}" width="80" height="80" class="w-16 h-16 sm:w-20 sm:h-20 object-contain rounded-lg bg-white p-1 border border-amber-200 shadow-sm transform group-hover:scale-105 transition" onerror="this.onerror=null; this.src='${FALLBACK_FOOD_IMAGE}'">
+                <img src="${safeImageUrl(product.image)}" alt="${escapeHtml(product.name)}" width="80" height="80" class="w-16 h-16 sm:w-20 sm:h-20 object-contain rounded-lg bg-white p-1 border border-amber-200 shadow-sm transform group-hover:scale-105 transition">
               </button>
             ` : ''}
             <div class="flex-1 min-w-0">
@@ -290,81 +294,95 @@ export class ComboModal {
     `;
 
     const panelEl = typeof container.querySelector === 'function' ? container.querySelector('#combo-modal-panel') : null;
+    if (this._releaseFocusTrap) this._releaseFocusTrap();
     this._releaseFocusTrap = trapFocusInModal(panelEl || container);
 
-    // Gắn sự kiện đóng/mở Accordion kèm cập nhật aria-expanded
-    container.querySelectorAll('.group-accordion-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const targetId = btn.dataset.target;
-        const bodyEl = document.getElementById(targetId);
-        const arrowEl = btn.querySelector('.group-arrow');
-        if (bodyEl) {
-          const isHidden = bodyEl.classList.contains('hidden');
-          if (isHidden) {
-            bodyEl.classList.remove('hidden');
-            bodyEl.classList.add('block');
-            arrowEl?.classList.add('rotate-180');
-            btn.setAttribute('aria-expanded', 'true');
-          } else {
-            bodyEl.classList.remove('block');
-            bodyEl.classList.add('hidden');
-            arrowEl?.classList.remove('rotate-180');
-            btn.setAttribute('aria-expanded', 'false');
-          }
+    if (this._cleanupDelegatedEvents) {
+      this._cleanupDelegatedEvents();
+      this._cleanupDelegatedEvents = null;
+    }
+
+    // Ủy quyền sự kiện (Event Delegation) 1 trình nghe duy nhất cho toàn bộ Accordion & Radio
+    const eventRoot = panelEl || container;
+    const onDelegatedClick = (e) => {
+      const btn = e.target?.closest?.('.group-accordion-btn');
+      if (!btn) return;
+      const targetId = btn.dataset.target;
+      const bodyEl = document.getElementById(targetId);
+      const arrowEl = btn.querySelector('.group-arrow');
+      if (bodyEl) {
+        const isHidden = bodyEl.classList.contains('hidden');
+        if (isHidden) {
+          bodyEl.classList.remove('hidden');
+          bodyEl.classList.add('block');
+          arrowEl?.classList.add('rotate-180');
+          btn.setAttribute('aria-expanded', 'true');
+        } else {
+          bodyEl.classList.remove('block');
+          bodyEl.classList.add('hidden');
+          arrowEl?.classList.remove('rotate-180');
+          btn.setAttribute('aria-expanded', 'false');
         }
-      });
-    });
+      }
+    };
 
-    // Gắn sự kiện radio change
-    const radioInputs = container.querySelectorAll('input[type="radio"]');
-    radioInputs.forEach(input => {
-      input.addEventListener('change', (e) => {
-        const groupId = e.target.dataset.groupId;
-        const optId = e.target.dataset.optionId;
-        const group = (product.option_groups || []).find(g => String(g.group_id) === String(groupId));
-        if (group) {
-          const opt = group.options.find(o => String(o.option_id) === String(optId));
-          if (opt) {
-            state.selectOption(group.group_id, opt);
-            const price = state.getTotalPrice();
+    const onDelegatedChange = (e) => {
+      const input = e.target;
+      if (!input || input.tagName !== 'INPUT' || input.type !== 'radio') return;
+      const groupId = input.dataset.groupId;
+      const optId = input.dataset.optionId;
+      const group = (product.option_groups || []).find(g => String(g.group_id) === String(groupId));
+      if (!group) return;
+      const opt = group.options.find(o => String(o.option_id) === String(optId));
+      if (!opt) return;
 
-            const priceEl = document.getElementById('combo-modal-price');
-            if (priceEl) priceEl.innerText = formatCurrency(price);
-            const topPriceEl = document.getElementById('combo-modal-top-price');
-            if (topPriceEl) topPriceEl.innerText = formatCurrency(price);
-            const noteEl = document.getElementById('combo-modal-discount-note');
-            if (noteEl) noteEl.innerHTML = this._getComboDiscountNoteHtml(price);
+      state.selectOption(group.group_id, opt);
+      const price = state.getTotalPrice();
 
-            // Truy vấn badge an toàn qua dataset (không bao giờ ném DOMException kể cả khi group_id có ký tự đặc biệt)
-            const badgeEl = Array.from(container.querySelectorAll('[data-badge-for]')).find(
-              el => el.dataset.badgeFor === String(group.group_id)
-            );
-            if (badgeEl) badgeEl.innerText = opt.name;
+      const priceEl = document.getElementById('combo-modal-price');
+      if (priceEl) priceEl.innerText = formatCurrency(price);
+      const topPriceEl = document.getElementById('combo-modal-top-price');
+      if (topPriceEl) topPriceEl.innerText = formatCurrency(price);
+      const noteEl = document.getElementById('combo-modal-discount-note');
+      if (noteEl) noteEl.innerHTML = this._getComboDiscountNoteHtml(price);
 
-            const groupBody = input.closest('.group-options-body');
-            if (groupBody) {
-              groupBody.querySelectorAll('label').forEach(lbl => {
-                lbl.classList.remove('bg-amber-50/80', 'font-medium');
-              });
-              const currentLabel = input.closest('label');
-              if (currentLabel) {
-                currentLabel.classList.add('bg-amber-50/80', 'font-medium');
-              }
-            }
-          }
+      const badgeEl = Array.from(container.querySelectorAll?.('[data-badge-for]') || []).find(
+        el => el.dataset.badgeFor === String(group.group_id)
+      );
+      if (badgeEl) badgeEl.innerText = opt.name;
+
+      const groupBody = input.closest?.('.group-options-body');
+      if (groupBody) {
+        groupBody.querySelectorAll('label').forEach(lbl => {
+          lbl.classList.remove('bg-amber-50/80', 'font-medium');
+        });
+        const currentLabel = input.closest?.('label');
+        if (currentLabel) {
+          currentLabel.classList.add('bg-amber-50/80', 'font-medium');
         }
-      });
-    });
+      }
+    };
 
-    // Sự kiện xem ảnh phóng to trong modal
+    eventRoot.addEventListener?.('click', onDelegatedClick);
+    eventRoot.addEventListener?.('change', onDelegatedChange);
+    this._cleanupDelegatedEvents = () => {
+      eventRoot.removeEventListener?.('click', onDelegatedClick);
+      eventRoot.removeEventListener?.('change', onDelegatedChange);
+    };
+
+    // Sự kiện xem ảnh phóng to trong modal (tính chuẩn giá đặt hộ sau chiết khấu bậc 100k)
     document.getElementById('combo-modal-image-preview-btn')?.addEventListener('click', () => {
       if (this.imageModal && product.image) {
+        const configuredOrigPrice = state.getTotalPrice();
+        const proxyDiscount = configuredOrigPrice >= 100000
+          ? Math.floor(configuredOrigPrice / 100000) * 15000
+          : 0;
         this.imageModal.open({
           title: product.name,
           image: product.image,
-          description: product.description,
-          price: state.getTotalPrice(),
-          originalPrice: product.price,
+          description: product.description || '',
+          price: configuredOrigPrice - proxyDiscount,
+          originalPrice: configuredOrigPrice,
           isCombo: true
         });
       }

@@ -2,12 +2,11 @@
  * Thành phần Lightbox xem ảnh món ăn phóng to (Image Modal)
  * Tích hợp ngăn xếp LIFO Modal Stack, Focus Trap & URL ảnh an toàn chống XSS/404.
  */
-import { IconX, IconPlus, IconSliders } from '../icons.js?v=5.2';
-import { formatCurrency } from '../order-message.js?v=5.2';
+import { IconX, IconPlus, IconSliders } from '../icons.js?v=6.0';
+import { formatCurrency } from '../order-message.js?v=6.0';
 import {
   escapeHtml,
   safeImageUrl,
-  FALLBACK_FOOD_IMAGE,
   formatDescriptionHtml,
   registerOpenModal,
   unregisterOpenModal,
@@ -66,8 +65,7 @@ export class ImageModal {
           <!-- Vùng ảnh lớn -->
           <div class="relative w-full bg-amber-50/50 p-4 sm:p-5 flex items-center justify-center min-h-[180px] max-h-60 sm:max-h-72 overflow-hidden flex-shrink-0">
             <img src="${imgSrc}" alt="${formattedTitle}" 
-              class="max-w-full max-h-52 sm:max-h-64 object-contain drop-shadow-md rounded-xl transition duration-300 hover:scale-105"
-              onerror="this.onerror=null; this.src='${FALLBACK_FOOD_IMAGE}'">
+              class="max-w-full max-h-52 sm:max-h-64 object-contain drop-shadow-md rounded-xl transition duration-300 hover:scale-105">
             ${isCombo ? `
               <span class="absolute top-3 left-3 bg-[#d71920] text-white text-[10px] font-black px-2.5 py-0.5 rounded-lg shadow-sm uppercase tracking-wide">
                 Combo tiết kiệm
@@ -89,17 +87,21 @@ export class ImageModal {
             <div class="pt-2.5 border-t border-gray-100 flex items-center justify-between gap-3">
               <div class="min-w-0 flex-1">
                 ${hasPrice ? `
-                  <div class="text-[11px] font-bold text-gray-500">Giá đặt hộ ưu đãi:</div>
+                  <div class="text-[11px] font-bold text-gray-600">${savedAmount > 0 ? 'Giá đặt hộ ưu đãi:' : 'Giá món tại Jollibee:'}</div>
                   <div class="flex items-baseline flex-wrap gap-1.5 mt-0.5">
                     <span class="text-base sm:text-lg font-black text-[#d71920]">${formatCurrency(price)}</span>
                     ${originalPrice && originalPrice > price ? `
-                      <span class="text-xs text-gray-400 line-through font-semibold">${formatCurrency(originalPrice)}</span>
+                      <span class="text-xs text-gray-500 line-through font-semibold">${formatCurrency(originalPrice)}</span>
                     ` : ''}
                     ${savedAmount > 0 ? `
                       <span class="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-md">
                         Giảm -${formatCurrency(savedAmount)}
                       </span>
-                    ` : ''}
+                    ` : `
+                      <span class="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-md">
+                        Đơn từ 100k giảm 15k
+                      </span>
+                    `}
                   </div>
                 ` : ''}
               </div>

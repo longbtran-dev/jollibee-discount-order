@@ -79,16 +79,22 @@ export class Cart {
   }
 
   /**
-   * Đồng bộ giá và thông tin món trong giỏ với menu.json mới nhất khi tải trang
+   * Đồng bộ giá, tùy chọn và dọn sạch món đã ngừng kinh doanh với menu.json mới nhất khi tải trang
    * @param {Map<string, object>} productMap
    */
   syncWithMenu(productMap) {
     if (!productMap || typeof productMap.get !== 'function' || this.items.length === 0) return;
     let changed = false;
+    const removedCartIds = new Set();
+    const validItems = [];
 
     this.items.forEach(item => {
       const product = productMap.get(String(item.productId));
-      if (!product) return;
+      if (!product) {
+        removedCartIds.add(item.cartItemId);
+        changed = true;
+        return;
+      }
 
       if (product.name && item.name !== product.name) {
         item.name = product.name;
@@ -98,10 +104,14 @@ export class Cart {
         item.image = product.image;
         changed = true;
       }
+      if (product.description !== undefined && item.description !== product.description) {
+        item.description = product.description;
+        changed = true;
+      }
 
       if (!item.isCombo) {
         const latestPrice = Number(product.price);
-        if (Number.isFinite(latestPrice) && latestPrice >= 0 && item.unitPrice !== latestPrice) {
+        if (Number.isFinite(latestPrice) && latestPrice >= 0 && (item.unitPrice !== latestPrice || item.basePrice !== latestPrice)) {
           item.basePrice = latestPrice;
           item.unitPrice = latestPrice;
           changed = true;
@@ -110,20 +120,58 @@ export class Cart {
         const latestBase = Number(product.base_price !== undefined ? product.base_price : product.price);
         if (Number.isFinite(latestBase) && latestBase >= 0) {
           const allOptionsMap = new Map();
+          const hasDefinedGroups = Array.isArray(product.option_groups) && product.option_groups.length > 0;
           (product.option_groups || []).forEach(g => {
             (g.options || []).forEach(o => {
-              if (o.option_id) allOptionsMap.set(String(o.option_id), o);
+              if (o.option_id !== undefined && o.option_id !== null) {
+                allOptionsMap.set(String(o.option_id), o);
+              }
             });
           });
 
+          const currentOptions = Array.isArray(item.selectedOptions) ? item.selectedOptions : [];
+          const nextOptions = [];
           let extraTotal = 0;
-          (item.selectedOptions || []).forEach(opt => {
-            const matched = opt.option_id ? allOptionsMap.get(String(opt.option_id)) : null;
-            if (matched) {
-              opt.extra_price = Number(matched.extra_price) || 0;
+
+          currentOptions.forEach(opt => {
+            if (hasDefinedGroups && opt.option_id !== undefined && opt.option_id !== null && String(opt.option_id) !== '') {
+              const matched = allOptionsMap.get(String(opt.option_id));
+              if (!matched) {
+                changed = true;
+                return;
+              }
+              const latestOptPrice = Number(matched.extra_price) || 0;
+              const latestOptName = matched.name || matched.option_name || opt.option_name || opt.name;
+              if (opt.extra_price !== latestOptPrice || (opt.option_name && opt.option_name !== latestOptName)) {
+                opt.extra_price = latestOptPrice;
+                if (latestOptName) opt.option_name = latestOptName;
+                changed = true;
+              }
             }
             extraTotal += Number(opt.extra_price) || 0;
+            nextOptions.push(opt);
           });
+
+          if (nextOptions.length !== currentOptions.length) {
+            item.selectedOptions = nextOptions;
+            changed = true;
+          }
+
+          const nextOptionsText = this._buildOptionsText(item.selectedOptions);
+          if (item.optionsText !== nextOptionsText) {
+            item.optionsText = nextOptionsText;
+            changed = true;
+          }
+
+          const nextCartItemId = this._generateCartItemId(item.productId, item.selectedOptions);
+          if (item.cartItemId !== nextCartItemId) {
+            const oldId = item.cartItemId;
+            item.cartItemId = nextCartItemId;
+            this.historyStack.forEach(h => {
+              if (h.cartItemId === oldId) h.cartItemId = nextCartItemId;
+            });
+            changed = true;
+          }
 
           const newUnitPrice = latestBase + extraTotal;
           if (item.basePrice !== latestBase || item.unitPrice !== newUnitPrice) {
@@ -133,7 +181,14 @@ export class Cart {
           }
         }
       }
+
+      validItems.push(item);
     });
+
+    if (removedCartIds.size > 0) {
+      this.items = validItems;
+      this.historyStack = this.historyStack.filter(h => !removedCartIds.has(h.cartItemId));
+    }
 
     if (changed) {
       this.saveToStorage();
