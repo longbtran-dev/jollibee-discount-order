@@ -8,6 +8,7 @@ import {
   escapeHtml,
   safeImageUrl,
   FALLBACK_FOOD_IMAGE,
+  formatDescriptionHtml,
   registerOpenModal,
   unregisterOpenModal,
   trapFocusInModal
@@ -41,7 +42,7 @@ export class ImageModal {
    * @param {boolean} [params.isCombo] - Là combo hay món đơn
    * @param {function} [params.onAction] - Callback khi bấm nút đặt món
    */
-  open({ title, image, price, originalPrice, isCombo = false, onAction = null }) {
+  open({ title, image, description = '', price, originalPrice, isCombo = false, onAction = null }) {
     if (this._isOpen) {
       this.close();
     }
@@ -50,10 +51,12 @@ export class ImageModal {
     const formattedTitle = escapeHtml(title || 'Món ăn Jollibee');
     const imgSrc = safeImageUrl(image);
     const hasPrice = price !== undefined && price !== null;
+    const savedAmount = hasPrice && originalPrice && originalPrice > price ? originalPrice - price : 0;
+    const descHtml = description && String(description).trim() ? formatDescriptionHtml(description) : '';
 
     container.innerHTML = `
       <div id="image-modal-backdrop" class="fixed inset-0 z-[110] bg-black/80 flex items-center justify-center p-3 sm:p-4 animate-backdrop" role="dialog" aria-modal="true" aria-labelledby="image-modal-title">
-        <div id="image-modal-panel" class="relative max-w-sm sm:max-w-md w-full bg-white rounded-3xl overflow-hidden shadow-2xl flex flex-col animate-modal-panel transform-gpu will-change-transform border border-gray-100">
+        <div id="image-modal-panel" class="relative max-w-sm sm:max-w-md w-full bg-white rounded-3xl overflow-hidden shadow-2xl flex flex-col animate-modal-panel transform-gpu will-change-transform border border-gray-100 max-h-[90vh]">
           
           <!-- Nút đóng góc phải (chuẩn vùng chạm >= 36px) -->
           <button type="button" id="image-modal-close-btn" class="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-black/65 hover:bg-black/85 text-white flex items-center justify-center transition shadow-md active:scale-95" aria-label="Đóng xem ảnh" title="Đóng">
@@ -61,36 +64,52 @@ export class ImageModal {
           </button>
 
           <!-- Vùng ảnh lớn -->
-          <div class="relative w-full bg-gradient-to-b from-amber-50/60 to-white p-4 sm:p-6 flex items-center justify-center min-h-[240px] max-h-[55vh] overflow-hidden">
+          <div class="relative w-full bg-amber-50/50 p-4 sm:p-5 flex items-center justify-center min-h-[200px] max-h-[42vh] overflow-hidden">
             <img src="${imgSrc}" alt="${formattedTitle}" 
-              class="max-w-full max-h-[50vh] object-contain drop-shadow-md rounded-xl transition duration-300 hover:scale-105"
+              class="max-w-full max-h-[38vh] object-contain drop-shadow-md rounded-xl transition duration-300 hover:scale-105"
               onerror="this.onerror=null; this.src='${FALLBACK_FOOD_IMAGE}'">
             ${isCombo ? `
-              <span class="absolute top-3 left-3 bg-[#d71920] text-white text-[10px] font-black px-2 py-0.5 rounded-lg shadow-sm uppercase tracking-wide">
-                Combo
+              <span class="absolute top-3 left-3 bg-[#d71920] text-white text-[10px] font-black px-2.5 py-0.5 rounded-lg shadow-sm uppercase tracking-wide">
+                Combo tiết kiệm
               </span>
             ` : ''}
           </div>
 
-          <!-- Thông tin món & Nút đặt món -->
-          <div class="p-4 bg-white border-t border-gray-100 flex items-center justify-between gap-3">
-            <div class="min-w-0 flex-1">
-              <h3 id="image-modal-title" class="font-black text-sm sm:text-base text-gray-900 leading-snug line-clamp-2">${formattedTitle}</h3>
-              ${hasPrice ? `
-                <div class="flex items-baseline gap-2 mt-1">
-                  <span class="text-base sm:text-lg font-black text-red-600">${formatCurrency(price)}</span>
-                  ${originalPrice && originalPrice > price ? `
-                    <span class="text-xs text-gray-500 line-through font-semibold">${formatCurrency(originalPrice)}</span>
-                  ` : ''}
+          <!-- Thông tin chi tiết thành phần món ăn & Nút đặt món -->
+          <div class="p-4 bg-white border-t border-gray-100 space-y-3 overflow-y-auto">
+            <div>
+              <h3 id="image-modal-title" class="font-black text-base sm:text-lg text-gray-900 leading-snug">${formattedTitle}</h3>
+              ${descHtml ? `
+                <div id="image-modal-description" class="mt-2">
+                  ${descHtml}
                 </div>
               ` : ''}
             </div>
 
-            ${onAction ? `
-              <button type="button" id="image-modal-action-btn" class="${isCombo ? 'bg-[#ffc72c] hover:bg-[#ffbf1a] text-gray-950 border border-amber-300' : 'bg-[#d71920] hover:bg-[#b81218] text-white'} font-extrabold text-xs sm:text-sm py-2.5 px-4 rounded-xl shadow-md active:scale-95 transition flex items-center gap-1.5 flex-shrink-0 whitespace-nowrap">
-                ${isCombo ? `${IconSliders('w-3.5 h-3.5')}<span>Tùy Chỉnh Combo</span>` : `${IconPlus('w-3.5 h-3.5')}<span>Thêm Ngay</span>`}
-              </button>
-            ` : ''}
+            <div class="pt-2.5 border-t border-gray-100 flex items-center justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                ${hasPrice ? `
+                  <div class="text-[11px] font-bold text-gray-500">Giá đặt hộ ưu đãi:</div>
+                  <div class="flex items-baseline flex-wrap gap-1.5 mt-0.5">
+                    <span class="text-base sm:text-lg font-black text-[#d71920]">${formatCurrency(price)}</span>
+                    ${originalPrice && originalPrice > price ? `
+                      <span class="text-xs text-gray-400 line-through font-semibold">${formatCurrency(originalPrice)}</span>
+                    ` : ''}
+                    ${savedAmount > 0 ? `
+                      <span class="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-md">
+                        Giảm -${formatCurrency(savedAmount)}
+                      </span>
+                    ` : ''}
+                  </div>
+                ` : ''}
+              </div>
+
+              ${onAction ? `
+                <button type="button" id="image-modal-action-btn" class="${isCombo ? 'bg-[#ffc72c] hover:bg-[#ffbf1a] text-gray-950 border border-amber-300' : 'bg-[#d71920] hover:bg-[#b81218] text-white'} font-extrabold text-xs sm:text-sm py-2.5 px-4 rounded-xl shadow-md active:scale-95 transition flex items-center gap-1.5 flex-shrink-0 whitespace-nowrap">
+                  ${isCombo ? `${IconSliders('w-3.5 h-3.5')}<span>Tùy Chỉnh Combo</span>` : `${IconPlus('w-3.5 h-3.5')}<span>Thêm Ngay</span>`}
+                </button>
+              ` : ''}
+            </div>
           </div>
 
         </div>

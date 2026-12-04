@@ -362,6 +362,7 @@ export class ComboModal {
         this.imageModal.open({
           title: product.name,
           image: product.image,
+          description: product.description,
           price: state.getTotalPrice(),
           originalPrice: product.price,
           isCombo: true

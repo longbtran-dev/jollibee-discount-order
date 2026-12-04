@@ -2,10 +2,10 @@
  * Khởi tạo và điều phối giao diện ứng dụng chính
  */
 import { Cart } from './cart.js';
-import { ComboModal } from './components/combo-modal.js?v=3.8';
+import { ComboModal } from './components/combo-modal.js?v=4.3';
 import { CartDrawer } from './components/cart-drawer.js?v=3.8';
-import { ImageModal } from './components/image-modal.js';
-import { InfoModal } from './components/info-modal.js?v=4.2';
+import { ImageModal } from './components/image-modal.js?v=4.3';
+import { InfoModal } from './components/info-modal.js?v=4.3';
 import { showToast, showUndoToast } from './components/ui-feedback.js';
 import { formatCurrency } from './order-message.js';
 import { bindMouseDragScroll } from './mouse-drag-scroll.js';
@@ -1103,6 +1103,7 @@ export class JollibeeApp {
     this.imageModal.open({
       title: product.name,
       image: product.image,
+      description: product.description,
       price: displayPrice,
       originalPrice: originalPrice,
       isCombo: isCombo,

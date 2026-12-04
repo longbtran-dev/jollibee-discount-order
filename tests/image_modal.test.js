@@ -55,19 +55,23 @@ describe('Image Modal Lightbox Component', () => {
     assert.equal(modal.containerId, 'image-modal-container');
   });
 
-  it('open() nạp HTML modal và thêm class overflow-hidden vào body', () => {
+  it('open() nạp HTML modal, hiển thị chi tiết thành phần món ăn (description) và thêm class overflow-hidden vào body', () => {
     const modal = new ImageModal();
     modal.open({
-      title: 'Gà Giòn Vui Vẻ',
+      title: 'Cặp Đôi Ăn Ý',
       image: 'https://jollibee.com.vn/media/ga.png',
-      price: 32000,
-      originalPrice: 35000,
-      isCombo: false
+      description: '2 Gà Giòn Vui Vẻ + 2 Mì Ý Jolly vừa + 2 Nước ngọt',
+      price: 130000,
+      originalPrice: 145000,
+      isCombo: true
     });
 
-    assert.ok(mockContainer.innerHTML.includes('Gà Giòn Vui Vẻ'));
+    assert.ok(mockContainer.innerHTML.includes('Cặp Đôi Ăn Ý'));
+    assert.ok(mockContainer.innerHTML.includes('2 Gà Giòn Vui Vẻ'));
+    assert.ok(mockContainer.innerHTML.includes('image-modal-description'));
     assert.ok(mockContainer.innerHTML.includes('image-modal-backdrop'));
-    assert.ok(mockContainer.innerHTML.includes('32.000'));
+    assert.ok(mockContainer.innerHTML.includes('130.000'));
+    assert.ok(mockContainer.innerHTML.includes('Giảm -15.000'));
     assert.ok(mockBody.classList.contains('overflow-hidden'));
   });
 

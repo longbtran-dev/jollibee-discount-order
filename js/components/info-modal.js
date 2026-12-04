@@ -22,7 +22,7 @@ import {
   IconPhone,
   IconCheckCircle
 } from '../icons.js';
-import { GuideVideoPlayer, startLiveMainPageTour } from './guide-video-player.js?v=4.2';
+import { GuideVideoPlayer, startLiveMainPageTour } from './guide-video-player.js?v=4.3';
 
 const TAB_ORDER = ['guide', 'reviews', 'policy'];
 
@@ -254,17 +254,18 @@ export class InfoModal {
             3 Bước Đặt Jollibee Giá Hời Cực Nhanh
           </h4>
 
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-2.5">
           <div class="p-3.5 rounded-2xl bg-white border border-gray-200 shadow-sm flex items-start gap-3">
             <span class="w-7 h-7 rounded-full bg-[#d71920] text-white font-black text-xs flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
             <div class="text-xs sm:text-sm text-gray-700 leading-relaxed">
-              <b class="text-gray-900">Chọn món yêu thích vào giỏ:</b> Bấm <b>Tùy Chỉnh Combo</b> để tự chọn vị gà (giòn/sốt cay), nước uống theo sở thích. Gom đơn từ <b>100k</b> giảm ngay <b>15k</b> (từ <b>200k</b> giảm <b>30k + Freeship</b>).
+              <b class="text-gray-900">Xem Menu, chi tiết & tùy chỉnh món:</b> Bấm vào <b>Ảnh món</b> để xem thành phần chi tiết, bấm <b>Tùy Chỉnh Combo</b> để up gà sốt cay, up size mì Ý, đổi nước uống theo sở thích.
             </div>
           </div>
 
           <div class="p-3.5 rounded-2xl bg-white border border-gray-200 shadow-sm flex items-start gap-3">
             <span class="w-7 h-7 rounded-full bg-[#d71920] text-white font-black text-xs flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
             <div class="text-xs sm:text-sm text-gray-700 leading-relaxed">
-              <b class="text-gray-900">Chọn cách nhận & điền thông tin:</b> Mở <b>Xem Giỏ & Chốt Đơn</b>, chọn <b>Giao Tận Nơi</b> hoặc <b>Ăn Tại Quán</b> (có vòng cuộn hẹn giờ nhận món hôm nay, chuẩn bị đơn ít nhất 30 phút).
+              <b class="text-gray-900">Theo dõi mốc giảm & điền thông tin:</b> Đơn từ <b>100k giảm 15k</b>, từ <b>200k giảm 30k + Freeship</b> (cứ mỗi 100k giảm thêm 15k). Chọn <b>Giao Tận Nơi</b> hoặc hẹn giờ <b>Ăn Tại Quán</b>.
             </div>
           </div>
 
@@ -274,6 +275,7 @@ export class InfoModal {
               <b class="text-gray-900">Sao chép & gửi Zalo / Facebook shop:</b> Bấm nút <b>Sao Chép Đơn</b> rồi dán gửi qua Zalo <b>0985194873</b> hoặc Facebook của shop để lên đơn Jollibee nóng hổi ngay!
             </div>
           </div>
+        </div>
         </div>
 
         ${this._buildContactBarHtml()}
@@ -328,7 +330,7 @@ export class InfoModal {
           </div>
         </div>
 
-        <div class="space-y-2.5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
           ${cardsHtml}
         </div>
 
@@ -358,7 +360,7 @@ export class InfoModal {
           </div>
         </div>
 
-        <div class="space-y-2.5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
           ${listHtml}
         </div>
 
@@ -390,7 +392,7 @@ export class InfoModal {
 
     container.innerHTML = `
       <div id="info-modal-backdrop" class="fixed inset-0 z-[120] bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-backdrop" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
-        <div id="info-modal-panel" class="relative w-full max-w-xl max-h-[90vh] bg-gray-50 rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-modal-panel transform-gpu will-change-transform border border-gray-100">
+        <div id="info-modal-panel" class="relative w-full sm:max-w-2xl lg:max-w-5xl max-h-[92dvh] bg-gray-50 rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-modal-panel transform-gpu will-change-transform border border-gray-100">
           <!-- Header -->
           <div class="flex items-center justify-between px-4 py-3.5 bg-[#d71920] text-white flex-shrink-0">
             <h3 id="info-modal-title" class="font-extrabold text-sm sm:text-base truncate pr-2">

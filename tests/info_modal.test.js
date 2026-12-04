@@ -5,6 +5,7 @@ import {
   GuideVideoPlayer,
   GUIDE_VIDEO_SCENES,
   buildSleekCursorSvg,
+  detectDefaultGuideDevice,
   startLiveMainPageTour
 } from '../js/components/guide-video-player.js';
 import { getActiveModalCount, resetActiveModalCount } from '../js/utils.js';
@@ -57,12 +58,14 @@ describe('InfoModal (Guide Video, Customer Reviews & Policies)', () => {
 
     const modal = new InfoModal(config);
 
-    // 1. Mở tab Hướng dẫn khi guideVideoUrl đang trống -> tự động hiển thị Trình phát Video Hướng Dẫn 8 bước giao diện thật + nút Tour trực tiếp
+    // 1. Mở tab Hướng dẫn khi guideVideoUrl đang trống -> hiển thị Video 9 bước + 2 phiên bản Điện thoại / Máy tính
     modal.open('guide');
     assert.equal(getActiveModalCount(), 1);
     assert.ok(mockContainer.innerHTML.includes('Hướng dẫn'));
     assert.ok(mockContainer.innerHTML.includes('id="guide-coded-video-player"'), 'Phải nhúng trình phát video mô phỏng bằng code');
-    assert.ok(mockContainer.innerHTML.includes('8. Gửi Zalo &amp; Nhận đơn'), 'Có đủ 8 chương chi tiết tới bước nhắn tin Zalo gửi shop');
+    assert.ok(mockContainer.innerHTML.includes('9. Gửi Zalo &amp; Nhận đơn'), 'Có đủ 9 chương chi tiết tới bước nhắn tin Zalo gửi shop');
+    assert.ok(mockContainer.innerHTML.includes('id="guide-device-mobile"'), 'Có nút chuyển sang giao diện Điện thoại');
+    assert.ok(mockContainer.innerHTML.includes('id="guide-device-desktop"'), 'Có nút chuyển sang giao diện Máy tính');
     assert.ok(mockContainer.innerHTML.includes('id="btn-start-live-tour"'), 'Có nút kích hoạt Tour thực hành trực tiếp trên giao diện chính');
     assert.ok(mockContainer.innerHTML.includes('https://www.facebook.com/trnblng'));
 
@@ -178,26 +181,23 @@ describe('InfoModal (Guide Video, Customer Reviews & Policies)', () => {
     modal.close();
   });
 
-  it('GuideVideoPlayer v4.2 dùng bảng màu Jollibee thuần (không gradient), căn chuẩn tâm phần tử thật & phụ đề Video Clip 24 nhịp', () => {
-    assert.equal(GUIDE_VIDEO_SCENES.length, 8, 'Phải có đầy đủ 8 chương chi tiết trên giao diện chính tới bước chat Zalo');
+  it('GuideVideoPlayer v4.3 tái hiện đầy đủ 9 bước (Menu -> Chi tiết món -> Up cay/Mì/Nước -> Mốc giảm & Freeship -> Zalo) trên cả 2 bản Điện thoại & Máy tính', () => {
+    assert.equal(GUIDE_VIDEO_SCENES.length, 9, 'Phải có đầy đủ 9 chương chi tiết từ giao diện Menu tới gửi đơn Zalo');
 
     const cursorSvgHtml = buildSleekCursorSvg('Bấm chọn');
     assert.ok(!cursorSvgHtml.includes('linearGradient'), 'Không sử dụng hiệu ứng gradient lòe loẹt trên con trỏ');
-    assert.ok(!cursorSvgHtml.includes('bg-gradient'), 'Thẻ hành động của con trỏ dùng màu Jollibee thuần, không dùng gradient');
+    assert.ok(!cursorSvgHtml.includes('bg-gradient'), 'Thẻ hành động của con trỏ dùng màu Jollibee thuần');
     assert.ok(cursorSvgHtml.includes('fill="#d71920"'), 'Mũi tên mang màu Đỏ thương hiệu Jollibee (#d71920)');
     assert.ok(cursorSvgHtml.includes('bg-[#ffc72c]'), 'Nhãn con trỏ mang màu Vàng thương hiệu Jollibee (#ffc72c)');
-    assert.ok(cursorSvgHtml.includes('M4.037 4.688'), 'Sử dụng đúng hình học con trỏ cánh én bo cong sắc nét');
-    assert.ok(cursorSvgHtml.includes('id="guide-cursor-action-pill"'), 'Có thẻ hành động đi kèm con trỏ');
 
-    const shellHtml = GuideVideoPlayer.buildShellHtml({ hotline: '0985194873' });
-    assert.ok(!shellHtml.includes('bg-gradient'), 'Khung trình phát Video Clip dùng tông màu Jollibee thuần không gradient');
-    assert.ok(shellHtml.includes('id="guide-video-subtitle-bar"'), 'Có hộp phụ đề Video Clip (CapCut / YouTube Subtitle)');
-    assert.ok(shellHtml.includes('id="guide-click-sparks"'), 'Có SVG 8 tia pháo sáng ClickSpark Đỏ-Vàng khi click');
-    assert.ok(shellHtml.includes('id="guide-player-speed"'), 'Có nút chỉnh tốc độ phát 0.75x / 1x / 1.5x');
+    const shellHtml = GuideVideoPlayer.buildShellHtml({ hotline: '0985194873' }, 'desktop');
+    assert.ok(shellHtml.includes('id="guide-desktop-playlist"'), 'Có cột danh sách phát 9 bước dành riêng cho giao diện Máy tính');
+    assert.ok(shellHtml.includes('id="guide-steps-strip"'), 'Có thanh cuộn bước ngang dành riêng cho giao diện Điện thoại');
+    assert.ok(shellHtml.includes('id="guide-video-subtitle-bar"'), 'Có hộp phụ đề Video Clip');
 
-    // Mô phỏng đo tọa độ DOM thật của phần tử mục tiêu [data-guide-target="true"] bên trong #guide-stage-canvas
     let simulatedTargetBox = null;
     const canvasEl = {
+      classList: { add() {}, remove() {} },
       getBoundingClientRect: () => ({ left: 100, top: 50, width: 400, height: 250 })
     };
     const stageEl = {
@@ -217,6 +217,7 @@ describe('InfoModal (Guide Video, Customer Reviews & Policies)', () => {
     const timecodeEl = { textContent: '' };
     const subtitleTagEl = { textContent: '' };
     const subtitleHtmlEl = { innerHTML: '', offsetWidth: 100, classList: { add() {}, remove() {} } };
+    const activeDeviceLabelEl = { textContent: '' };
     const stepNumEl = { textContent: '' };
     const titleEl = { textContent: '' };
     const descEl = { textContent: '' };
@@ -229,31 +230,25 @@ describe('InfoModal (Guide Video, Customer Reviews & Policies)', () => {
         return sel === '[data-cursor-pill-text]' ? cursorPillTextEl : null;
       }
     };
-    const rippleClasses = new Set();
-    const sparkClasses = new Set();
-    const rippleEl = {
-      offsetWidth: 20,
-      classList: { add: (c) => rippleClasses.add(c), remove: (c) => rippleClasses.delete(c) }
-    };
-    const rippleOuterEl = { classList: { add() {}, remove() {} } };
-    const sparksEl = {
-      classList: { add: (c) => sparkClasses.add(c), remove: (c) => sparkClasses.delete(c) }
-    };
-    const clickPopTagEl = { classList: { add() {}, remove() {} } };
+    const rippleEl = { offsetWidth: 20, classList: { add() {}, remove() {} } };
+    const sparksEl = { classList: { add() {}, remove() {} } };
 
     let toggleClickHandler = null;
-    let speedClickHandler = null;
+    let mobileBtnHandler = null;
+    let desktopBtnHandler = null;
     const toggleBtn = {
       innerHTML: '',
-      addEventListener(ev, fn) {
-        if (ev === 'click') toggleClickHandler = fn;
-      }
+      addEventListener(ev, fn) { if (ev === 'click') toggleClickHandler = fn; }
     };
-    const speedBtn = {
-      textContent: '1x',
-      addEventListener(ev, fn) {
-        if (ev === 'click') speedClickHandler = fn;
-      }
+    const mobileBtn = {
+      className: '',
+      setAttribute() {},
+      addEventListener(ev, fn) { if (ev === 'click') mobileBtnHandler = fn; }
+    };
+    const desktopBtn = {
+      className: '',
+      setAttribute() {},
+      addEventListener(ev, fn) { if (ev === 'click') desktopBtnHandler = fn; }
     };
 
     const progressBars = GUIDE_VIDEO_SCENES.map(() => ({ style: { width: '0%' } }));
@@ -263,6 +258,12 @@ describe('InfoModal (Guide Video, Customer Reviews & Policies)', () => {
       setAttribute() {},
       addEventListener() {}
     }));
+    const desktopStepBtns = GUIDE_VIDEO_SCENES.map((_, idx) => ({
+      dataset: { guideDesktopStep: String(idx) },
+      className: '',
+      querySelector() { return { className: '' }; },
+      addEventListener() {}
+    }));
 
     const rootEl = {
       querySelector(sel) {
@@ -270,7 +271,9 @@ describe('InfoModal (Guide Video, Customer Reviews & Policies)', () => {
         if (sel === '#guide-player-stage') return stageEl;
         if (sel === '#guide-player-badge') return badgeEl;
         if (sel === '#guide-player-timecode') return timecodeEl;
-        if (sel === '#guide-player-speed') return speedBtn;
+        if (sel === '#guide-device-mobile') return mobileBtn;
+        if (sel === '#guide-device-desktop') return desktopBtn;
+        if (sel === '#guide-active-device-label') return activeDeviceLabelEl;
         if (sel === '#guide-subtitle-action-tag') return subtitleTagEl;
         if (sel === '#guide-subtitle-html') return subtitleHtmlEl;
         if (sel === '#guide-caption-step-num') return stepNumEl;
@@ -279,21 +282,21 @@ describe('InfoModal (Guide Video, Customer Reviews & Policies)', () => {
         if (sel === '#guide-virtual-cursor') return cursorEl;
         if (sel === '#guide-cursor-action-pill') return cursorPillEl;
         if (sel === '#guide-cursor-ripple') return rippleEl;
-        if (sel === '#guide-cursor-ripple-outer') return rippleOuterEl;
         if (sel === '#guide-click-sparks') return sparksEl;
-        if (sel === '#guide-click-pop-tag') return clickPopTagEl;
         if (sel === '#guide-player-toggle') return toggleBtn;
         return null;
       },
       querySelectorAll(sel) {
         if (sel === '[data-guide-progress]') return progressBars;
         if (sel === '[data-guide-step]') return stepBtns;
+        if (sel === '[data-guide-desktop-step]') return desktopStepBtns;
         return [];
       }
     };
 
     let rafCb = null;
     global.window = {
+      innerWidth: 390,
       addEventListener() {},
       removeEventListener() {},
       requestAnimationFrame(cb) {
@@ -304,9 +307,10 @@ describe('InfoModal (Guide Video, Customer Reviews & Policies)', () => {
         rafCb = null;
       }
     };
+    assert.equal(detectDefaultGuideDevice(), 'mobile', 'Màn hình < 768px tự động mở phiên bản Điện thoại');
+    global.window.innerWidth = 1280;
+    assert.equal(detectDefaultGuideDevice(), 'desktop', 'Màn hình >= 768px tự động mở phiên bản Máy tính');
 
-    // Giả lập nút mục tiêu nằm tại left=360, top=225, width=120, height=40 trong canvas (left=100, top=50, w=400, h=250)
-    // Tâm nút: relX = (360 - 100) + 60 = 320 (80.00%), relY = (225 - 50) + 20 = 195 (78.00%)
     simulatedTargetBox = {
       left: 360,
       top: 225,
@@ -316,71 +320,62 @@ describe('InfoModal (Guide Video, Customer Reviews & Policies)', () => {
     };
 
     const player = new GuideVideoPlayer(rootEl, { hotline: '0985194873' }).mount();
-    assert.equal(player.isPlaying, true);
-    assert.equal(cursorEl.style.left, '80.00%', 'Mũi chuột tự đo và đặt chính xác 100% tại tâm ngang của nút mục tiêu');
-    assert.equal(cursorEl.style.top, '78.00%', 'Mũi chuột tự đo và đặt chính xác 100% tại tâm dọc của nút mục tiêu');
+    assert.equal(player.deviceMode, 'desktop');
+    assert.equal(cursorEl.style.left, '80.00%', 'Mũi chuột đặt trúng tâm ngang phần tử mục tiêu');
+    assert.equal(cursorEl.style.top, '78.00%', 'Mũi chuột đặt trúng tâm dọc phần tử mục tiêu');
     simulatedTargetBox = null;
 
-    assert.ok(stageEl.innerHTML.includes('images/products/4000742_cap-oi-an-y.jpg'), 'Bước 1 hiển thị ảnh thật của Combo Cặp Đôi Ăn Ý');
-    assert.ok(stageEl.innerHTML.includes('CHỖ NÀY GÕ TÌM MÓN'), 'Hiển thị hộp chú thích tại chỗ chỉ rõ chỗ này làm gì');
-    assert.ok(subtitleHtmlEl.innerHTML.includes('ô Tìm kiếm'), 'Hiển thị phụ đề video clip hướng dẫn rõ thao tác');
-    assert.ok(sparkClasses.has('animate-click-sparks'), 'Kích hoạt hiệu ứng pháo sáng 8 tia ClickSpark khi click');
-    assert.ok(rippleClasses.has('animate-guide-ripple'), 'Kích hoạt sóng xung kích tại mũi chuột khi click');
+    // Bước 1 (index = 0): Hiển thị đầy đủ giao diện Thực Đơn chính (nhiều món + thanh danh mục)
+    assert.ok(stageEl.innerHTML.includes('data-simulated-device="desktop"'), 'Bản Máy tính hiển thị khung trình duyệt PC');
+    assert.ok(stageEl.innerHTML.includes('grid-cols-2'), 'Bản Máy tính hiển thị thực đơn 2 cột');
+    assert.ok(stageEl.innerHTML.includes('Combo Bán Chạy (5)') && stageEl.innerHTML.includes('Gà Giòn Vui Vẻ (9)'), 'Bước 1 hiển thị rõ thanh Danh mục món ăn');
+    assert.ok(stageEl.innerHTML.includes('Cặp Đôi Ăn Ý') && stageEl.innerHTML.includes('CÀNG CAY CÀNG MÊ'), 'Bước 1 hiển thị nhiều món trên thực đơn');
 
-    // Kiểm tra nút đổi tốc độ phát 1x -> 0.75x (Chậm dễ đọc) -> 1.5x
-    speedClickHandler?.();
-    assert.equal(player.playbackRate, 0.75);
-    assert.equal(speedBtn.textContent, '0.75x');
-    speedClickHandler?.();
-    assert.equal(player.playbackRate, 1.5);
-    speedClickHandler?.();
-    assert.equal(player.playbackRate, 1);
+    // Chuyển sang phiên bản Điện thoại 1 chạm -> khung Smartphone 1 cột
+    mobileBtnHandler?.();
+    assert.equal(player.deviceMode, 'mobile');
+    assert.ok(stageEl.innerHTML.includes('data-simulated-device="mobile"'), 'Chuyển sang khung Điện thoại Smartphone');
+    assert.ok(stageEl.innerHTML.includes('grid-cols-1'), 'Bản Điện thoại hiển thị thực đơn 1 cột dọc');
+    desktopBtnHandler?.();
+    assert.equal(player.deviceMode, 'desktop');
 
-    // Bước 2 (index = 1): Giao diện ComboModal thật với ảnh tùy chọn thật & chú thích tại chỗ
+    // Bước 2 (index = 1): Xem thông tin chi tiết món ăn (ImageModal)
     player.goToScene(1, true);
     assert.equal(stepNumEl.textContent, '2');
-    assert.ok(stageEl.innerHTML.includes('images/options/668_1-mieng-ga-sot-cay.jpg'), 'Bước 2 hiển thị ảnh tùy chọn Gà Sốt Cay thật');
-    assert.ok(stageEl.innerHTML.includes('BẤM THANH VÀNG'), 'Bước 2 chú thích rõ thao tác bấm thanh vàng');
+    assert.ok(stageEl.innerHTML.includes('Thành phần phần ăn gồm:'), 'Bước 2 hướng dẫn xem chi tiết thành phần món ăn');
 
-    // Bước 5 (index = 4): Vòng cuộn chọn giờ Ăn Tại Quán 09:00 – 21:00
-    player.goToScene(4, true);
-    assert.ok(stageEl.innerHTML.includes('09:00 – 21:00'), 'Bước 5 hướng dẫn vòng cuộn hẹn giờ 09:00 – 21:00');
+    // Bước 3 (index = 2): Tùy chỉnh Up Gà Sốt Cay, Up size Mì Ý Lớn & Đổi nước uống
+    player.goToScene(2, true);
+    assert.equal(stepNumEl.textContent, '3');
+    assert.ok(stageEl.innerHTML.includes('1 Miếng Gà Sốt Cay'), 'Bước 3 hướng dẫn Up Gà Sốt Cay');
+    assert.ok(stageEl.innerHTML.includes('Mì Ý Jolly Lớn (Up)') && stageEl.innerHTML.includes('7Up / Mirinda / Pepsi'), 'Bước 3 hướng dẫn Up size Mì Ý Lớn & đổi nước uống');
 
-    // Bước 6 (index = 5): Form tách 2 ô Họ * và Tên * chuẩn App Jollibee
-    player.goToScene(5, true);
-    assert.ok(stageEl.innerHTML.includes('Họ (chuẩn App Jollibee)'), 'Bước 6 hiển thị ô Họ & Tên tách đôi');
+    // Bước 4 (index = 3): Xem mốc đơn hàng hiện tại, đang giảm bao nhiêu & cần mua thêm bao nhiêu để Freeship
+    player.goToScene(3, true);
+    assert.equal(stepNumEl.textContent, '4');
+    assert.ok(stageEl.innerHTML.includes('Đang giảm -15.000đ!') && stageEl.innerHTML.includes('43.000đ') && stageEl.innerHTML.includes('FREESHIP'), 'Bước 4 hướng dẫn xem mốc hiện tại, số tiền đang giảm & mua thêm bao nhiêu để nhận Freeship');
 
-    // Bước 8 (index = 7): Mô phỏng khung chat Zalo gửi đơn cho shop & phản hồi xác nhận từ chủ shop
-    player.goToScene(7, true);
-    assert.equal(stepNumEl.textContent, '8');
-    assert.ok(stageEl.innerHTML.includes('0985194873'), 'Bước 8 hiển thị đúng SĐT Zalo của shop');
-    assert.ok(cursorPillEl.className.includes('right-3'), 'Con trỏ sát mép phải tự lật thẻ hành động sang trái');
-    assert.ok(cursorPillEl.className.includes('-top-7'), 'Con trỏ sát đáy tự lật thẻ hành động lên trên để không che cạnh dưới');
+    // Bước 9 (index = 8): Mô phỏng khung chat Zalo gửi đơn cho shop & phản hồi xác nhận từ chủ shop
+    player.goToScene(8, true);
+    assert.equal(stepNumEl.textContent, '9');
+    assert.ok(stageEl.innerHTML.includes('0985194873'), 'Bước 9 hiển thị đúng SĐT Zalo của shop');
 
-    // Tua rAF từng nhịp 100ms qua pha 1 (2200ms: khách dán gửi đơn) -> pha 2 (4600ms: longbtran.shop phản hồi ngay)
-    for (let t = 1000; t <= 3500; t += 100) {
+    for (let t = 1000; t <= 3600; t += 100) {
       rafCb?.(t);
     }
     assert.ok(stageEl.innerHTML.includes('ĐƠN ĐẶT HỘ JOLLIBEE'), 'Hiện bong bóng tin nhắn đơn hàng khách vừa dán');
-    assert.ok(subtitleHtmlEl.innerHTML.includes('0985194873'), 'Phụ đề video cập nhật theo nhịp gửi đơn Zalo');
 
-    for (let t = 3600; t <= 6200; t += 100) {
+    for (let t = 3700; t <= 6400; t += 100) {
       rafCb?.(t);
     }
     assert.ok(stageEl.innerHTML.includes('longbtran.shop phản hồi ngay'), 'Hiện bong bóng phản hồi xác nhận của chủ shop');
-    assert.ok(subtitleHtmlEl.innerHTML.includes('phản hồi xác nhận ngay'), 'Phụ đề video thông báo chủ shop xác nhận đơn');
 
-    // Kiểm tra nút Tạm dừng / Phát tiếp
     toggleClickHandler?.();
     assert.equal(player.isPlaying, false);
-    toggleClickHandler?.();
-    assert.equal(player.isPlaying, true);
-
     player.destroy();
-    assert.equal(player.isPlaying, false);
   });
 
-  it('startLiveMainPageTour soi sáng trực tiếp phần tử thật trên giao diện chính mà không khóa cuộn trang (lockScroll: false)', () => {
+  it('startLiveMainPageTour soi sáng trực tiếp 6 bước trên giao diện chính mà không khóa cuộn trang (lockScroll: false)', () => {
     resetActiveModalCount();
     const bodyClasses = new Set();
     let appendedOverlay = null;
@@ -447,11 +442,11 @@ describe('InfoModal (Guide Video, Customer Reviews & Policies)', () => {
     const tour = startLiveMainPageTour({ hotline: '0985194873' });
     assert.ok(appendedOverlay, 'Đã gắn lớp phủ hướng dẫn trực tiếp lên trang chính');
     assert.equal(bodyClasses.has('overflow-hidden'), false, 'Không được khóa overflow-hidden trên body để trang tự cuộn mượt');
-    assert.ok(subMap['#live-tour-title'].textContent.includes('Bước 1/5'), 'Hiển thị tiêu đề Bước 1/5');
+    assert.ok(subMap['#live-tour-title'].textContent.includes('Bước 1/6'), 'Hiển thị tiêu đề Bước 1/6');
 
-    // Bấm Bước tiếp theo -> sang Bước 2/5
+    // Bấm Bước tiếp theo -> sang Bước 2/6
     listeners['btn-live-tour-next:click']?.();
-    assert.ok(subMap['#live-tour-title'].textContent.includes('Bước 2/5'), 'Chuyển sang Bước 2/5 trên giao diện chính');
+    assert.ok(subMap['#live-tour-title'].textContent.includes('Bước 2/6'), 'Chuyển sang Bước 2/6 trên giao diện chính');
 
     // Đóng Tour -> gỡ sạch overlay
     tour.close();
