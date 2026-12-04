@@ -22,7 +22,7 @@ import {
   IconPhone,
   IconCheckCircle
 } from '../icons.js?v=5.2';
-import { GuideVideoPlayer, startLiveMainPageTour } from './guide-video-player.js?v=5.2';
+import { GuideVideoPlayer, startLiveMainPageTour } from './guide-video-player.js?v=5.4';
 
 const TAB_ORDER = ['guide', 'reviews', 'policy'];
 

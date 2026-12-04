@@ -5,7 +5,7 @@ import { Cart } from './cart.js';
 import { ComboModal } from './components/combo-modal.js?v=5.2';
 import { CartDrawer } from './components/cart-drawer.js?v=5.3';
 import { ImageModal } from './components/image-modal.js?v=5.2';
-import { InfoModal } from './components/info-modal.js?v=5.3';
+import { InfoModal } from './components/info-modal.js?v=5.4';
 import { showToast, showUndoToast, showConfirmDialog } from './components/ui-feedback.js?v=5.2';
 import { formatCurrency } from './order-message.js?v=5.2';
 import { bindMouseDragScroll } from './mouse-drag-scroll.js';

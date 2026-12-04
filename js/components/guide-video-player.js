@@ -1356,7 +1356,7 @@ export class GuideVideoPlayer {
 
     const devBtnCls = (targetMode) =>
       deviceMode === targetMode
-        ? 'bg-[#ffc72c] text-gray-950 font-black shadow-xs'
+        ? 'text-gray-950 font-black'
         : 'text-white/90 hover:text-white font-bold';
 
     return `
@@ -1373,16 +1373,19 @@ export class GuideVideoPlayer {
           </div>
 
           <div class="flex items-center gap-1.5 flex-wrap">
-            <!-- Bộ chuyển đổi 2 phiên bản Điện thoại & Máy tính -->
-            <div class="inline-flex items-center bg-black/25 p-0.5 rounded-xl border border-white/15" role="group" aria-label="Chọn giao diện Điện thoại hoặc Máy tính">
+            <!-- Bộ chuyển đổi 2 phiên bản Điện thoại & Máy tính (Viên thuốc vàng trượt mượt 60fps GPU) -->
+            <div id="guide-device-toggle-group" class="relative inline-grid grid-cols-2 items-center bg-black/25 p-0.5 rounded-xl border border-white/15 select-none" role="group" aria-label="Chọn giao diện Điện thoại hoặc Máy tính">
+              <span id="guide-device-indicator" aria-hidden="true"
+                class="guide-device-indicator pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-[9px] bg-[#ffc72c] shadow-xs"
+                style="transform: translate3d(${deviceMode === 'desktop' ? '100%' : '0%'}, 0, 0);"></span>
               <button type="button" id="guide-device-mobile" data-device-mode="mobile"
-                class="h-6 px-2 rounded-lg text-[10px] inline-flex items-center gap-1 transition ${devBtnCls('mobile')}">
-                ${IconPhoneDevice('w-3 h-3')}
+                class="relative z-10 h-6 px-2.5 rounded-[9px] text-[10px] inline-flex items-center justify-center gap-1 transition-colors duration-200 ${devBtnCls('mobile')}">
+                ${IconPhoneDevice('w-3 h-3 flex-shrink-0')}
                 <span>Điện thoại</span>
               </button>
               <button type="button" id="guide-device-desktop" data-device-mode="desktop"
-                class="h-6 px-2 rounded-lg text-[10px] inline-flex items-center gap-1 transition ${devBtnCls('desktop')}">
-                ${IconMonitorDevice('w-3 h-3')}
+                class="relative z-10 h-6 px-2.5 rounded-[9px] text-[10px] inline-flex items-center justify-center gap-1 transition-colors duration-200 ${devBtnCls('desktop')}">
+                ${IconMonitorDevice('w-3 h-3 flex-shrink-0')}
                 <span>Máy tính</span>
               </button>
             </div>
@@ -1427,7 +1430,7 @@ export class GuideVideoPlayer {
 
               <!-- Khung hình Sân khấu Video Clip -->
               <div id="guide-stage-viewport" class="relative px-2.5 sm:px-4 pt-2 pb-2.5 bg-gray-900 flex items-center justify-center overflow-hidden cursor-pointer min-h-[275px] sm:min-h-[305px]" title="Chạm vào màn hình video để Tạm dừng đọc kỹ hoặc Phát tiếp">
-                <div id="guide-stage-canvas" class="relative z-10 w-full ${deviceMode === 'mobile' ? 'max-w-[332px]' : 'max-w-[500px]'} mx-auto">
+                <div id="guide-stage-canvas" class="guide-stage-canvas relative z-10 w-full ${deviceMode === 'mobile' ? 'max-w-[332px]' : 'max-w-[500px]'} mx-auto">
                   <div id="guide-player-stage">
                     ${buildDetailedSceneHtml(0, 0, config, deviceMode)}
                   </div>
@@ -1521,6 +1524,7 @@ export class GuideVideoPlayer {
     this._speedBtn = this.rootEl.querySelector('#guide-player-speed');
     this._mobileModeBtn = this.rootEl.querySelector('#guide-device-mobile');
     this._desktopModeBtn = this.rootEl.querySelector('#guide-device-desktop');
+    this._deviceIndicatorEl = this.rootEl.querySelector('#guide-device-indicator');
     this._activeDeviceLabelEl = this.rootEl.querySelector('#guide-active-device-label');
     this._subtitleTagEl = this.rootEl.querySelector('#guide-subtitle-action-tag');
     this._subtitleHtmlEl = this.rootEl.querySelector('#guide-subtitle-html');
@@ -1621,7 +1625,7 @@ export class GuideVideoPlayer {
   }
 
   /**
-   * Chuyển đổi tức thì giữa Phiên bản Điện thoại ('mobile') và Phiên bản Máy tính ('desktop')
+   * Chuyển đổi mượt 60fps giữa Phiên bản Điện thoại ('mobile') và Phiên bản Máy tính ('desktop')
    */
   setDeviceMode(mode) {
     if (mode !== 'mobile' && mode !== 'desktop') return;
@@ -1629,12 +1633,28 @@ export class GuideVideoPlayer {
     this.deviceMode = mode;
     this._syncDeviceModeButtons();
     this._renderCurrentSceneAndPhase(false);
+
+    if (this._stageEl && this._stageEl.classList) {
+      this._stageEl.classList.remove('animate-guide-device-switch');
+      void this._stageEl.offsetWidth;
+      this._stageEl.classList.add('animate-guide-device-switch');
+    }
+
+    clearTimeout(this._deviceSwitchTimer);
+    this._deviceSwitchTimer = setTimeout(() => {
+      const beat = getSceneBeatMeta(this.sceneIdx, this.phase, this.config);
+      this._syncCursorPositionToTarget(beat);
+    }, 340);
   }
 
   _syncDeviceModeButtons() {
-    const activeCls = 'h-6 px-2 rounded-lg text-[10px] inline-flex items-center gap-1 transition bg-[#ffc72c] text-gray-950 font-black shadow-xs';
-    const inactiveCls = 'h-6 px-2 rounded-lg text-[10px] inline-flex items-center gap-1 transition text-white/90 hover:text-white font-bold';
+    const activeCls = 'relative z-10 h-6 px-2.5 rounded-[9px] text-[10px] inline-flex items-center justify-center gap-1 transition-colors duration-200 text-gray-950 font-black';
+    const inactiveCls = 'relative z-10 h-6 px-2.5 rounded-[9px] text-[10px] inline-flex items-center justify-center gap-1 transition-colors duration-200 text-white/90 hover:text-white font-bold';
 
+    if (this._deviceIndicatorEl && this._deviceIndicatorEl.style) {
+      this._deviceIndicatorEl.style.transform =
+        this.deviceMode === 'desktop' ? 'translate3d(100%, 0, 0)' : 'translate3d(0%, 0, 0)';
+    }
     if (this._mobileModeBtn) {
       this._mobileModeBtn.className = this.deviceMode === 'mobile' ? activeCls : inactiveCls;
       this._mobileModeBtn.setAttribute?.('aria-pressed', this.deviceMode === 'mobile' ? 'true' : 'false');
@@ -1973,6 +1993,7 @@ export class GuideVideoPlayer {
     this.pause();
     clearTimeout(this._rippleTimer);
     clearTimeout(this._arrivalClickTimer);
+    clearTimeout(this._deviceSwitchTimer);
     if (this._boundResizeSync && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
       window.removeEventListener('resize', this._boundResizeSync);
       this._boundResizeSync = null;

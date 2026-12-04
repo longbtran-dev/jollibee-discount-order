@@ -261,7 +261,31 @@ body {
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* 5. Hiệu ứng cho Trình phát Video Clip Hướng Dẫn & Live Tour (GuideVideoPlayer v4.2 — Màu thương hiệu Jollibee Đỏ #d71920 & Vàng #ffc72c, 0 Gradient) */
+/* 5. Hiệu ứng cho Trình phát Video Clip Hướng Dẫn & Live Tour (GuideVideoPlayer v5.4 — Màu thương hiệu Jollibee Đỏ #d71920 & Vàng #ffc72c, 0 Gradient) */
+.guide-device-indicator {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.guide-stage-canvas {
+  transition: max-width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: max-width;
+}
+
+@keyframes guide-device-switch {
+  from {
+    opacity: 0.45;
+    transform: scale3d(0.975, 0.975, 1) translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale3d(1, 1, 1) translate3d(0, 0, 0);
+  }
+}
+.animate-guide-device-switch {
+  animation: guide-device-switch 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 .guide-virtual-cursor {
   transition:
     left 0.46s cubic-bezier(0.22, 1, 0.36, 1),

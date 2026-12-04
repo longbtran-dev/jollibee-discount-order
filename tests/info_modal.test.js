@@ -250,6 +250,7 @@ describe('InfoModal (Guide Video, Customer Reviews & Policies)', () => {
       setAttribute() {},
       addEventListener(ev, fn) { if (ev === 'click') desktopBtnHandler = fn; }
     };
+    const deviceIndicatorEl = { style: { transform: '' } };
 
     const progressBars = GUIDE_VIDEO_SCENES.map(() => ({ style: { width: '0%' } }));
     const stepBtns = GUIDE_VIDEO_SCENES.map((_, idx) => ({
@@ -273,6 +274,7 @@ describe('InfoModal (Guide Video, Customer Reviews & Policies)', () => {
         if (sel === '#guide-player-timecode') return timecodeEl;
         if (sel === '#guide-device-mobile') return mobileBtn;
         if (sel === '#guide-device-desktop') return desktopBtn;
+        if (sel === '#guide-device-indicator') return deviceIndicatorEl;
         if (sel === '#guide-active-device-label') return activeDeviceLabelEl;
         if (sel === '#guide-subtitle-action-tag') return subtitleTagEl;
         if (sel === '#guide-subtitle-html') return subtitleHtmlEl;
@@ -331,13 +333,16 @@ describe('InfoModal (Guide Video, Customer Reviews & Policies)', () => {
     assert.ok(stageEl.innerHTML.includes('Combo Bán Chạy (5)') && stageEl.innerHTML.includes('Gà Giòn Vui Vẻ (9)'), 'Bước 1 hiển thị rõ thanh Danh mục món ăn');
     assert.ok(stageEl.innerHTML.includes('Cặp Đôi Ăn Ý') && stageEl.innerHTML.includes('CÀNG CAY CÀNG MÊ'), 'Bước 1 hiển thị nhiều món trên thực đơn');
 
-    // Chuyển sang phiên bản Điện thoại 1 chạm -> khung Smartphone 1 cột
+    // Chuyển sang phiên bản Điện thoại 1 chạm -> viên thuốc vàng trượt mượt GPU về 0% & hiện khung Smartphone 1 cột
+    assert.equal(deviceIndicatorEl.style.transform, 'translate3d(100%, 0, 0)', 'Ở chế độ Máy tính viên thuốc vàng nằm bên phải (100%)');
     mobileBtnHandler?.();
     assert.equal(player.deviceMode, 'mobile');
+    assert.equal(deviceIndicatorEl.style.transform, 'translate3d(0%, 0, 0)', 'Chuyển sang Điện thoại viên thuốc vàng trượt mượt sang trái (0%)');
     assert.ok(stageEl.innerHTML.includes('data-simulated-device="mobile"'), 'Chuyển sang khung Điện thoại Smartphone');
     assert.ok(stageEl.innerHTML.includes('grid-cols-1'), 'Bản Điện thoại hiển thị thực đơn 1 cột dọc');
     desktopBtnHandler?.();
     assert.equal(player.deviceMode, 'desktop');
+    assert.equal(deviceIndicatorEl.style.transform, 'translate3d(100%, 0, 0)', 'Chuyển lại Máy tính viên thuốc vàng trượt mượt sang phải (100%)');
 
     // Bước 2 (index = 1): Xem thông tin chi tiết món ăn (ImageModal)
     player.goToScene(1, true);
