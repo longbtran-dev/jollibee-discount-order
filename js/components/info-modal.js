@@ -20,9 +20,12 @@ import {
   IconZalo,
   IconFacebook,
   IconPhone,
-  IconCheckCircle
-} from '../icons.js?v=5.0';
-import { GuideVideoPlayer, startLiveMainPageTour } from './guide-video-player.js?v=5.0';
+  IconCheckCircle,
+  IconShare2,
+  IconHelpCircle
+} from '../icons.js?v=5.2';
+import { GuideVideoPlayer, startLiveMainPageTour } from './guide-video-player.js?v=5.2';
+import { showGroupOrderGuideModal } from './ui-feedback.js?v=5.2';
 
 const TAB_ORDER = ['guide', 'reviews', 'policy'];
 
@@ -278,6 +281,24 @@ export class InfoModal {
         </div>
         </div>
 
+        <!-- Khối Hướng Dẫn Gom Đơn Nhóm Qua Link (?cart=...) -->
+        <div class="p-3.5 rounded-2xl bg-amber-50/90 border border-amber-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <span class="w-8 h-8 rounded-xl bg-[#ffc72c] text-gray-950 border border-amber-300 flex items-center justify-center flex-shrink-0 mt-0.5">
+              ${IconShare2('w-4 h-4 text-[#d71920]')}
+            </span>
+            <div class="text-xs text-gray-700 leading-relaxed min-w-0">
+              <b class="text-gray-900 block">Đặt chung nhóm bạn / văn phòng để cán mốc 200k FREESHIP?</b>
+              <span>Trong Giỏ hàng có sẵn nút <b>Link gom đơn</b> giúp gửi giỏ hàng qua Zalo để mọi người cùng chọn thêm món cực tiện!</span>
+            </div>
+          </div>
+          <button type="button" id="btn-info-group-order-help"
+            class="px-3.5 py-2 rounded-xl bg-white hover:bg-red-50 text-[#d71920] border border-red-200 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-xs transition active:scale-95 flex-shrink-0 whitespace-nowrap">
+            ${IconHelpCircle('w-3.5 h-3.5')}
+            <span>Cách dùng Link gom đơn</span>
+          </button>
+        </div>
+
         ${this._buildContactBarHtml()}
       </div>
     `;
@@ -478,6 +499,8 @@ export class InfoModal {
         });
       });
     }
+    const groupGuideBtn = typeof container.querySelector === 'function' ? container.querySelector('#btn-info-group-order-help') : null;
+    groupGuideBtn?.addEventListener('click', () => showGroupOrderGuideModal({ hasItemsInCart: false }));
 
     if (!resolveVideoEmbed(this.config.guideVideoUrl)) {
       const playerRoot = typeof container.querySelector === 'function'

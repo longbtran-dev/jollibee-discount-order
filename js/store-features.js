@@ -4,7 +4,7 @@
  * 2. Chia sẻ Giỏ hàng nhóm qua Link gọn nhẹ (?cart=...) để bạn bè/văn phòng gom đơn đủ 200k Freeship
  * 3. Lưu & Đặt lại đơn cũ 1 chạm (Lịch sử 3 đơn gần nhất trên localStorage, tự đồng bộ giá mới nhất từ menu.json)
  */
-import { createComboState } from './components/combo-modal.js?v=5.0';
+import { createComboState } from './components/combo-modal.js?v=5.2';
 
 export const RECENT_ORDERS_STORAGE_KEY = 'jb_recent_orders_v1';
 export const MAX_RECENT_ORDERS = 3;

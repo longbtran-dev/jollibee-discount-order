@@ -2,19 +2,19 @@
  * Khởi tạo và điều phối giao diện ứng dụng chính
  */
 import { Cart } from './cart.js';
-import { ComboModal } from './components/combo-modal.js?v=5.0';
-import { CartDrawer } from './components/cart-drawer.js?v=5.0';
-import { ImageModal } from './components/image-modal.js?v=5.0';
-import { InfoModal } from './components/info-modal.js?v=5.0';
-import { showToast, showUndoToast, showConfirmDialog } from './components/ui-feedback.js?v=5.0';
-import { formatCurrency } from './order-message.js?v=5.0';
+import { ComboModal } from './components/combo-modal.js?v=5.2';
+import { CartDrawer } from './components/cart-drawer.js?v=5.2';
+import { ImageModal } from './components/image-modal.js?v=5.2';
+import { InfoModal } from './components/info-modal.js?v=5.2';
+import { showToast, showUndoToast, showConfirmDialog } from './components/ui-feedback.js?v=5.2';
+import { formatCurrency } from './order-message.js?v=5.2';
 import { bindMouseDragScroll } from './mouse-drag-scroll.js';
 import {
   getStoreOperatingStatus,
   decodeSharedCartParam,
   getRecentOrders,
   applyRecentOrderToCart
-} from './store-features.js?v=5.0';
+} from './store-features.js?v=5.2';
 import {
   escapeHtml,
   safeImageUrl,
@@ -23,7 +23,7 @@ import {
   formatDescriptionHtml,
   debounce
 } from './utils.js';
-import { IconSliders, IconClock, IconPlus, IconMinus, IconSearch, IconZoomIn, IconFlame, IconRotateCcw } from './icons.js?v=5.0';
+import { IconSliders, IconClock, IconPlus, IconMinus, IconSearch, IconZoomIn, IconFlame, IconRotateCcw } from './icons.js?v=5.2';
 import {
   flyToCart,
   bounceCartBadge,
@@ -31,7 +31,7 @@ import {
   runViewTransition,
   staggerAnimateCards,
   animateNumberTicker
-} from './effects.js?v=5.0';
+} from './effects.js?v=5.2';
 import { initContentProtection } from './protection.js';
 
 /**

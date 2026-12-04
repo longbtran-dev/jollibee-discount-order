@@ -16,8 +16,10 @@ import {
   IconX,
   IconRotateCcw,
   IconZalo,
-  IconFacebook
-} from '../icons.js?v=5.0';
+  IconFacebook,
+  IconShare2,
+  IconHelpCircle
+} from '../icons.js?v=5.2';
 
 /**
  * Hiển thị thông báo Toast nhỏ gọn, tự đóng và đạt chuẩn A11y
@@ -365,5 +367,147 @@ export function showOrderCopiedModal({ zaloLink = 'https://zalo.me/0985194873', 
   modal.addEventListener('click', (e) => {
     if (isDownOnBackdrop && e.target === modal) close();
     isDownOnBackdrop = false;
+  });
+}
+
+/**
+ * Hộp thoại Hướng Dẫn Cách Dùng "Link Gom Đơn Nhóm" (?cart=...) tích hợp LIFO Modal Stack & Focus Trap
+ */
+export function showGroupOrderGuideModal({ hasItemsInCart = false, onCopyShareLink = null } = {}) {
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') return;
+
+  const existing = typeof document.getElementById === 'function' ? document.getElementById('app-group-order-guide-modal') : null;
+  if (existing) {
+    unregisterOpenModal('group-order-guide');
+    existing.remove();
+  }
+
+  const modal = document.createElement('div');
+  modal.id = 'app-group-order-guide-modal';
+  modal.className = 'fixed inset-0 z-[165] flex items-end sm:items-center justify-center pt-[max(0.75rem,env(safe-area-inset-top))] sm:p-4 bg-black/60 animate-backdrop';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-labelledby', 'group-order-guide-title');
+
+  modal.innerHTML = `
+    <div id="app-group-order-guide-panel" class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full max-h-full flex flex-col overflow-hidden shadow-2xl border border-gray-100 animate-modal-panel transform-gpu">
+      <!-- Header -->
+      <div class="flex items-center justify-between px-4 py-3.5 bg-[#d71920] text-white flex-shrink-0 border-b border-red-700/60">
+        <div class="flex items-center gap-2 min-w-0 pr-2">
+          <span class="w-7 h-7 rounded-xl bg-[#ffc72c] text-gray-950 flex items-center justify-center flex-shrink-0 shadow-xs">
+            ${IconShare2('w-4 h-4')}
+          </span>
+          <h4 id="group-order-guide-title" class="font-extrabold text-sm sm:text-base truncate">
+            Cách Dùng "Link Gom Đơn" Nhóm
+          </h4>
+        </div>
+        <button type="button" id="btn-close-group-guide" aria-label="Đóng hướng dẫn gom đơn nhóm"
+          class="w-9 h-9 rounded-full bg-black/25 hover:bg-black/40 border border-white/45 flex items-center justify-center text-white transition flex-shrink-0 active:scale-95 shadow-xs">
+          ${IconX('w-4 h-4')}
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-4 space-y-3 overflow-y-auto flex-1 min-h-0 overscroll-contain">
+        <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200/90 text-xs text-amber-950 leading-relaxed flex items-start gap-2.5">
+          <span class="text-[#d71920] flex-shrink-0 mt-0.5">${IconSparkles('w-4 h-4')}</span>
+          <div>
+            <b>Mẹo đặt chung siêu hời:</b> Rủ bạn bè, người thân hoặc đồng nghiệp gom chung đơn đạt <b>200k (Giảm 30k + FREESHIP)</b>, <b>300k (Giảm 45k + FREESHIP)</b>!
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="p-3 rounded-2xl bg-gray-50 border border-gray-200/90 flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-[#d71920] text-white font-black text-xs flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
+            <div class="text-xs text-gray-700 leading-relaxed">
+              <b class="text-gray-900">Chọn món của bạn trước:</b> Thêm món hoặc Combo của bạn vào giỏ, rồi bấm nút <b class="text-[#d71920]">Link gom đơn</b> để chép đường dẫn giỏ hàng.
+            </div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-gray-50 border border-gray-200/90 flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-[#d71920] text-white font-black text-xs flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
+            <div class="text-xs text-gray-700 leading-relaxed">
+              <b class="text-gray-900">Gửi link qua Zalo / Messenger:</b> Bạn bè mở link sẽ <b>thấy sẵn các món bạn đã chọn</b> trong giỏ (nếu giỏ của bạn ấy đang có món thì web sẽ hỏi <i>Gộp thêm</i> hay <i>Thay mới</i>).
+            </div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-gray-50 border border-gray-200/90 flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-[#d71920] text-white font-black text-xs flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
+            <div class="text-xs text-gray-700 leading-relaxed">
+              <b class="text-gray-900">Chọn thêm món & chuyền tiếp:</b> Bạn bè chọn thêm món của mình. Nếu nhóm đông người, người vừa chọn xong chỉ cần bấm lại <b class="text-[#d71920]">Link gom đơn</b> để gửi link mới nhất cho người tiếp theo!
+            </div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-gray-50 border border-gray-200/90 flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-black text-xs flex items-center justify-center flex-shrink-0 mt-0.5">4</span>
+            <div class="text-xs text-gray-700 leading-relaxed">
+              <b class="text-gray-900">Người cuối chốt đơn gửi Shop:</b> Khi cả nhóm đã đủ món, người đại diện điền Họ Tên, SĐT, Địa chỉ rồi bấm <b class="text-[#d71920]">Sao Chép Đơn</b> gửi Zalo <b>0985194873</b> là xong!
+            </div>
+          </div>
+        </div>
+
+        <div class="px-3 py-2 rounded-xl bg-blue-50/80 border border-blue-200/80 text-[11px] text-blue-950 font-semibold leading-snug flex items-start gap-2">
+          <span class="text-blue-600 flex-shrink-0 mt-0.5">${IconHelpCircle('w-3.5 h-3.5')}</span>
+          <span><b>Lưu ý nhỏ:</b> Sau mỗi lần thêm hoặc bớt món, hãy bấm lại nút <b>Link gom đơn</b> để lấy đường dẫn cập nhật mới nhất nhé!</span>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-4 bg-white border-t border-gray-100 flex items-center gap-2 flex-shrink-0">
+        ${hasItemsInCart && typeof onCopyShareLink === 'function' ? `
+          <button type="button" id="btn-dismiss-group-guide"
+            class="px-4 py-2.5 rounded-xl border border-gray-200 hover:bg-gray-100 text-gray-700 font-bold text-xs transition active:scale-95">
+            Đóng
+          </button>
+          <button type="button" id="btn-copy-from-group-guide"
+            class="flex-1 py-2.5 px-4 rounded-xl bg-[#d71920] hover:bg-[#b81218] text-white font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-1.5 transition active:scale-95">
+            ${IconShare2('w-4 h-4')}
+            <span>Sao Chép Link Gom Đơn Ngay</span>
+          </button>
+        ` : `
+          <button type="button" id="btn-dismiss-group-guide"
+            class="w-full py-2.5 px-4 rounded-xl bg-[#d71920] hover:bg-[#b81218] text-white font-extrabold text-xs sm:text-sm shadow-md transition active:scale-95">
+            Đã hiểu — Bắt đầu gom đơn ngay!
+          </button>
+        `}
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+  const panelEl = modal.querySelector('#app-group-order-guide-panel');
+  const releaseFocusTrap = trapFocusInModal(panelEl || modal);
+
+  let isClosed = false;
+  const close = () => {
+    if (isClosed) return;
+    isClosed = true;
+    unregisterOpenModal('group-order-guide');
+    releaseFocusTrap();
+    modal.classList.add('opacity-0', 'transition-opacity', 'duration-150');
+    setTimeout(() => modal.remove(), 150);
+  };
+
+  registerOpenModal('group-order-guide', close);
+
+  modal.querySelector('#btn-close-group-guide')?.addEventListener('click', close);
+  modal.querySelector('#btn-dismiss-group-guide')?.addEventListener('click', close);
+  modal.querySelector('#btn-copy-from-group-guide')?.addEventListener('click', () => {
+    close();
+    if (typeof onCopyShareLink === 'function') {
+      onCopyShareLink();
+    }
+  });
+
+  let isMouseDownOnBackdrop = false;
+  modal.addEventListener('mousedown', (e) => {
+    isMouseDownOnBackdrop = (e.target === modal);
+  });
+  modal.addEventListener('touchstart', (e) => {
+    isMouseDownOnBackdrop = (e.target === modal);
+  }, { passive: true });
+  modal.addEventListener('click', (e) => {
+    if (isMouseDownOnBackdrop && e.target === modal) close();
+    isMouseDownOnBackdrop = false;
   });
 }

@@ -42,7 +42,7 @@ import {
   IconArrowRight,
   IconX,
   IconZoomIn
-} from '../icons.js?v=5.0';
+} from '../icons.js?v=5.2';
 
 const SCENE_DURATION_MS = 7800;
 const PHASE_1_MS = 2300;

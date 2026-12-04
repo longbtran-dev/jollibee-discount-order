@@ -6,7 +6,7 @@
  * - Kích thước vùng chạm >= 36px (chuẩn Mobile A11y) & độ tương phản WCAG AA
  * - Hỗ trợ nút "Đổi món" cho Combo ngay trong giỏ & Gợi ý "Món Bù Đủ Mốc 1 Chạm"
  */
-import { formatOrderText, formatCurrency } from '../order-message.js?v=5.0';
+import { formatOrderText, formatCurrency } from '../order-message.js?v=5.2';
 import { bindMouseDragScroll } from '../mouse-drag-scroll.js';
 import {
   copyToClipboard,
@@ -19,20 +19,21 @@ import {
   trapFocusInModal,
   debounce
 } from '../utils.js';
-import { fireOrderCelebration, animateNumberTicker } from '../effects.js?v=5.0';
+import { fireOrderCelebration, animateNumberTicker } from '../effects.js?v=5.2';
 import {
   showToast as uiShowToast,
   showConfirmDialog as uiShowConfirmDialog,
   showCopyFallbackModal as uiShowCopyFallbackModal,
-  showOrderCopiedModal as uiShowOrderCopiedModal
-} from './ui-feedback.js?v=5.0';
-import { getPickupDate, isPickupTimeValid, openTimeWheelPicker } from './time-picker.js?v=5.0';
+  showOrderCopiedModal as uiShowOrderCopiedModal,
+  showGroupOrderGuideModal as uiShowGroupOrderGuideModal
+} from './ui-feedback.js?v=5.2';
+import { getPickupDate, isPickupTimeValid, openTimeWheelPicker } from './time-picker.js?v=5.2';
 import {
   getStoreOperatingStatus,
   buildSharedCartUrl,
   getRecentOrders,
   saveRecentOrderSnapshot
-} from '../store-features.js?v=5.0';
+} from '../store-features.js?v=5.2';
 import {
   IconShoppingBag,
   IconX,
@@ -53,8 +54,9 @@ import {
   IconCopy,
   IconShare2,
   IconRotateCcw,
-  IconMoon
-} from '../icons.js?v=5.0';
+  IconMoon,
+  IconHelpCircle
+} from '../icons.js?v=5.2';
 
 export const CUSTOMER_STORAGE_KEY = 'jb_customer_info';
 
@@ -1252,8 +1254,14 @@ export class CartDrawer {
           <p class="text-xs text-gray-600 mt-1">Chọn món từ <b>100.000đ</b> để mở khóa giảm ngay <b>15.000đ</b> nhé!</p>
           ${recentOrdersHtml}
           ${featuredCardsHtml}
+          <button type="button" id="btn-empty-group-order-help"
+            class="mt-4 w-full py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200/90 text-amber-950 font-extrabold text-[11px] flex items-center justify-center gap-1.5 transition active:scale-95">
+            ${IconShare2('w-3.5 h-3.5 text-[#d71920]')}
+            <span>Đặt chung bạn bè / văn phòng? Xem cách dùng Link gom đơn</span>
+            ${IconHelpCircle('w-3.5 h-3.5 text-[#d71920]')}
+          </button>
           <button type="button" id="btn-empty-browse-menu"
-            class="mt-4 w-full py-2.5 px-4 rounded-xl bg-gray-100 hover:bg-gray-200/80 text-gray-800 font-extrabold text-xs transition active:scale-95">
+            class="mt-2 w-full py-2.5 px-4 rounded-xl bg-gray-100 hover:bg-gray-200/80 text-gray-800 font-extrabold text-xs transition active:scale-95">
             Xem Toàn Bộ Thực Đơn
           </button>
         </div>
@@ -1294,18 +1302,26 @@ export class CartDrawer {
         <!-- Items List -->
         <div class="bg-white rounded-2xl border border-gray-200 p-3.5 shadow-sm">
           <div class="flex items-center justify-between gap-2 pb-2 border-b border-gray-100 mb-1">
-            <span id="cart-selected-count-label" class="text-xs font-bold text-gray-600 uppercase tracking-wider truncate">Món đã chọn (${this.cart.getTotalItemCount()})</span>
-            ${items.length > 0 ? `
-              <div class="flex items-center gap-1 flex-shrink-0">
+            <span id="cart-selected-count-label" class="text-xs font-bold text-gray-600 uppercase tracking-wider">Món đã chọn (${this.cart.getTotalItemCount()})</span>
+            ${items.length > 0 ? `<button type="button" id="btn-clear-cart" class="text-xs font-bold text-red-600 hover:text-red-700 hover:underline px-2 py-1 rounded-lg">Xóa tất cả</button>` : ''}
+          </div>
+          ${items.length > 0 ? `
+            <div class="my-2 p-2 rounded-xl bg-amber-50/85 border border-amber-200/90 flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-amber-950 truncate">👥 Gom đơn chung bạn bè:</span>
+              <div class="flex items-center gap-1.5 flex-shrink-0">
                 <button type="button" id="btn-share-cart-link" title="Sao chép link giỏ hàng gửi bạn bè cùng chọn thêm món gom Freeship"
-                  class="inline-flex items-center gap-1 text-[11px] font-extrabold text-amber-950 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-2 py-1 rounded-lg transition active:scale-95">
-                  ${IconShare2('w-3 h-3 text-[#d71920]')}
+                  class="inline-flex items-center gap-1 text-[11px] font-extrabold text-white bg-[#d71920] hover:bg-[#b81218] px-2.5 py-1.5 rounded-lg shadow-xs transition active:scale-95">
+                  ${IconShare2('w-3 h-3')}
                   <span>Link gom đơn</span>
                 </button>
-                <button type="button" id="btn-clear-cart" class="text-xs font-bold text-red-600 hover:text-red-700 hover:underline px-2 py-1 rounded-lg">Xóa tất cả</button>
+                <button type="button" id="btn-share-cart-help" aria-label="Xem hướng dẫn cách dùng Link gom đơn" title="Hướng dẫn cách dùng Link gom đơn"
+                  class="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#d71920] bg-white hover:bg-red-50 border border-red-200 px-2 py-1.5 rounded-lg shadow-xs transition active:scale-95">
+                  ${IconHelpCircle('w-3.5 h-3.5')}
+                  <span>Hướng dẫn</span>
+                </button>
               </div>
-            ` : ''}
-          </div>
+            </div>
+          ` : ''}
           <div ${items.length > 0 ? 'id="cart-items-list-body"' : ''}>${itemsListHtml}</div>
         </div>
 
@@ -1672,8 +1688,8 @@ export class CartDrawer {
         return;
       }
 
-      // 7. Chia sẻ Link giỏ hàng nhóm (?cart=...) để bạn bè chọn thêm món gom đủ 200k Freeship
-      if (target.closest('#btn-share-cart-link')) {
+      // 7. Chia sẻ Link giỏ hàng nhóm (?cart=...) & Nút xem Hướng dẫn gom đơn
+      const copyShareLinkNow = async () => {
         const currentItems = this.cart.getItems();
         if (currentItems.length === 0) return;
         const shareUrl = buildSharedCartUrl(currentItems);
@@ -1683,6 +1699,18 @@ export class CartDrawer {
         } else {
           this.showCopyFallbackModal(shareUrl);
         }
+      };
+
+      if (target.closest('#btn-share-cart-help') || target.closest('#btn-empty-group-order-help')) {
+        uiShowGroupOrderGuideModal({
+          hasItemsInCart: this.cart.getItems().length > 0,
+          onCopyShareLink: () => copyShareLinkNow()
+        });
+        return;
+      }
+
+      if (target.closest('#btn-share-cart-link')) {
+        await copyShareLinkNow();
         return;
       }
 

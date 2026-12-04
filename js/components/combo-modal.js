@@ -3,8 +3,8 @@
  * Hỗ trợ Modal Stack LIFO, Focus Trap, A11y Accordion & nạp lại cấu hình khi Đổi món trong giỏ.
  */
 
-import { formatCurrency } from '../order-message.js?v=5.0';
-import { IconX, IconChevronDown, IconPlus, IconMinus, IconShoppingBag, IconCheck } from '../icons.js?v=5.0';
+import { formatCurrency } from '../order-message.js?v=5.2';
+import { IconX, IconChevronDown, IconPlus, IconMinus, IconShoppingBag, IconCheck } from '../icons.js?v=5.2';
 import {
   formatDescriptionHtml,
   escapeHtml,
