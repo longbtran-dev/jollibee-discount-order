@@ -35,7 +35,7 @@ function appendCustomerNameLines(lines, customer = {}) {
  * @param {'delivery' | 'dinein'} orderType - Hình thức nhận hàng
  * @returns {string} Chuỗi văn bản tin nhắn
  */
-export function formatOrderText(customer = {}, items = [], pricing = {}, orderType = 'delivery') {
+export function formatOrderText(customer = {}, items = [], pricing = {}, orderType = 'delivery', extraMeta = {}) {
   const typeText = orderType === 'delivery' ? '[GIAO TẬN NƠI]' : '[ĂN TẠI QUÁN / TỚI LẤY]';
   
   const lines = [
@@ -46,6 +46,9 @@ export function formatOrderText(customer = {}, items = [], pricing = {}, orderTy
     appendCustomerNameLines(lines, customer);
     lines.push(`• Số điện thoại: ${customer.phone || '(Chưa nhập)'}`);
     lines.push(`• Địa chỉ giao hàng: ${customer.address || '(Chưa nhập)'}`);
+    if (extraMeta && extraMeta.isAfterHoursPreOrder) {
+      lines.push(`• Khung giờ: [ĐẶT TRƯỚC NGOÀI GIỜ MỞ CỬA 09:00–21:00]`);
+    }
     if (customer.note && customer.note.trim()) {
       lines.push(`• Ghi chú: ${customer.note.trim()}`);
     }

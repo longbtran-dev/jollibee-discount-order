@@ -7,7 +7,7 @@
  * - Tích hợp ngăn xếp LIFO Modal Stack & Focus Trap an toàn
  */
 import { registerOpenModal, unregisterOpenModal, trapFocusInModal } from '../utils.js';
-import { IconClock, IconX, IconCheck } from '../icons.js';
+import { IconClock, IconX, IconCheck } from '../icons.js?v=5.0';
 
 const OPEN_HOUR = 9;
 const LAST_PICKUP_HOUR = 21;

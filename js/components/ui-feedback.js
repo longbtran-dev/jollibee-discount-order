@@ -17,7 +17,7 @@ import {
   IconRotateCcw,
   IconZalo,
   IconFacebook
-} from '../icons.js';
+} from '../icons.js?v=5.0';
 
 /**
  * Hiển thị thông báo Toast nhỏ gọn, tự đóng và đạt chuẩn A11y
@@ -119,7 +119,7 @@ export function showUndoToast(message, onUndo) {
 /**
  * Hộp thoại xác nhận nội bộ tích hợp Modal Stack & Focus Trap (thay thế confirm() của trình duyệt)
  */
-export function showConfirmDialog({ title, message, confirmText = 'Xác nhận xóa', cancelText = 'Hủy', onConfirm }) {
+export function showConfirmDialog({ title, message, confirmText = 'Xác nhận xóa', cancelText = 'Hủy', onConfirm, onCancel }) {
   if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
     if (typeof onConfirm === 'function') onConfirm();
     return;
@@ -175,7 +175,10 @@ export function showConfirmDialog({ title, message, confirmText = 'Xác nhận x
 
   registerOpenModal('confirm-dialog', close);
 
-  dialog.querySelector('#btn-dialog-cancel')?.addEventListener('click', close);
+  dialog.querySelector('#btn-dialog-cancel')?.addEventListener('click', () => {
+    close();
+    if (typeof onCancel === 'function') onCancel();
+  });
 
   let isMouseDownOnBackdrop = false;
   dialog.addEventListener('mousedown', (e) => {

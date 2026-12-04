@@ -21,9 +21,10 @@ Tài liệu này giúp bất kỳ lập trình viên hoặc AI Agent nào nắm 
 | `css/input.css` | Nguồn CSS đầu vào chứa `@tailwind` và các hiệu ứng tối ưu GPU 60fps: `.marquee-track` (chữ chạy liên tục không dừng khi hover), `.category-tab-indicator` (viên thuốc đỏ trượt mượt), `.skeleton-shimmer` (khung xương ánh sáng GPU), `.magic-border-beam` (viền tia sáng chạy quanh thẻ #1), quy tắc `::view-transition`, `.animate-tab-fade`, `.animate-drawer-panel`, `.animate-modal-panel`, `.shimmer-effect`. |
 | `css/tailwind.min.css` | File CSS tĩnh đã biên dịch & nén từ `css/input.css` (được nhúng trực tiếp vào `index.html`, giúp tải trang tức thì không cần CDN runtime). |
 | `data/menu.json` | Cơ sở dữ liệu thực đơn tĩnh gồm 8 danh mục chính thức của Jollibee Việt Nam, thông tin món lẻ và cấu trúc `option_groups` / `base_price` cho từng Combo. |
-| `images/` | Toàn bộ ảnh món ăn Jollibee cục bộ + logo vector chính thức `images/zalo-icon.svg`. |
+| `images/` | Toàn bộ ảnh món ăn & tùy chọn Jollibee đã nén chuẩn `.webp` siêu nhẹ (~1.9MB cho toàn bộ thực đơn) + bộ nhận diện thương hiệu `images/zalo-icon.svg`, `images/favicon.svg`, `images/apple-touch-icon.png` và ảnh bìa chia sẻ link `images/og-banner.jpg` (`1200x630`). |
 | `scripts/scrape_jollibee.py` | Script Python thu thập dữ liệu thực đơn gốc từ Jollibee (đi kèm test `tests/test_scrape_jollibee.py`). |
 | `scripts/prepare_menu_data.py` | Script Python chuẩn hóa dữ liệu `data/menu.json` (tính `base_price`, chuẩn hóa nhóm mặc định *Thêm món / Thêm sốt* về `0đ`). |
+| `scripts/optimize_images.py` | Script Python chuyển đổi toàn bộ ảnh sang `.webp`, gộp file trùng điểm ảnh SHA-256 (giảm >94% dung lượng từ `34.2MB` còn `~1.9MB`), đồng bộ `data/menu.json` và sinh tự động `favicon.svg`, `apple-touch-icon.png`, `og-banner.jpg`. |
 
 ### Lõi JavaScript ES Modules (`js/`)
 | Tệp (`js/...`) | Trách nhiệm chính |
@@ -37,6 +38,7 @@ Tài liệu này giúp bất kỳ lập trình viên hoặc AI Agent nào nắm 
 | `js/confetti.js` | Thư viện `canvas-confetti` gọn nhẹ (~10KB, chạy trên Web Worker `blob:` không chặn luồng chính). |
 | `js/mouse-drag-scroll.js` | Hỗ trợ nhấn giữ kéo chuột cuộn ngang mượt mà trên máy tính cho thanh danh mục (`bindMouseDragScroll`), tự chặn click nhầm vào nút con khi vừa kéo. |
 | `js/protection.js` | Chống mở DevTools / sao chép giao diện (`initContentProtection`, `isBlockedShortcut`): chặn `F12`, `Ctrl+Shift+I/J/C/K`, `Ctrl+U`, `Ctrl+S`, kéo ảnh `dragstart` và chuột phải ngoài giao diện, nhưng giữ nguyên quyền Dán (`Paste`) trong `<input>` và `<textarea>`. |
+| `js/store-features.js` | Bộ 3 tính năng thông minh 100% Client-side: xác định trạng thái giờ hoạt động `09:00 – 21:00` VN (`getStoreOperatingStatus`), mã hóa/giải mã Link chia sẻ giỏ hàng nhóm (`?cart=...`, `encodeSharedCartParam`, `decodeSharedCartParam`, `buildSharedCartUrl`) và lưu/khôi phục lịch sử 3 đơn gần nhất để Đặt lại 1 chạm (`saveRecentOrderSnapshot`, `applyRecentOrderToCart`). |
 | `js/utils.js` | Các hàm tiện ích cốt lõi & A11y: `escapeHtml`, `safeImageUrl` (chặn `javascript:` URI + SVG fallback nội tuyến), `normalizeVietnamese`, `formatDescriptionHtml`, `isValidVietnamesePhone`, `copyToClipboard`, quản lý khóa cuộn `lockBodyScroll`/`unlockBodyScroll`, ngăn xếp LIFO Modal (`registerOpenModal`/`unregisterOpenModal`) và bẫy phím Tab (`trapFocusInModal`). |
 
 ### Các Thành Phần Giao Diện (`js/components/`)
@@ -64,6 +66,7 @@ Chạy bằng `node --test tests/*.test.js` (không cần cài Jest/Vitest):
 - `tests/utils.test.js` — Kiểm thử chuẩn hóa tiếng Việt, SĐT, Modal Stack LIFO & Focus Trap.
 - `tests/e2e_flow.test.js` — Kiểm thử tích hợp toàn luồng từ duyệt menu, lọc tìm kiếm, cuộn rAF danh mục tới chốt đơn.
 - `tests/motion_and_states.test.js` — Kiểm thử Shimmer Skeleton, Empty States thông minh (Tìm kiếm & Giỏ hàng), View Transitions, Number Ticker và viền sáng Magic UI.
+- `tests/store_features.test.js` — Kiểm thử ảnh `.webp` & dung lượng `< 4MB`, thẻ `og:image` / `favicon`, chia sẻ giỏ hàng nhóm `?cart=...`, đặt lại đơn cũ 1 chạm và trạng thái giờ hoạt động `09:00 – 21:00`.
 - `tests/docs_sync.test.js` — Kiểm thử tự động đảm bảo tài liệu dự án (`AGENTS.md`, `CLAUDE.md`, `docs/*`) luôn đồng bộ với mã nguồn thực tế.
 
 ---

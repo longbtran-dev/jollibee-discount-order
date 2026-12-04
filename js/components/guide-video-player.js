@@ -42,7 +42,7 @@ import {
   IconArrowRight,
   IconX,
   IconZoomIn
-} from '../icons.js';
+} from '../icons.js?v=5.0';
 
 const SCENE_DURATION_MS = 7800;
 const PHASE_1_MS = 2300;
@@ -50,15 +50,15 @@ const PHASE_2_MS = 4800;
 const PLAYBACK_SPEEDS = [1, 0.75, 1.5];
 
 const GUIDE_PRELOAD_IMAGES = [
-  'images/products/4000742_cap-oi-an-y.jpg',
-  'images/products/70145_cang-cay-cang-me.jpg',
-  'images/products/1820006-1_burger-tom.jpg',
-  'images/products/1860002-1_khoai-tay-chien-lon.jpg',
-  'images/options/1_1-mieng-ga-gion-vui-ve.png',
-  'images/options/668_1-mieng-ga-sot-cay.jpg',
-  'images/options/395_mi-y-jolly-lon-up.jpg',
-  'images/options/416_pepsi-lon-them.png',
-  'images/options/10_7up-vua.png'
+  'images/products/4000742_cap-oi-an-y.webp',
+  'images/products/70145_cang-cay-cang-me.webp',
+  'images/products/1820006-1_burger-tom.webp',
+  'images/products/1860001-1_khoai-tay-chien-vua.webp',
+  'images/options/1_1-mieng-ga-gion-vui-ve.webp',
+  'images/options/25_1-mieng-ga-sot-cay.webp',
+  'images/options/395_mi-y-jolly-lon-up.webp',
+  'images/options/415_pepsi-vua-them.webp',
+  'images/options/10_7up-vua.webp'
 ];
 let _preloadedGuideBitmaps = null;
 function ensureGuideImagesPreloaded() {
@@ -553,15 +553,15 @@ function getSceneBeatMeta(sceneIdx, phase, config = {}) {
 function buildDetailedSceneHtml(sceneIdx, phase, config = {}, deviceMode = 'desktop') {
   const isMobile = deviceMode === 'mobile';
   const displayPhone = escapeHtml(config.hotline || '0985194873');
-  const imgCapDoi = 'images/products/4000742_cap-oi-an-y.jpg';
-  const imgCangCay = 'images/products/70145_cang-cay-cang-me.jpg';
-  const imgBurgerTom = 'images/products/1820006-1_burger-tom.jpg';
-  const imgKhoaiLon = 'images/products/1860002-1_khoai-tay-chien-lon.jpg';
-  const imgGaGion = 'images/options/1_1-mieng-ga-gion-vui-ve.png';
-  const imgGaSotCay = 'images/options/668_1-mieng-ga-sot-cay.jpg';
-  const imgMiJollyUp = 'images/options/395_mi-y-jolly-lon-up.jpg';
-  const imgPepsi = 'images/options/416_pepsi-lon-them.png';
-  const img7Up = 'images/options/10_7up-vua.png';
+  const imgCapDoi = 'images/products/4000742_cap-oi-an-y.webp';
+  const imgCangCay = 'images/products/70145_cang-cay-cang-me.webp';
+  const imgBurgerTom = 'images/products/1820006-1_burger-tom.webp';
+  const imgKhoaiLon = 'images/products/1860001-1_khoai-tay-chien-vua.webp';
+  const imgGaGion = 'images/options/1_1-mieng-ga-gion-vui-ve.webp';
+  const imgGaSotCay = 'images/options/25_1-mieng-ga-sot-cay.webp';
+  const imgMiJollyUp = 'images/options/395_mi-y-jolly-lon-up.webp';
+  const imgPepsi = 'images/options/415_pepsi-vua-them.webp';
+  const img7Up = 'images/options/10_7up-vua.webp';
 
   // ==================== BƯỚC 1: GIAO DIỆN MENU THỰC ĐƠN CHÍNH (ĐẦY ĐỦ DANH MỤC & NHIỀU MÓN ĂN) ====================
   if (sceneIdx === 0) {

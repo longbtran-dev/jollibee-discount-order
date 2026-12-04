@@ -2,13 +2,19 @@
  * Khởi tạo và điều phối giao diện ứng dụng chính
  */
 import { Cart } from './cart.js';
-import { ComboModal } from './components/combo-modal.js?v=4.4';
-import { CartDrawer } from './components/cart-drawer.js?v=4.4';
-import { ImageModal } from './components/image-modal.js?v=4.4';
-import { InfoModal } from './components/info-modal.js?v=4.5';
-import { showToast, showUndoToast } from './components/ui-feedback.js';
-import { formatCurrency } from './order-message.js';
+import { ComboModal } from './components/combo-modal.js?v=5.0';
+import { CartDrawer } from './components/cart-drawer.js?v=5.0';
+import { ImageModal } from './components/image-modal.js?v=5.0';
+import { InfoModal } from './components/info-modal.js?v=5.0';
+import { showToast, showUndoToast, showConfirmDialog } from './components/ui-feedback.js?v=5.0';
+import { formatCurrency } from './order-message.js?v=5.0';
 import { bindMouseDragScroll } from './mouse-drag-scroll.js';
+import {
+  getStoreOperatingStatus,
+  decodeSharedCartParam,
+  getRecentOrders,
+  applyRecentOrderToCart
+} from './store-features.js?v=5.0';
 import {
   escapeHtml,
   safeImageUrl,
@@ -17,7 +23,7 @@ import {
   formatDescriptionHtml,
   debounce
 } from './utils.js';
-import { IconSliders, IconClock, IconPlus, IconMinus, IconSearch, IconZoomIn, IconFlame } from './icons.js';
+import { IconSliders, IconClock, IconPlus, IconMinus, IconSearch, IconZoomIn, IconFlame, IconRotateCcw } from './icons.js?v=5.0';
 import {
   flyToCart,
   bounceCartBadge,
@@ -25,7 +31,7 @@ import {
   runViewTransition,
   staggerAnimateCards,
   animateNumberTicker
-} from './effects.js';
+} from './effects.js?v=5.0';
 import { initContentProtection } from './protection.js';
 
 /**
@@ -97,7 +103,9 @@ export class JollibeeApp {
         getUpsellSuggestions: needed => this.getUpsellSuggestions(needed),
         onQuickAddUpsell: productId => this.handleQuickAddUpsell(productId),
         getFeaturedEmptyCartItems: () => this.getFeaturedEmptyCartItems(),
-        onPickEmptyCartItem: productId => this.handlePickFromEmptyCart(productId)
+        onPickEmptyCartItem: productId => this.handlePickFromEmptyCart(productId),
+        onReorderSnapshot: orderId => this.handleReorderById(orderId),
+        onRecentOrdersUpdated: () => this.renderRecentOrderQuickBar()
       }
     );
 
@@ -108,6 +116,7 @@ export class JollibeeApp {
     this._menuAbortController = null;
     this._globalEventsBound = false;
     this._loadedImageSet = new Set();
+    this._hoursIntervalId = null;
   }
 
   setOrderType(type, updateDrawer = true) {
@@ -120,6 +129,11 @@ export class JollibeeApp {
 
   async init() {
     this.applyConfig();
+    this.syncStoreHoursBadge();
+    if (typeof setInterval === 'function' && !this._hoursIntervalId) {
+      this._hoursIntervalId = setInterval(() => this.syncStoreHoursBadge(), 60000);
+      this._hoursIntervalId?.unref?.();
+    }
     this.bindGlobalEvents();
     this.updateFloatingCart();
     this.updateScrollTopButton();
@@ -129,8 +143,159 @@ export class JollibeeApp {
       this.cart.syncWithMenu(this.productMap);
       this.lastOriginalTotal = this.cart.getTotals(this.orderType, this.config).originalTotal;
       this.renderCategoryTabs();
+      this.renderRecentOrderQuickBar();
       this.renderMenuSections();
       this.updateFloatingCart();
+      this.hydrateSharedCartFromUrl();
+    }
+  }
+
+  /**
+   * Đồng bộ huy hiệu trạng thái giờ hoạt động Jollibee (09:00 – 21:00 giờ Việt Nam) trên Header
+   */
+  syncStoreHoursBadge(now = new Date()) {
+    if (typeof document === 'undefined') return;
+    const badgeEl = document.getElementById('store-hours-badge');
+    const dotEl = document.getElementById('store-hours-dot');
+    const textEl = document.getElementById('store-hours-text');
+    if (!badgeEl || !textEl) return;
+
+    const status = getStoreOperatingStatus(now);
+    textEl.textContent = status.shortBadgeText;
+    badgeEl.setAttribute?.('title', status.badgeText);
+
+    if (dotEl && dotEl.classList) {
+      dotEl.classList.remove('bg-emerald-400', 'bg-amber-300', 'bg-indigo-300', 'animate-pulse');
+      if (status.state === 'open') {
+        dotEl.classList.add('bg-emerald-400');
+      } else if (status.state === 'closing_soon') {
+        dotEl.classList.add('bg-amber-300', 'animate-pulse');
+      } else {
+        dotEl.classList.add('bg-indigo-300');
+      }
+    }
+  }
+
+  /**
+   * Hiển thị thanh "Đặt lại đơn cũ 1 chạm" trên trang chính nếu khách quen đã từng chốt đơn
+   */
+  renderRecentOrderQuickBar() {
+    if (typeof document === 'undefined') return;
+    const barEl = document.getElementById('recent-order-quick-bar');
+    if (!barEl) return;
+
+    const recent = getRecentOrders();
+    if (recent.length === 0) {
+      barEl.classList?.add('hidden');
+      barEl.innerHTML = '';
+      return;
+    }
+
+    const latest = recent[0];
+    barEl.classList?.remove('hidden');
+    barEl.innerHTML = `
+      <div class="bg-white border border-amber-200/90 rounded-2xl px-3 py-2.5 shadow-sm flex items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-7 h-7 rounded-xl bg-red-50 text-[#d71920] border border-red-100 flex items-center justify-center flex-shrink-0">
+            ${IconRotateCcw('w-3.5 h-3.5')}
+          </span>
+          <div class="min-w-0">
+            <div class="text-[11px] sm:text-xs font-extrabold text-gray-900 truncate">
+              Đơn gần nhất: <span class="text-[#d71920]">${escapeHtml(latest.summaryTitle)}</span>
+            </div>
+            <div class="text-[10px] text-gray-500 font-semibold truncate">
+              ${escapeHtml(latest.savedAtLabel || '')} • Thực trả lần trước: ${formatCurrency(latest.finalTotal || 0)}
+            </div>
+          </div>
+        </div>
+        <button type="button" id="btn-quick-reorder-latest" data-reorder-id="${escapeHtml(latest.id)}"
+          class="bg-[#d71920] hover:bg-[#b81218] text-white text-[11px] font-extrabold px-3 py-1.5 rounded-xl shadow-xs active:scale-95 transition flex items-center gap-1 flex-shrink-0 whitespace-nowrap">
+          ${IconRotateCcw('w-3 h-3')}
+          <span>Đặt lại 1 chạm</span>
+        </button>
+      </div>
+    `;
+  }
+
+  handleReorderById(orderId) {
+    const recent = getRecentOrders();
+    const matched = recent.find(o => o.id === orderId) || recent[0];
+    if (!matched) return;
+
+    const { addedCount, orderType } = applyRecentOrderToCart(matched, this.cart, this.productMap, { replace: true });
+    if (addedCount <= 0) {
+      showToast('Các món trong đơn cũ hiện không còn trong thực đơn mới', 'warning');
+      return;
+    }
+
+    if (orderType) {
+      this.setOrderType(orderType, true);
+    }
+    this.lastOriginalTotal = this.cart.getTotals(this.orderType, this.config).originalTotal;
+    this.updateFloatingCart();
+    this.syncProductCardControls();
+    this.cartDrawer.open();
+    bounceCartBadge(document.getElementById('floating-cart-badge'));
+    showToast(`Đã nạp lại ${addedCount} món từ đơn cũ! Kiểm tra lại thông tin rồi chốt đơn nhé.`, 'success');
+  }
+
+  /**
+   * Tự động đọc tham số ?cart=... khi bạn bè mở Link giỏ hàng nhóm để cùng chọn thêm món gom Freeship
+   */
+  hydrateSharedCartFromUrl() {
+    if (typeof window === 'undefined' || !window.location?.search) return;
+    let params;
+    try {
+      params = new URLSearchParams(window.location.search);
+    } catch {
+      return;
+    }
+
+    const rawCartParam = params.get('cart');
+    if (!rawCartParam) return;
+
+    // Làm sạch URL ngay lập tức để F5 lần sau không ghi đè lại các món người dùng vừa chỉnh
+    try {
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete('cart');
+      window.history?.replaceState?.(null, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+    } catch {
+      // Bỏ qua nếu môi trường test giả lập URL tối giản
+    }
+
+    const decodedEntries = decodeSharedCartParam(rawCartParam, this.productMap);
+    if (decodedEntries.length === 0) {
+      showToast('Link giỏ hàng chia sẻ không hợp lệ hoặc món đã thay đổi', 'warning');
+      return;
+    }
+
+    const sharedTotalQty = decodedEntries.reduce((s, e) => s + e.quantity, 0);
+    const applyEntries = (replaceExisting) => {
+      if (replaceExisting) {
+        this.cart.clear();
+      }
+      decodedEntries.forEach(e => {
+        this.cart.addItem(e.product, e.selectedOptions, e.quantity);
+      });
+      this.lastOriginalTotal = this.cart.getTotals(this.orderType, this.config).originalTotal;
+      this.updateFloatingCart();
+      this.syncProductCardControls();
+      this.cartDrawer.open();
+      bounceCartBadge(document.getElementById('floating-cart-badge'));
+      showToast(`🎉 Đã nạp ${sharedTotalQty} món từ link giỏ hàng nhóm! Bạn có thể chọn thêm món nhé.`, 'success');
+    };
+
+    if (this.cart.getItems().length === 0) {
+      applyEntries(true);
+    } else {
+      showConfirmDialog({
+        title: 'Mở Link Giỏ Hàng Nhóm',
+        message: `Bạn vừa mở link giỏ hàng nhóm gồm ${sharedTotalQty} món, trong khi giỏ của bạn đang có sẵn món. Bạn muốn gộp thêm vào giỏ hiện tại hay thay mới bằng giỏ hàng nhóm?`,
+        confirmText: 'Gộp thêm vào giỏ',
+        cancelText: 'Thay bằng giỏ nhóm',
+        onConfirm: () => applyEntries(false),
+        onCancel: () => applyEntries(true)
+      });
     }
   }
 
@@ -215,7 +380,7 @@ export class JollibeeApp {
 
     try {
       const fetchOpts = this._menuAbortController ? { signal: this._menuAbortController.signal } : {};
-      const response = await fetch('data/menu.json', fetchOpts);
+      const response = await fetch('data/menu.json?v=5.1', fetchOpts);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
       if (!data || !Array.isArray(data.categories)) {
@@ -1280,11 +1445,17 @@ export class JollibeeApp {
       this.scrollToTop();
     });
 
-    // 2. Mở bảng Thông tin Shop (Hướng dẫn Video • Feedback • Chính sách)
+    // 2. Mở bảng Thông tin Shop & Thanh Đặt lại đơn cũ 1 chạm
     document.getElementById('info-hub-bar')?.addEventListener('click', e => {
       const btn = e.target?.closest?.('[data-info-tab]');
       if (btn && btn.dataset.infoTab) {
         this.infoModal.open(btn.dataset.infoTab);
+      }
+    });
+    document.getElementById('recent-order-quick-bar')?.addEventListener('click', e => {
+      const btn = e.target?.closest?.('#btn-quick-reorder-latest');
+      if (btn) {
+        this.handleReorderById(btn.dataset.reorderId || '');
       }
     });
 

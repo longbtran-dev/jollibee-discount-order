@@ -3,8 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Đặt Hộ Jollibee Giá Rẻ, Chiết Khấu Cao</title>
-  <meta name="description" content="longbtran.shop - Dịch vụ đặt hộ Jollibee chiết khấu cao. Cứ mỗi 100k giảm 15k, đơn từ 200k freeship. Xem menu, chọn combo tùy thích và nhận báo giá trực tiếp ngay!">
+  <title>Đặt Hộ Jollibee Giá Rẻ, Chiết Khấu Cao | longbtran.shop</title>
+  <meta name="description" content="longbtran.shop - Dịch vụ đặt hộ Jollibee chính hãng chiết khấu cao: Cứ mỗi 100k giảm 15k, đơn từ 200k FREESHIP tận nơi. Xem menu, tùy chỉnh vị gà & nước, nhận báo giá ngay!">
+  <meta name="theme-color" content="#d71920">
+
+  <!-- Favicon & iOS Home Screen Icon -->
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+
+  <!-- Open Graph / Zalo / Facebook Messenger Rich Link Preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:site_name" content="longbtran.shop - Đặt Hộ Jollibee Giá Rẻ">
+  <meta property="og:title" content="Đặt Hộ Jollibee Giá Rẻ — Giảm 15.000đ Mỗi 100K • Đơn Từ 200K Freeship!">
+  <meta property="og:description" content="Cam kết 100% Jollibee chính hãng nóng giòn mới ra lò. Chọn món & tùy chỉnh Combo dễ như App, chốt đơn siêu tốc qua Zalo 0985194873!">
+  <meta property="og:url" content="https://jollibee-discount-order.vercel.app/">
+  <meta property="og:image" content="https://jollibee-discount-order.vercel.app/images/og-banner.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="longbtran.shop - Đặt Hộ Jollibee Giảm 15k mỗi 100k, Đơn từ 200k Freeship">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Đặt Hộ Jollibee Giá Rẻ — Giảm 15k Mỗi 100K • Freeship Từ 200K">
+  <meta name="twitter:description" content="Xem thực đơn Jollibee chính hãng, tùy chỉnh vị gà sốt cay & nước uống, tính giá giảm tự động và chốt đơn nhanh qua Zalo 0985194873.">
+  <meta name="twitter:image" content="https://jollibee-discount-order.vercel.app/images/og-banner.jpg">
+
+  <!-- Preload Menu Data song song với JS để hiện thực đơn nhanh tức thì trên 4G -->
+  <link rel="preload" href="data/menu.json?v=5.1" as="fetch" crossorigin>
 
   <!-- Google Fonts: Quicksand -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,7 +36,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 
   <!-- Static Pre-compiled Tailwind CSS (Siêu nhẹ, không chặn luồng vẽ trang) -->
-  <link rel="stylesheet" href="css/tailwind.min.css?v=4.5">
+  <link rel="stylesheet" href="css/tailwind.min.css?v=5.0">
 
   <!-- Non-blocking Deferred Scripts -->
   <script src="config.js?v=3.6" defer></script>
@@ -58,7 +82,13 @@
             <span class="truncate">longbtran.shop - Đặt Hộ Jollibee Giá Rẻ</span>
             <span class="bg-[#ffc72c] text-gray-900 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full uppercase flex-shrink-0">-15k/100k</span>
           </h1>
-          <p id="shop-subtitle" class="text-[11px] text-amber-100 font-medium truncate">Chiết khấu cao - Đặt nhanh qua Zalo & Facebook</p>
+          <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+            <p id="shop-subtitle" class="text-[11px] text-amber-100 font-medium truncate">Chiết khấu cao - Đặt nhanh qua Zalo & Facebook</p>
+            <span id="store-hours-badge" class="inline-flex items-center gap-1 bg-black/25 border border-white/25 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full whitespace-nowrap">
+              <span id="store-hours-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span id="store-hours-text">09:00 – 21:00</span>
+            </span>
+          </div>
         </div>
       </div>
 
@@ -151,6 +181,9 @@
         </span>
       </button>
     </div>
+
+    <!-- Thanh Đặt Lại Đơn Cũ 1 Chạm (Tự động hiện khi khách quen có lịch sử đơn lưu trên máy) -->
+    <div id="recent-order-quick-bar" class="hidden"></div>
 
     <!-- Product Sections Container (Khung xương Shimmer khớp kích thước thẻ món thật chống giật khung hình CLS) -->
     <div id="menu-sections-container" class="space-y-8">
@@ -246,6 +279,6 @@
   <div id="info-modal-container"></div>
 
   <!-- App Entry Script -->
-  <script type="module" src="js/app.js?v=4.5"></script>
+  <script type="module" src="js/app.js?v=5.1"></script>
 </body>
 </html>

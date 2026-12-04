@@ -2,8 +2,8 @@
  * Thành phần Lightbox xem ảnh món ăn phóng to (Image Modal)
  * Tích hợp ngăn xếp LIFO Modal Stack, Focus Trap & URL ảnh an toàn chống XSS/404.
  */
-import { IconX, IconPlus, IconSliders } from '../icons.js';
-import { formatCurrency } from '../order-message.js';
+import { IconX, IconPlus, IconSliders } from '../icons.js?v=5.0';
+import { formatCurrency } from '../order-message.js?v=5.0';
 import {
   escapeHtml,
   safeImageUrl,

@@ -21,8 +21,8 @@ import {
   IconFacebook,
   IconPhone,
   IconCheckCircle
-} from '../icons.js';
-import { GuideVideoPlayer, startLiveMainPageTour } from './guide-video-player.js?v=4.5';
+} from '../icons.js?v=5.0';
+import { GuideVideoPlayer, startLiveMainPageTour } from './guide-video-player.js?v=5.0';
 
 const TAB_ORDER = ['guide', 'reviews', 'policy'];
 

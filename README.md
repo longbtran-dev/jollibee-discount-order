@@ -18,9 +18,14 @@
   - **Giảm 15.000đ cho mỗi 100.000đ** tổng tiền gốc Jollibee (áp dụng cho đơn từ `100.000đ` trở lên).
   - **Freeship tận nơi** cho đơn có tổng tiền gốc từ `200.000đ` (dưới `200.000đ` phí ship `10.000đ`; *Ăn tại quán* luôn `0đ` ship).
   - Gợi ý thông minh *"Món bù đủ mốc 1 chạm"* ngay trong giỏ hàng khi khách còn thiếu ít tiền để chạm mốc giảm giá tiếp theo.
-- **Hai hình thức nhận đơn chuẩn quy trình App Jollibee:**
-  - **Giao Tận Nơi:** Nhập `Họ *`, `Tên *` (tách 2 ô cùng hàng chuẩn App Jollibee), `Số điện thoại *`, `Địa chỉ nhận hàng *`.
+- **Hai hình thức nhận đơn chuẩn quy trình App Jollibee & Giờ hoạt động thông minh (`09:00 – 21:00`):**
+  - **Giao Tận Nơi:** Nhập `Họ *`, `Tên *` (tách 2 ô cùng hàng chuẩn App Jollibee), `Số điện thoại *`, `Địa chỉ nhận hàng *`; tự động hiển thị trạng thái mở cửa trực tiếp và hỗ trợ ghi nhận đơn đặt trước khi ngoài khung giờ `09:00 – 21:00`.
   - **Ăn Tại Quán / Tới Lấy:** Nhập `Họ *`, `Tên *`, `Số điện thoại *` và chọn giờ nhận qua **Vòng cuộn thời gian (`09:00 – 21:00`)** tự động chặn các giờ đã qua và đảm bảo tối thiểu **30 phút** chuẩn bị đơn.
+- **Tiện ích Gom đơn nhóm & Khách hàng thân thiết (100% Client-side, 0 Server):**
+  - **Link gom đơn nhóm (`?cart=...`):** Tạo đường dẫn ngắn gọn gửi qua Zalo/Messenger để bạn bè/văn phòng mở lên thấy sẵn giỏ hàng và chọn thêm món cán mốc 200k Freeship.
+  - **Đặt lại đơn cũ 1 chạm:** Lưu tối đa 3 đơn gần nhất ngay trên trình duyệt của khách, tự đồng bộ giá mới nhất từ `data/menu.json` khi bấm đặt lại.
+- **Siêu nhẹ cho mạng 4G & Chuẩn SEO Chia sẻ Zalo/Facebook:**
+  - Toàn bộ ảnh thực đơn được chuẩn hóa sang `.webp` và gộp file trùng lặp (tổng thư mục `images/` chỉ **~1.94 MB**), kèm `favicon.svg`, `apple-touch-icon.png` và ảnh bìa `og-banner.jpg` (`1200×630`).
 - **Trung tâm Thông tin & Uy tín (`InfoModal` 3 tab mượt 60fps):**
   - Tab **Hướng Dẫn & Video** (tự động nhúng YouTube / Shorts / MP4 khi dán link vào `config.js`), **Feedback 5★** từ khách cũ và **Chính Sách** đặt hộ.
 - **Bảo mật & Chống sao chép giao diện:**
