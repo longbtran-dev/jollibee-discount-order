@@ -52,7 +52,7 @@ export function showToast(message, type = 'info') {
     borderClass = 'border-sky-500/30';
   }
 
-  toast.className = `fixed top-4 left-1/2 -translate-x-1/2 z-[200] max-w-[92vw] sm:max-w-md ${bgBadge} text-white px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl text-xs sm:text-sm font-semibold shadow-2xl flex items-center gap-2.5 border ${borderClass} backdrop-blur-md animate-toast-in cursor-pointer select-none`;
+  toast.className = `fixed top-[max(1rem,env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-[200] max-w-[92vw] sm:max-w-md ${bgBadge} text-white px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl text-xs sm:text-sm font-semibold shadow-2xl flex items-center gap-2.5 border ${borderClass} animate-toast-in cursor-pointer select-none`;
   toast.innerHTML = `
     <span class="flex-shrink-0 flex items-center">${iconSvg}</span>
     <span class="leading-snug break-words flex-1">${escapeHtml(message)}</span>
@@ -86,7 +86,7 @@ export function showUndoToast(message, onUndo) {
   toast.id = 'global-undo-toast';
   toast.setAttribute('role', 'status');
   toast.setAttribute('aria-live', 'polite');
-  toast.className = 'fixed top-5 left-1/2 -translate-x-1/2 z-[180] bg-gray-950 text-white font-medium text-xs sm:text-sm px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl shadow-2xl flex items-center gap-3 border border-white/10 animate-toast-in';
+  toast.className = 'fixed top-[max(1.25rem,env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-[180] bg-gray-950 text-white font-medium text-xs sm:text-sm px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl shadow-2xl flex items-center gap-3 border border-white/10 animate-toast-in';
   toast.innerHTML = `
     <span class="text-green-400 flex items-center flex-shrink-0">${IconCheck('w-4 h-4')}</span>
     <span class="truncate max-w-[170px] sm:max-w-[260px]">${escapeHtml(message)}</span>
@@ -133,14 +133,14 @@ export function showConfirmDialog({ title, message, confirmText = 'Xác nhận x
 
   const dialog = document.createElement('div');
   dialog.id = 'app-confirm-dialog';
-  dialog.className = 'fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/60 animate-backdrop';
+  dialog.className = 'fixed inset-0 z-[150] flex items-center justify-center px-4 py-[max(0.75rem,env(safe-area-inset-top))] bg-black/60 animate-backdrop';
   dialog.setAttribute('role', 'alertdialog');
   dialog.setAttribute('aria-modal', 'true');
   dialog.setAttribute('aria-labelledby', 'confirm-dialog-title');
   dialog.setAttribute('aria-describedby', 'confirm-dialog-desc');
 
   dialog.innerHTML = `
-    <div id="app-confirm-dialog-panel" class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl space-y-4 border border-gray-100 animate-modal-panel">
+    <div id="app-confirm-dialog-panel" class="bg-white rounded-3xl max-w-sm w-full max-h-full overflow-y-auto p-6 text-center shadow-2xl space-y-4 border border-gray-100 animate-modal-panel">
       <div class="w-14 h-14 mx-auto rounded-2xl bg-red-50 text-red-600 flex items-center justify-center shadow-inner">
         ${IconTrash('w-7 h-7')}
       </div>
@@ -209,19 +209,19 @@ export function showCopyFallbackModal(orderText, notifyFn = showToast) {
 
   const modal = document.createElement('div');
   modal.id = 'app-copy-modal';
-  modal.className = 'fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/60 animate-backdrop';
+  modal.className = 'fixed inset-0 z-[150] flex items-center justify-center px-4 py-[max(0.75rem,env(safe-area-inset-top))] bg-black/60 animate-backdrop';
   modal.setAttribute('role', 'dialog');
   modal.setAttribute('aria-modal', 'true');
   modal.setAttribute('aria-labelledby', 'copy-modal-title');
 
   modal.innerHTML = `
-    <div id="app-copy-modal-panel" class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-3.5 border border-gray-100 animate-modal-panel">
+    <div id="app-copy-modal-panel" class="bg-white rounded-3xl max-w-md w-full max-h-full overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-3.5 border border-gray-100 animate-modal-panel">
       <div class="flex items-center justify-between pb-2 border-b border-gray-100">
         <div id="copy-modal-title" class="flex items-center gap-2 text-gray-900 font-extrabold text-sm sm:text-base">
           <span class="text-amber-500 flex items-center">${IconCopy('w-5 h-5')}</span>
           <span>Sao Chép Nội Dung Đơn Hàng</span>
         </div>
-        <button type="button" id="btn-close-copy-modal" aria-label="Đóng hộp thoại sao chép" class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 transition active:scale-95">
+        <button type="button" id="btn-close-copy-modal" aria-label="Đóng hộp thoại sao chép" class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 border border-gray-300 flex items-center justify-center text-gray-700 transition flex-shrink-0 active:scale-95">
           ${IconX('w-4 h-4')}
         </button>
       </div>
@@ -304,13 +304,13 @@ export function showOrderCopiedModal({ zaloLink = 'https://zalo.me/0985194873', 
 
   const modal = document.createElement('div');
   modal.id = 'app-order-copied-modal';
-  modal.className = 'fixed inset-0 z-[160] flex items-center justify-center p-4 bg-black/60 animate-backdrop';
+  modal.className = 'fixed inset-0 z-[160] flex items-center justify-center px-4 py-[max(0.75rem,env(safe-area-inset-top))] bg-black/60 animate-backdrop';
   modal.setAttribute('role', 'dialog');
   modal.setAttribute('aria-modal', 'true');
   modal.setAttribute('aria-labelledby', 'order-copied-title');
 
   modal.innerHTML = `
-    <div id="app-order-copied-panel" class="bg-white rounded-3xl max-w-sm w-full p-5 sm:p-6 text-center shadow-2xl space-y-4 border border-gray-100 animate-modal-panel">
+    <div id="app-order-copied-panel" class="bg-white rounded-3xl max-w-sm w-full max-h-full overflow-y-auto p-5 sm:p-6 text-center shadow-2xl space-y-4 border border-gray-100 animate-modal-panel">
       <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shadow-inner">
         ${IconCheckCircle('w-8 h-8')}
       </div>

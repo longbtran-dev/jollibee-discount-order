@@ -89,7 +89,7 @@ Chạy bằng `node --test tests/*.test.js` (không cần cài Jest/Vitest):
 
 ---
 
-## 3. Năm "Bẫy Kỹ Thuật" Đã Xử Lý (Tuyệt Đối Không Để Tái Phát!)
+## 3. Sáu "Bẫy Kỹ Thuật" Đã Xử Lý (Tuyệt Đối Không Để Tái Phát!)
 
 1. **Lỗi nút Lên đầu trang đè lên thanh Giỏ hàng trên iPhone (iOS Safari / Chrome):**
    - *Nguyên nhân:* Khi cuộn xuống trên iOS, thanh công cụ trình duyệt thu gọn làm `env(safe-area-inset-bottom)` tăng từ `0px` lên `34px`, khiến `#floating-cart-bar` cao thêm `24px`. Nếu `#btn-scroll-top` đặt `position: fixed` độc lập ở đáy, nó sẽ bị chìm vào mép trên của thanh giỏ hàng.
@@ -105,3 +105,7 @@ Chạy bằng `node --test tests/*.test.js` (không cần cài Jest/Vitest):
    - *Giải pháp chuẩn đang dùng:* Không dùng `backdrop-blur-sm` trên lớp nền tối toàn màn hình; dựng sẵn cả 3 tab panel vào DOM ngay lần mở đầu tiên và chỉ bật/tắt `hidden` + trượt thanh `#info-tab-indicator`.
 5. **Tương thích Cache-Busting của ES Modules (`index.html`, `js/app.js`, `js/components/cart-drawer.js`):**
    - Vì trình duyệt cache riêng từng URL ES Module, khi sửa `time-picker.js` hoặc `cart-drawer.js` cần đồng bộ hậu tố `?v=...` trên chuỗi `import` tương ứng (hoặc `app.js?v=...` trong `index.html`) để thiết bị di động không dùng lại module cũ trong bộ nhớ đệm.
+6. **Lỗi mất nút `X`, đè lớp phủ Top-Layer trên iOS Chrome & chớp tải lại ảnh khi ấn `+/-` (`js/components/*.js`, `js/effects.js`, `css/input.css`):**
+   - *Nguyên nhân 1 (Mất nút `X` trên iOS Chrome):* Trên iOS Chrome (`WKWebView`), `1vh` tính theo *Large Viewport* (`~844px`) trong khi vùng hiển thị thực của `fixed inset-0` khi thanh địa chỉ + thanh đáy đang mở chỉ cao `~674px`. Đặt `h-[94vh]` / `max-h-[92vh]` bên trong `flex items-end` khiến panel cao hơn cả khung cha `fixed inset-0` và tràn ngược lên phía trên `-110px` (chui khuất dưới thanh URL của trình duyệt, che mất toàn bộ thanh tiêu đề đỏ và nút `X`). **Giải pháp bắt buộc:** Đặt `pt-[max(0.75rem,env(safe-area-inset-top))]` trên lớp nền `fixed inset-0` và chỉ dùng `max-h-full` / `h-full max-h-full` (`100%` của cha, **tuyệt đối không dùng `vh` cho chiều cao panel Modal/Drawer**) kết hợp `flex-shrink-0` ở Header/Footer và `min-h-0` ở vùng cuộn.
+   - *Nguyên nhân 2 (Thanh tìm kiếm & thanh giỏ nổi đè lên `CartDrawer`):* Gắn `view-transition-name` cho `#sticky-nav-bar` / `#floating-cart-bar` rồi gọi `document.startViewTransition` khi bấm nút trong `CartDrawer` sẽ nhấc 2 thanh này lên `::view-transition` **Browser Top-Layer nằm đè lên trên mọi `z-index` của `CartDrawer`**. **Giải pháp bắt buộc:** Không gắn `view-transition-name` lên các thanh cố định toàn trang và luôn khóa `runViewTransition()` khi `getActiveModalCount() > 0`.
+   - *Nguyên nhân 3 (Reload ảnh khi bấm `+/-`):* Ghi đè `innerContainer.innerHTML` mỗi lần bấm `+/-` kèm `loading="lazy" decoding="async"` khiến trình duyệt hủy và giải mã lại thẻ `<img>`. **Giải pháp bắt buộc:** Dùng đối chiếu DOM theo khóa tại chỗ (`_patchNonEmptyDrawerDOM` trong `CartDrawer` và `_loadedImageSet` + cập nhật tại chỗ bộ đếm trong `JollibeeApp`) để giữ nguyên 100% nút `<img>` và `<input>` đang hiển thị.

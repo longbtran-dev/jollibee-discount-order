@@ -248,25 +248,25 @@ export function openTimeWheelPicker({ initialValue = '', onSelect, nowProvider =
 
   const modal = document.createElement('div');
   modal.id = 'time-picker-modal';
-  modal.className = 'fixed inset-0 z-[150] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 animate-backdrop';
+  modal.className = 'fixed inset-0 z-[150] flex items-end sm:items-center justify-center pt-[max(0.75rem,env(safe-area-inset-top))] sm:p-4 bg-black/60 animate-backdrop';
   modal.setAttribute('role', 'dialog');
   modal.setAttribute('aria-modal', 'true');
   modal.setAttribute('aria-labelledby', 'time-picker-title');
 
   modal.innerHTML = `
-    <div id="time-picker-panel" class="bg-white rounded-t-3xl sm:rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl border border-gray-100 animate-modal-panel transform-gpu">
+    <div id="time-picker-panel" class="bg-white rounded-t-3xl sm:rounded-3xl max-w-sm w-full max-h-full flex flex-col overflow-hidden shadow-2xl border border-gray-100 animate-modal-panel transform-gpu">
       <!-- Header -->
-      <div class="flex items-center justify-between px-4 py-3.5 bg-[#d71920] text-white">
+      <div class="flex items-center justify-between px-4 py-3.5 bg-[#d71920] text-white flex-shrink-0 border-b border-red-700/60">
         <div class="flex items-center gap-2">
           ${IconClock('w-5 h-5 text-amber-300')}
           <h4 id="time-picker-title" class="font-extrabold text-sm sm:text-base">Chọn Giờ Nhận Hôm Nay</h4>
         </div>
-        <button type="button" id="btn-time-wheel-close" aria-label="Đóng bảng chọn giờ" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition active:scale-95">
+        <button type="button" id="btn-time-wheel-close" aria-label="Đóng bảng chọn giờ" class="w-9 h-9 rounded-full bg-black/25 hover:bg-black/40 border border-white/45 flex items-center justify-center text-white transition flex-shrink-0 active:scale-95">
           ${IconX('w-4 h-4')}
         </button>
       </div>
 
-      <div class="p-4 space-y-3.5">
+      <div class="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-4 space-y-3.5 overflow-y-auto flex-1 min-h-0">
         <!-- Quick-pick presets -->
         <div class="flex items-center gap-2 justify-center">
           ${presets.map(([mins, label]) => `

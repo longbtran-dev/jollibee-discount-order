@@ -237,17 +237,17 @@ export class ComboModal {
     });
 
     container.innerHTML = `
-      <div class="fixed inset-0 z-[90] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 animate-backdrop" id="combo-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="combo-modal-title">
-        <div id="combo-modal-panel" class="relative w-full max-w-lg bg-white rounded-t-3xl sm:rounded-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-modal-panel transform-gpu will-change-transform">
+      <div class="fixed inset-0 z-[95] flex items-end sm:items-center justify-center pt-[max(0.75rem,env(safe-area-inset-top))] sm:p-4 bg-black/60 animate-backdrop" id="combo-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="combo-modal-title">
+        <div id="combo-modal-panel" class="relative w-full max-w-lg max-h-full bg-white rounded-t-3xl sm:rounded-2xl flex flex-col shadow-2xl overflow-hidden animate-modal-panel transform-gpu will-change-transform">
           
-          <!-- Modal Header -->
-          <div class="flex items-center justify-between p-3.5 sm:p-4 bg-[#d71920] text-white">
+          <!-- Modal Header (flex-shrink-0 bảo vệ nút X luôn hiển thị rõ trên mọi màn hình điện thoại) -->
+          <div class="flex items-center justify-between px-4 py-3 sm:p-4 bg-[#d71920] text-white flex-shrink-0 border-b border-red-700/60">
             <h3 id="combo-modal-title" class="font-extrabold text-sm sm:text-lg line-clamp-1 pr-2">${escapeHtml(product.name)}</h3>
-            <button type="button" id="combo-modal-close-btn" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition flex-shrink-0 active:scale-95" aria-label="Đóng tùy chọn combo">${IconX('w-4 h-4')}</button>
+            <button type="button" id="combo-modal-close-btn" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/25 hover:bg-black/40 border border-white/45 flex items-center justify-center text-white transition flex-shrink-0 active:scale-95 shadow-xs" aria-label="Đóng tùy chọn combo">${IconX('w-4 h-4')}</button>
           </div>
 
           <!-- Product Summary -->
-          <div class="p-3 sm:p-4 bg-amber-50/40 border-b border-amber-100 flex items-start gap-3">
+          <div class="p-3 sm:p-4 bg-amber-50/40 border-b border-amber-100 flex items-start gap-3 flex-shrink-0 max-h-32 sm:max-h-40 overflow-y-auto">
             ${product.image ? `
               <button type="button" id="combo-modal-image-preview-btn" class="cursor-zoom-in relative group flex-shrink-0 focus:outline-none active:scale-95 transition" aria-label="Xem ảnh phóng to ${escapeHtml(product.name)}" title="Nhấn để xem ảnh phóng to">
                 <img src="${safeImageUrl(product.image)}" alt="${escapeHtml(product.name)}" width="80" height="80" class="w-16 h-16 sm:w-20 sm:h-20 object-contain rounded-lg bg-white p-1 border border-amber-200 shadow-sm transform group-hover:scale-105 transition" onerror="this.onerror=null; this.src='${FALLBACK_FOOD_IMAGE}'">
@@ -260,12 +260,12 @@ export class ComboModal {
           </div>
 
           <!-- Options Scroll Area -->
-          <div class="p-3 sm:p-4 overflow-y-auto flex-1 overscroll-contain">
+          <div class="p-3 sm:p-4 overflow-y-auto flex-1 min-h-0 overscroll-contain">
             ${groupsHtml}
           </div>
 
           <!-- Modal Footer Sticky -->
-          <div class="p-3 sm:p-4 bg-white border-t border-gray-100 shadow-lg flex items-center justify-between gap-3">
+          <div class="p-3 sm:p-4 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:pb-4 bg-white border-t border-gray-100 shadow-lg flex items-center justify-between gap-3 flex-shrink-0">
             <div class="flex-shrink-0">
               <div class="text-[10px] sm:text-[11px] text-gray-600">
                 <span>Giá combo đã chọn:</span>

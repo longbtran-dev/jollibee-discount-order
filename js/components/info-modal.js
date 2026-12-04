@@ -22,7 +22,7 @@ import {
   IconPhone,
   IconCheckCircle
 } from '../icons.js';
-import { GuideVideoPlayer, startLiveMainPageTour } from './guide-video-player.js?v=4.3';
+import { GuideVideoPlayer, startLiveMainPageTour } from './guide-video-player.js?v=4.4';
 
 const TAB_ORDER = ['guide', 'reviews', 'policy'];
 
@@ -391,14 +391,14 @@ export class InfoModal {
       }`;
 
     container.innerHTML = `
-      <div id="info-modal-backdrop" class="fixed inset-0 z-[120] bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-backdrop" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
-        <div id="info-modal-panel" class="relative w-full sm:max-w-2xl lg:max-w-5xl max-h-[92dvh] bg-gray-50 rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-modal-panel transform-gpu will-change-transform border border-gray-100">
+      <div id="info-modal-backdrop" class="fixed inset-0 z-[120] bg-black/60 flex items-end sm:items-center justify-center pt-[max(0.75rem,env(safe-area-inset-top))] sm:p-4 animate-backdrop" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+        <div id="info-modal-panel" class="relative w-full sm:max-w-2xl lg:max-w-5xl max-h-full bg-gray-50 rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-modal-panel transform-gpu will-change-transform border border-gray-100">
           <!-- Header -->
-          <div class="flex items-center justify-between px-4 py-3.5 bg-[#d71920] text-white flex-shrink-0">
+          <div class="flex items-center justify-between px-4 py-3 sm:py-3.5 bg-[#d71920] text-white flex-shrink-0 border-b border-red-700/60">
             <h3 id="info-modal-title" class="font-extrabold text-sm sm:text-base truncate pr-2">
               Thông Tin & Hướng Dẫn Đặt Hộ
             </h3>
-            <button type="button" id="info-modal-close-btn" aria-label="Đóng bảng thông tin" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition active:scale-95">
+            <button type="button" id="info-modal-close-btn" aria-label="Đóng bảng thông tin" class="w-9 h-9 rounded-full bg-black/25 hover:bg-black/40 border border-white/45 flex items-center justify-center text-white transition flex-shrink-0 active:scale-95 shadow-xs">
               ${IconX('w-4 h-4')}
             </button>
           </div>
@@ -426,7 +426,7 @@ export class InfoModal {
           </div>
 
           <!-- Pre-mounted 3 Tab Panels (Chuyển tab tức thì không reload DOM) -->
-          <div class="info-modal-scroll-body p-4 overflow-y-auto flex-1 overscroll-contain">
+          <div class="info-modal-scroll-body p-4 pb-[max(1rem,env(safe-area-inset-bottom))] overflow-y-auto flex-1 min-h-0 overscroll-contain">
             <div data-tab-panel="guide" class="${this.activeTab === 'guide' ? 'block' : 'hidden'}">
               ${this._buildGuideTabHtml()}
             </div>

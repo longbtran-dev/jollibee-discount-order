@@ -5,7 +5,7 @@
  * 3. Browser View Transitions API + Staggered Spring Reveal cho thẻ món (chuẩn Motion)
  * 4. Number Ticker (Số tiền cuộn mượt mà kiểu Magic UI)
  */
-import { prefersReducedMotion } from './utils.js';
+import { prefersReducedMotion, getActiveModalCount } from './utils.js';
 
 let confettiInstance = null;
 let activeViewTransition = null;
@@ -28,10 +28,12 @@ export function initConfetti() {
 export function runViewTransition(mutateFn) {
   if (typeof mutateFn !== 'function') return;
 
+  // Tuyệt đối không gọi startViewTransition khi đang có Modal/Drawer mở để tránh lỗi lớp phủ Top-Layer trên iOS Safari/Chrome
   const canUseVT =
     typeof document !== 'undefined' &&
     typeof document.startViewTransition === 'function' &&
     !document.hidden &&
+    getActiveModalCount() === 0 &&
     !prefersReducedMotion();
 
   if (!canUseVT) {

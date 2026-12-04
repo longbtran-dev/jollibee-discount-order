@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { runViewTransition, animateNumberTicker } from '../js/effects.js';
+import { registerOpenModal, unregisterOpenModal, resetActiveModalCount } from '../js/utils.js';
 import { formatCurrency } from '../js/order-message.js';
 import { JollibeeApp, buildMenuSkeletonHtml } from '../js/app.js';
 import { Cart } from '../js/cart.js';
@@ -15,14 +16,18 @@ describe('Skeleton, Smart Empty States, View Transitions & Magic UI Accents', ()
     global.window = { matchMedia: () => ({ matches: false }) };
     global.document = {};
 
+    resetActiveModalCount();
     // Fallback khi trình duyệt không có startViewTransition
     runViewTransition(() => { mutated += 1; });
     assert.equal(mutated, 1);
 
-    // Khi trình duyệt hỗ trợ startViewTransition
+    // Khi trình duyệt hỗ trợ startViewTransition (không có modal nào mở)
     let vtCalled = false;
     global.document = {
       hidden: false,
+      body: { style: {} },
+      addEventListener() {},
+      removeEventListener() {},
       startViewTransition: (cb) => {
         vtCalled = true;
         cb();
@@ -32,6 +37,15 @@ describe('Skeleton, Smart Empty States, View Transitions & Magic UI Accents', ()
     runViewTransition(() => { mutated += 1; });
     assert.equal(vtCalled, true);
     assert.equal(mutated, 2);
+
+    // Khi đang mở Modal/Giỏ hàng -> TUYỆT ĐỐI KHÔNG gọi startViewTransition (tránh đè lớp Top-Layer trên iOS)
+    vtCalled = false;
+    registerOpenModal('cart-drawer', () => {});
+    runViewTransition(() => { mutated += 1; });
+    assert.equal(vtCalled, false, 'Không được gọi startViewTransition khi đang mở Modal/Drawer');
+    assert.equal(mutated, 3);
+    unregisterOpenModal('cart-drawer');
+    resetActiveModalCount();
   });
 
   it('animateNumberTicker cập nhật đồng bộ lần đầu và lăn số mượt qua rAF tới đúng giá trị đích khi tổng tiền thay đổi', () => {
@@ -129,5 +143,52 @@ describe('Skeleton, Smart Empty States, View Transitions & Magic UI Accents', ()
     assert.ok(drawerContainer.innerHTML.includes('Giỏ hàng của bạn đang trống'));
     assert.ok(drawerContainer.innerHTML.includes('Cặp Đôi Ăn Ý'), 'Giỏ trống phải gợi ý ngay Combo Bán Chạy');
     assert.ok(drawerContainer.innerHTML.includes('btn-empty-cart-pick'), 'Có nút chọn nhanh món ngay từ giỏ trống');
+  });
+
+  it('JollibeeApp ghi nhớ ảnh đã tải (_loadedImageSet) để không chớp lại khi lọc tìm kiếm và cập nhật bộ đếm +/- tại chỗ', () => {
+    const menuContainer = { innerHTML: '', querySelectorAll: () => [] };
+    global.window = { JOLLIBEE_CONFIG: {} };
+    global.document = {
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      getElementById: (id) => (id === 'menu-sections-container' ? menuContainer : null),
+      querySelector: () => null,
+      querySelectorAll: () => []
+    };
+
+    const app = new JollibeeApp();
+    app.menuData = menuData;
+    app.productMap = new Map();
+    menuData.categories.forEach(cat => {
+      (cat.products || []).forEach(p => app.productMap.set(String(p.id), p));
+    });
+
+    const firstProd = menuData.categories[0].products[0];
+    app._loadedImageSet.add(firstProd.image);
+    app.renderMenuSections(firstProd.name);
+    assert.ok(menuContainer.innerHTML.includes('menu-food-img is-loaded'), 'Ảnh đã nạp sẵn phải gắn is-loaded ngay lập tức');
+    assert.ok(!menuContainer.innerHTML.includes('skeleton-shimmer'), 'Ảnh đã nạp không được gắn lại khung shimmer gây chớp');
+
+    // Kiểm tra syncProductCardControls cập nhật số lượng tại chỗ (không gán lại slot.innerHTML khi đang ở chế độ stepper)
+    const singleProd = Array.from(app.productMap.values()).find(p => !p.is_combo);
+    app.cart.clear();
+    app.cart.addItem(singleProd, [], 1);
+
+    const qtySpan = { textContent: '1' };
+    let innerHtmlWrites = 0;
+    const mockSlot = {
+      dataset: { actionSlotId: String(singleProd.id) },
+      _lastActionMode: 'stepper',
+      _lastActionSig: 'stepper:1',
+      get innerHTML() { return ''; },
+      set innerHTML(_v) { innerHtmlWrites += 1; },
+      querySelector: (sel) => (sel === '[data-role="card-qty-val"]' ? qtySpan : null)
+    };
+    global.document.querySelectorAll = (sel) => (sel === '[data-action-slot-id]' ? [mockSlot] : []);
+
+    app.cart.addItem(singleProd, [], 1); // qty: 1 -> 2
+    app.syncProductCardControls();
+    assert.equal(qtySpan.textContent, '2', 'Chỉ cập nhật chữ số lượng từ 1 -> 2');
+    assert.equal(innerHtmlWrites, 0, 'Không được hủy/tạo lại các nút +/- trên thẻ món');
   });
 });

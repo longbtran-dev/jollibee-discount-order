@@ -49,6 +49,27 @@ const PHASE_1_MS = 2300;
 const PHASE_2_MS = 4800;
 const PLAYBACK_SPEEDS = [1, 0.75, 1.5];
 
+const GUIDE_PRELOAD_IMAGES = [
+  'images/products/4000742_cap-oi-an-y.jpg',
+  'images/products/70145_cang-cay-cang-me.jpg',
+  'images/products/1820006-1_burger-tom.jpg',
+  'images/products/1860002-1_khoai-tay-chien-lon.jpg',
+  'images/options/1_1-mieng-ga-gion-vui-ve.png',
+  'images/options/668_1-mieng-ga-sot-cay.jpg',
+  'images/options/395_mi-y-jolly-lon-up.jpg',
+  'images/options/416_pepsi-lon-them.png',
+  'images/options/10_7up-vua.png'
+];
+let _preloadedGuideBitmaps = null;
+function ensureGuideImagesPreloaded() {
+  if (_preloadedGuideBitmaps || typeof Image !== 'function') return;
+  _preloadedGuideBitmaps = GUIDE_PRELOAD_IMAGES.map(src => {
+    const img = new Image();
+    img.src = src;
+    return img;
+  });
+}
+
 export const GUIDE_VIDEO_SCENES = [
   {
     step: 1,
@@ -1489,6 +1510,7 @@ export class GuideVideoPlayer {
 
   mount() {
     if (!this.rootEl || typeof this.rootEl.querySelector !== 'function') return this;
+    ensureGuideImagesPreloaded();
 
     this._canvasEl = this.rootEl.querySelector('#guide-stage-canvas');
     this._stageEl = this.rootEl.querySelector('#guide-player-stage');
@@ -2024,8 +2046,8 @@ export function startLiveMainPageTour(config = {}) {
           Chỉ dẫn trực tiếp • 1/${steps.length}
         </span>
         <button type="button" id="btn-live-tour-close" aria-label="Đóng hướng dẫn thực tế"
-          class="w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 flex items-center justify-center transition active:scale-95">
-          ${IconX('w-3.5 h-3.5')}
+          class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gray-100 hover:bg-gray-200 border border-gray-300 text-gray-800 flex items-center justify-center transition active:scale-95 flex-shrink-0">
+          ${IconX('w-4 h-4')}
         </button>
       </div>
       <div>

@@ -251,19 +251,13 @@ body {
   animation: ticker-pop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* 4. Browser View Transitions API — Chuyển cảnh lọc thực đơn & bố cục mượt mà, không chặn click */
+/* 4. Browser View Transitions API — Chỉ dùng khi lọc thực đơn chính, tuyệt đối không gắn view-transition-name lên thanh cố định tránh đè lên Modal/Giỏ hàng trên iOS */
 ::view-transition {
   pointer-events: none;
 }
-#sticky-nav-bar {
-  view-transition-name: sticky-nav;
-}
-#floating-cart-bar {
-  view-transition-name: floating-cart;
-}
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.19s;
+  animation-duration: 0.18s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 

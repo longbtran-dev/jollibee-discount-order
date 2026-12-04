@@ -2,10 +2,10 @@
  * Khởi tạo và điều phối giao diện ứng dụng chính
  */
 import { Cart } from './cart.js';
-import { ComboModal } from './components/combo-modal.js?v=4.3';
-import { CartDrawer } from './components/cart-drawer.js?v=3.8';
-import { ImageModal } from './components/image-modal.js?v=4.3';
-import { InfoModal } from './components/info-modal.js?v=4.3';
+import { ComboModal } from './components/combo-modal.js?v=4.4';
+import { CartDrawer } from './components/cart-drawer.js?v=4.4';
+import { ImageModal } from './components/image-modal.js?v=4.4';
+import { InfoModal } from './components/info-modal.js?v=4.4';
 import { showToast, showUndoToast } from './components/ui-feedback.js';
 import { formatCurrency } from './order-message.js';
 import { bindMouseDragScroll } from './mouse-drag-scroll.js';
@@ -107,6 +107,7 @@ export class JollibeeApp {
     this._scrollSpyFrame = null;
     this._menuAbortController = null;
     this._globalEventsBound = false;
+    this._loadedImageSet = new Set();
   }
 
   setOrderType(type, updateDrawer = true) {
@@ -703,7 +704,7 @@ export class JollibeeApp {
             data-id="${safeId}" aria-label="Giảm 1 ${safeName}">
             ${IconMinus('w-3.5 h-3.5')}
           </button>
-          <span class="min-w-[28px] px-1 text-center text-xs sm:text-sm font-black text-gray-900" aria-live="polite">${qtyInCart}</span>
+          <span data-role="card-qty-val" class="min-w-[28px] px-1 text-center text-xs sm:text-sm font-black text-gray-900 tabular-nums" aria-live="polite">${qtyInCart}</span>
           <button type="button" class="btn-card-qty-plus w-9 h-9 flex items-center justify-center bg-[#d71920] text-white hover:bg-[#b81218] active:scale-95 transition font-black"
             data-id="${safeId}" aria-label="Thêm 1 ${safeName}">
             ${IconPlus('w-3.5 h-3.5')}
@@ -724,16 +725,36 @@ export class JollibeeApp {
   }
 
   /**
-   * Đồng bộ tức thì bộ đếm [- Số lượng +] trên toàn bộ thẻ món mà không cần re-render lại thực đơn
+   * Đồng bộ tức thì bộ đếm [- Số lượng +] chỉ cho đúng thẻ món vừa thay đổi (không đụng DOM các thẻ khác)
    */
   syncProductCardControls() {
     if (typeof document === 'undefined' || !this.productMap) return;
     document.querySelectorAll('[data-action-slot-id]').forEach(slot => {
       const pid = slot.dataset.actionSlotId;
       const product = this.productMap.get(String(pid));
-      if (product) {
-        slot.innerHTML = this._buildProductActionHtml(product);
+      if (!product) return;
+
+      const isCombo = Boolean(product.is_combo);
+      const qtyInCart = this.cart.getProductQuantity(product.id);
+      const nextMode = isCombo ? `combo:${qtyInCart}` : (qtyInCart > 0 ? 'stepper' : 'empty');
+
+      if (!isCombo && slot._lastActionMode === 'stepper' && nextMode === 'stepper') {
+        const qtySpan = typeof slot.querySelector === 'function' ? slot.querySelector('[data-role="card-qty-val"]') : null;
+        if (qtySpan) {
+          if (qtySpan.textContent !== String(qtyInCart)) {
+            qtySpan.textContent = String(qtyInCart);
+          }
+          slot._lastActionSig = `stepper:${qtyInCart}`;
+          return;
+        }
       }
+
+      const nextSig = `${nextMode}:${qtyInCart}`;
+      if (slot._lastActionSig === nextSig) return;
+
+      slot.innerHTML = this._buildProductActionHtml(product);
+      slot._lastActionMode = nextMode;
+      slot._lastActionSig = nextSig;
     });
   }
 
@@ -855,7 +876,7 @@ export class JollibeeApp {
         this.cart.addItem(configuredProduct, selectedOptions, 1);
         this.updateFloatingCart();
         this.syncProductCardControls();
-        runViewTransition(() => this.cartDrawer.render());
+        this.cartDrawer.render();
         bounceCartBadge(document.getElementById('floating-cart-badge'));
         showToast(`Đã thêm "${product.name}" vào giỏ hàng!`, 'success');
       });
@@ -863,7 +884,7 @@ export class JollibeeApp {
       this.cart.addItem(product, [], 1);
       this.updateFloatingCart();
       this.syncProductCardControls();
-      runViewTransition(() => this.cartDrawer.render());
+      this.cartDrawer.render();
       bounceCartBadge(document.getElementById('floating-cart-badge'));
       showToast(`Đã thêm "${product.name}" vào giỏ hàng!`, 'success');
     }
@@ -923,11 +944,12 @@ export class JollibeeApp {
           `
           : '';
 
-        // Ưu tiên tải sớm 4 ảnh đầu tiên (Above-the-fold) tối ưu LCP, lazy-load từ món thứ 5 trở đi
+        // Ưu tiên tải sớm 4 ảnh đầu tiên (Above-the-fold) tối ưu LCP; ảnh đã nạp trong phiên hiển thị tức thì 100% không chớp lại khi lọc tìm kiếm
+        const isAlreadyLoaded = Boolean(this._loadedImageSet && this._loadedImageSet.has(safeImg));
         const isAboveFold = globalCardIndex < 4;
-        const imgLoadingAttr = isAboveFold
-          ? 'loading="eager" fetchpriority="high"'
-          : 'loading="lazy" decoding="async"';
+        const imgLoadingAttr = isAlreadyLoaded
+          ? ''
+          : (isAboveFold ? 'loading="eager" fetchpriority="high"' : 'loading="lazy" decoding="async"');
         globalCardIndex++;
 
         const originalPrice = Number(product.price) || 0;
@@ -977,7 +999,7 @@ export class JollibeeApp {
           <div class="product-card bg-white rounded-2xl border ${cardBorderClass} shadow-sm hover:shadow-md transition overflow-hidden flex flex-col justify-between p-3 sm:p-4">
             <div class="flex gap-2.5 sm:gap-3.5 items-start">
               <button type="button" 
-                class="btn-preview-image text-left focus:outline-none relative w-20 h-20 sm:w-28 sm:h-28 rounded-xl bg-amber-50/50 p-1 border border-amber-100 flex-shrink-0 overflow-hidden flex items-center justify-center self-start cursor-zoom-in group active:scale-95 transition skeleton-shimmer"
+                class="btn-preview-image text-left focus:outline-none relative w-20 h-20 sm:w-28 sm:h-28 rounded-xl bg-amber-50/50 p-1 border border-amber-100 flex-shrink-0 overflow-hidden flex items-center justify-center self-start cursor-zoom-in group active:scale-95 transition${isAlreadyLoaded ? '' : ' skeleton-shimmer'}"
                 data-id="${safeProductId}"
                 aria-label="Xem ảnh lớn ${safeProductName}"
                 title="Nhấn để xem ảnh to">
@@ -986,7 +1008,7 @@ export class JollibeeApp {
                   width="112"
                   height="112"
                   ${imgLoadingAttr}
-                  class="menu-food-img w-full h-full object-contain"
+                  class="menu-food-img${isAlreadyLoaded ? ' is-loaded' : ''} w-full h-full object-contain"
                   onerror="this.onerror=null; this.src='${FALLBACK_FOOD_IMAGE}'; this.classList.add('is-loaded');">
                 ${isCombo ? `
                   <span class="absolute top-1 left-1 bg-[#d71920] text-white text-[9px] font-black px-1.5 py-0.5 rounded-md shadow-sm uppercase tracking-wide">
@@ -1006,7 +1028,7 @@ export class JollibeeApp {
               </div>
             </div>
 
-            <div class="mt-3 pt-2.5 border-t border-gray-100 flex items-center justify-between gap-2">
+          <div class="mt-3 pt-2.5 border-t border-gray-100 flex items-center justify-between gap-2">
               <span class="text-[11px] text-gray-600 font-medium flex items-center gap-1 truncate min-w-0">
                 ${isCombo ? `${IconSliders('w-3.5 h-3.5 text-amber-600 flex-shrink-0')} <span class="truncate">Chọn vị gà & nước</span>` : `${IconClock('w-3.5 h-3.5 text-green-700 flex-shrink-0')} <span class="truncate">Nóng giòn chuẩn vị</span>`}
               </span>
@@ -1081,8 +1103,21 @@ export class JollibeeApp {
       if (typeof container.querySelectorAll === 'function') {
         container.querySelectorAll('img.menu-food-img').forEach(img => {
           if (img.complete && img.naturalWidth > 0) {
+            const rawSrc = img.getAttribute?.('src');
+            if (rawSrc) this._loadedImageSet?.add(rawSrc);
             img.classList?.add('is-loaded');
             img.parentElement?.classList?.remove('skeleton-shimmer');
+          }
+        });
+        container.querySelectorAll('[data-action-slot-id]').forEach(slot => {
+          const pid = slot.dataset?.actionSlotId;
+          const prod = this.productMap?.get(String(pid));
+          if (prod) {
+            const isC = Boolean(prod.is_combo);
+            const q = this.cart.getProductQuantity(prod.id);
+            const m = isC ? `combo:${q}` : (q > 0 ? 'stepper' : 'empty');
+            slot._lastActionMode = m;
+            slot._lastActionSig = `${m}:${q}`;
           }
         });
       }
@@ -1282,12 +1317,14 @@ export class JollibeeApp {
       true
     );
 
-    // Gỡ hiệu ứng Shimmer & hiện ảnh mượt ngay khi từng ảnh món ăn tải xong
+    // Gỡ hiệu ứng Shimmer & ghi nhớ URL ảnh đã nạp xong để không bao giờ chớp lại khi lọc tìm kiếm
     menuSectionsEl?.addEventListener(
       'load',
       e => {
         const img = e.target;
         if (img && img.classList?.contains('menu-food-img')) {
+          const rawSrc = img.getAttribute?.('src');
+          if (rawSrc) this._loadedImageSet?.add(rawSrc);
           img.classList.add('is-loaded');
           img.parentElement?.classList?.remove('skeleton-shimmer');
         }

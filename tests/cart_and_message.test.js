@@ -583,4 +583,124 @@ describe('Cart & Order Message Formatter', () => {
 
     drawer.close();
   });
+
+  it('CartDrawer bảo vệ nút X trên Mobile (không dùng vh gây tràn), ẩn thanh giỏ nổi khi mở và cập nhật +/- tại chỗ không reload ảnh <img>', () => {
+    const fbarClasses = new Set();
+    const mockFloatingBar = {
+      classList: {
+        add: (...cls) => cls.forEach(c => fbarClasses.add(c)),
+        remove: (...cls) => cls.forEach(c => fbarClasses.delete(c))
+      },
+      setAttribute: () => {},
+      removeAttribute: () => {}
+    };
+
+    const cart = new Cart();
+    cart.clear();
+    cart.addItem({ id: 'p_ga', name: 'Gà Giòn Vui Vẻ', price: 35000, image: 'images/products/ga.jpg' }, [], 1);
+    const itemId = cart.getItems()[0].cartItemId;
+
+    const persistentImgNode = { tagName: 'IMG', src: 'images/products/ga.jpg' };
+    const qtyEl = { textContent: '1' };
+    const priceSummaryEl = { innerHTML: '' };
+    const previewBtn = { dataset: { price: '35000' } };
+    const rowEl = {
+      dataset: { cartRowId: itemId, optionsSig: '::' },
+      querySelector: (sel) => {
+        if (sel === 'img') return persistentImgNode;
+        if (sel === '[data-role="item-qty"]') return qtyEl;
+        if (sel === '[data-role="item-price-summary"]') return priceSummaryEl;
+        if (sel === '.btn-cart-img-preview') return previewBtn;
+        return null;
+      },
+      remove: () => {}
+    };
+
+    const slots = {
+      '#cart-items-list-body': {
+        querySelectorAll: (sel) => (sel === '[data-cart-row-id]' ? [rowEl] : [])
+      },
+      '#cart-order-type-slot': { innerHTML: '' },
+      '#cart-selected-count-label': { textContent: '' },
+      '#cart-customer-form-slot': { innerHTML: '' },
+      '#cart-saving-badge-slot': { innerHTML: '' },
+      '#cart-original-total-val': { textContent: '' },
+      '#cart-discount-amount-val': { textContent: '' },
+      '#cart-shipping-fee-val': { className: '', textContent: '' },
+      '#cart-upsell-box': { className: '' },
+      '#cart-upsell-info-slot': { innerHTML: '' },
+      '#cart-upsell-chips-slot': { innerHTML: '', querySelectorAll: () => [] },
+      '#cart-final-label-title': { textContent: '' },
+      '#cart-final-label-sub': { textContent: '' },
+      '#cart-drawer-final-total': { textContent: '35.000đ', innerText: '35.000đ' },
+      '#cart-bottom-tip-slot': { innerHTML: '' },
+      '#cart-drawer-footer-slot': { innerHTML: '' }
+    };
+
+    let innerContainerRewrites = 0;
+    const mockInner = {
+      get innerHTML() { return ''; },
+      set innerHTML(_v) { innerContainerRewrites += 1; }
+    };
+    const mockPanel = {
+      id: 'cart-drawer-panel',
+      classList: { remove: () => {} },
+      addEventListener: () => {},
+      querySelector: (sel) => {
+        if (sel === '#cart-drawer-inner') return mockInner;
+        return slots[sel] || null;
+      },
+      querySelectorAll: () => []
+    };
+
+    let mountedPanel = null;
+    const mockContainer = {
+      id: 'cart-drawer-container',
+      _html: '',
+      get innerHTML() { return this._html; },
+      set innerHTML(val) {
+        this._html = val;
+        mountedPanel = val.includes('cart-drawer-panel') ? mockPanel : null;
+      },
+      querySelector: (sel) => (sel === '#cart-drawer-panel' ? mountedPanel : null),
+      querySelectorAll: () => []
+    };
+
+    global.document = {
+      body: { classList: { add: () => {}, remove: () => {} }, style: {}, appendChild: () => {} },
+      getElementById: (id) => {
+        if (id === 'cart-drawer-container') return mockContainer;
+        if (id === 'floating-cart-bar') return mockFloatingBar;
+        return null;
+      },
+      addEventListener: () => {},
+      removeEventListener: () => {}
+    };
+
+    const drawer = new CartDrawer(cart, {});
+    drawer.open();
+
+    // 1. Kiểm tra shell không dùng chiều cao vh gây tràn khuất nút X trên iOS Chrome & đã ẩn thanh floating-cart-bar
+    assert.ok(mockContainer.innerHTML.includes('h-full max-h-full'), 'Panel giỏ hàng phải dùng h-full max-h-full thay vì 94vh');
+    assert.ok(!mockContainer.innerHTML.includes('94vh'), 'Tuyệt đối không dùng 94vh gây che mất nút X trên iOS Chrome');
+    assert.ok(!mockContainer.innerHTML.includes('loading="lazy"'), 'Ảnh nhỏ trong giỏ hàng không dùng loading="lazy" gây chớp');
+    assert.ok(fbarClasses.has('invisible'), 'Mở giỏ hàng phải ẩn tạm floating-cart-bar');
+
+    // 2. Ấn tăng số lượng (+1 -> 2, rồi +1 -> 3): cập nhật tại chỗ, KHÔNG gán lại #cart-drawer-inner.innerHTML và giữ nguyên persistentImgNode
+    cart.updateQuantity(itemId, 1);
+    drawer.render();
+    assert.equal(innerContainerRewrites, 0, 'Không được ghi đè lại #cart-drawer-inner.innerHTML khi bấm +');
+    assert.equal(qtyEl.textContent, '2');
+    assert.ok(priceSummaryEl.innerHTML.includes('x 2'));
+    assert.equal(rowEl.querySelector('img'), persistentImgNode, 'Node <img> gốc phải giữ nguyên tuyệt đối không reload');
+
+    cart.updateQuantity(itemId, -1);
+    drawer.render();
+    assert.equal(innerContainerRewrites, 0, 'Không được ghi đè lại #cart-drawer-inner.innerHTML khi bấm -');
+    assert.equal(qtyEl.textContent, '1');
+
+    // 3. Đóng giỏ hàng khôi phục lại floating-cart-bar
+    drawer.close();
+    assert.equal(fbarClasses.has('invisible'), false, 'Đóng giỏ hàng phải hiện lại floating-cart-bar');
+  });
 });

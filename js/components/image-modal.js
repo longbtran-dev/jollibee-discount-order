@@ -55,18 +55,18 @@ export class ImageModal {
     const descHtml = description && String(description).trim() ? formatDescriptionHtml(description) : '';
 
     container.innerHTML = `
-      <div id="image-modal-backdrop" class="fixed inset-0 z-[110] bg-black/80 flex items-center justify-center p-3 sm:p-4 animate-backdrop" role="dialog" aria-modal="true" aria-labelledby="image-modal-title">
-        <div id="image-modal-panel" class="relative max-w-sm sm:max-w-md w-full bg-white rounded-3xl overflow-hidden shadow-2xl flex flex-col animate-modal-panel transform-gpu will-change-transform border border-gray-100 max-h-[90vh]">
+      <div id="image-modal-backdrop" class="fixed inset-0 z-[135] bg-black/80 flex items-center justify-center px-3 py-[max(0.75rem,env(safe-area-inset-top))] sm:p-4 animate-backdrop" role="dialog" aria-modal="true" aria-labelledby="image-modal-title">
+        <div id="image-modal-panel" class="relative max-w-sm sm:max-w-md w-full max-h-full bg-white rounded-3xl overflow-hidden shadow-2xl flex flex-col animate-modal-panel transform-gpu will-change-transform border border-gray-100">
           
-          <!-- Nút đóng góc phải (chuẩn vùng chạm >= 36px) -->
-          <button type="button" id="image-modal-close-btn" class="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-black/65 hover:bg-black/85 text-white flex items-center justify-center transition shadow-md active:scale-95" aria-label="Đóng xem ảnh" title="Đóng">
+          <!-- Nút đóng góc phải nổi bật rõ ràng trên mọi nền ảnh -->
+          <button type="button" id="image-modal-close-btn" class="absolute top-3 right-3 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gray-900/80 hover:bg-gray-950 border-2 border-white/90 text-white flex items-center justify-center transition shadow-lg active:scale-95" aria-label="Đóng xem ảnh" title="Đóng">
             ${IconX('w-4 h-4')}
           </button>
 
           <!-- Vùng ảnh lớn -->
-          <div class="relative w-full bg-amber-50/50 p-4 sm:p-5 flex items-center justify-center min-h-[200px] max-h-[42vh] overflow-hidden">
+          <div class="relative w-full bg-amber-50/50 p-4 sm:p-5 flex items-center justify-center min-h-[180px] max-h-60 sm:max-h-72 overflow-hidden flex-shrink-0">
             <img src="${imgSrc}" alt="${formattedTitle}" 
-              class="max-w-full max-h-[38vh] object-contain drop-shadow-md rounded-xl transition duration-300 hover:scale-105"
+              class="max-w-full max-h-52 sm:max-h-64 object-contain drop-shadow-md rounded-xl transition duration-300 hover:scale-105"
               onerror="this.onerror=null; this.src='${FALLBACK_FOOD_IMAGE}'">
             ${isCombo ? `
               <span class="absolute top-3 left-3 bg-[#d71920] text-white text-[10px] font-black px-2.5 py-0.5 rounded-lg shadow-sm uppercase tracking-wide">
@@ -76,7 +76,7 @@ export class ImageModal {
           </div>
 
           <!-- Thông tin chi tiết thành phần món ăn & Nút đặt món -->
-          <div class="p-4 bg-white border-t border-gray-100 space-y-3 overflow-y-auto">
+          <div class="p-4 bg-white border-t border-gray-100 space-y-3 overflow-y-auto flex-1 min-h-0">
             <div>
               <h3 id="image-modal-title" class="font-black text-base sm:text-lg text-gray-900 leading-snug">${formattedTitle}</h3>
               ${descHtml ? `
