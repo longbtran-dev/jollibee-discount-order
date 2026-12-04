@@ -267,35 +267,150 @@ body {
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* 5. Hiệu ứng cho Trình phát Video Hướng Dẫn Bằng Code & Live Tour (GuideVideoPlayer v4.0 60fps) */
+/* 5. Hiệu ứng cho Trình phát Video Clip Hướng Dẫn & Live Tour (GuideVideoPlayer v4.1 — Aceternity FollowingPointer + ClickSpark 60fps) */
 .guide-virtual-cursor {
   transition:
-    left 0.58s cubic-bezier(0.22, 1, 0.36, 1),
-    top 0.58s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.22s ease;
-  will-change: left, top, transform;
-  transform-origin: 4px 4px;
+    left 0.54s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.54s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+  will-change: left, top;
+  transform-origin: 0px 0px;
 }
-.guide-virtual-cursor.is-pressing {
-  transform: scale3d(0.86, 0.86, 1) rotate(-6deg);
+
+@keyframes guide-cursor-squish {
+  0% { transform: scale3d(1, 1, 1); }
+  26% { transform: scale3d(0.74, 0.74, 1) translate3d(-1px, -1px, 0); }
+  64% { transform: scale3d(1.14, 1.14, 1) translate3d(1px, 1px, 0); }
+  100% { transform: scale3d(1, 1, 1); }
 }
+.guide-virtual-cursor.is-pressing .guide-cursor-body {
+  animation: guide-cursor-squish 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Sóng xung kích kép (Dual Sonar Shockwave Rings) tại mũi chuột */
 @keyframes guide-tap-ripple {
   0% {
-    opacity: 0.95;
-    transform: translate(-50%, -50%) scale3d(0.25, 0.25, 1);
+    opacity: 1;
+    transform: translate(-50%, -50%) scale3d(0.2, 0.2, 1);
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -50%) scale3d(2.4, 2.4, 1);
+    transform: translate(-50%, -50%) scale3d(2.35, 2.35, 1);
+  }
+}
+@keyframes guide-tap-ripple-outer {
+  0% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale3d(0.28, 0.28, 1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale3d(3.15, 3.15, 1);
   }
 }
 .animate-guide-ripple {
-  animation: guide-tap-ripple 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: guide-tap-ripple 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+.animate-guide-ripple-outer {
+  animation: guide-tap-ripple-outer 0.66s 0.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Tia pháo sáng 8 hướng kiểu React Bits ClickSpark */
+@keyframes guide-click-spark-burst {
+  0% {
+    opacity: 1;
+    stroke-dashoffset: 12;
+    transform: scale3d(0.45, 0.45, 1);
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -16;
+    transform: scale3d(1.22, 1.22, 1);
+  }
+}
+.guide-spark-svg {
+  transform-origin: center;
+  opacity: 0;
+}
+.guide-spark-svg.animate-click-sparks {
+  animation: guide-click-spark-burst 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Nhãn nổ "CLICK!" siêu nhỏ nẩy lên khi bấm */
+@keyframes guide-click-pop-badge {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 2px, 0) scale3d(0.65, 0.65, 1);
+  }
+  28% {
+    opacity: 1;
+    transform: translate3d(-50%, -12px, 0) scale3d(1.06, 1.06, 1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -22px, 0) scale3d(0.92, 0.92, 1);
+  }
+}
+.animate-click-pop-tag {
+  animation: guide-click-pop-badge 0.54s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Viền phát sáng làm nổi bật đúng ô / nút đang cần thao tác trong cảnh video */
+@keyframes guide-target-ring-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 2px #d71920, 0 0 0 5px rgba(255, 199, 44, 0.62);
+  }
+  50% {
+    box-shadow: 0 0 0 2px #4f46e5, 0 0 0 7px rgba(255, 199, 44, 0.32);
+  }
+}
+.guide-target-active {
+  animation: guide-target-ring-pulse 1.25s ease-in-out infinite;
+}
+
+/* Hiệu ứng phụ đề Video Clip (CapCut / YouTube Subtitle Style) & Chú thích tại chỗ */
+.guide-sub-hl {
+  background: rgba(255, 199, 44, 0.18);
+  color: #fde047;
+  font-weight: 900;
+  padding: 0.05rem 0.32rem;
+  border-radius: 0.35rem;
+  border: 1px solid rgba(255, 199, 44, 0.35);
+}
+@keyframes guide-subtitle-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+.animate-guide-subtitle {
+  animation: guide-subtitle-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes guide-caret-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.guide-typing-caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 0.9em;
+  background-color: #d71920;
+  margin-left: 1px;
+  vertical-align: -1px;
+  animation: guide-caret-blink 0.75s infinite;
+}
+
 @keyframes guide-spotlight-pulse {
-  0%, 100% { box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.62), 0 0 0 3px #ffc72c; }
-  50% { box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.62), 0 0 0 6px #d71920; }
+  0%, 100% { box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.64), 0 0 0 3px #ffc72c; }
+  50% { box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.64), 0 0 0 6px #6366f1; }
 }
 .guide-tour-spotlight {
   transition:
@@ -308,7 +423,7 @@ body {
 @keyframes guide-bubble-pop {
   0% {
     opacity: 0;
-    transform: translate3d(0, 10px, 0) scale3d(0.95, 0.95, 1);
+    transform: translate3d(0, 8px, 0) scale3d(0.96, 0.96, 1);
   }
   100% {
     opacity: 1;
@@ -316,7 +431,7 @@ body {
   }
 }
 .animate-guide-pop {
-  animation: guide-bubble-pop 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: guide-bubble-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 @keyframes guide-dot-bounce {
   0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }

@@ -1,10 +1,11 @@
 /**
- * Trình phát Video Hướng Dẫn Chi Tiết Trên Giao Diện Chính + Tour Thực Tế (GuideVideoPlayer v4.0)
- * - Tái hiện sắc nét 100% giao diện chính thực tế của longbtran.shop (kèm ảnh món thật từ thực đơn)
- * - Con trỏ mũi tên hiện đại chuẩn macOS/Figma (mũi nhọn chỉ đúng tâm nút bấm, không che chữ, có nhãn hành động động)
- * - Đầy đủ 8 chương chi tiết từ tìm món, đổi vị Combo, gom Freeship, chọn Giao tận nơi / Hẹn giờ Ăn tại quán,
- *   điền Họ + Tên chuẩn App Jollibee, sao chép đơn đến mô phỏng nhắn tin Zalo 0985194873 & chủ shop phản hồi!
- * - Tích hợp thêm chế độ "Thực Hành Trực Tiếp Trên Giao Diện Chính" (startLiveMainPageTour) soi sáng từng nút thật trên trang.
+ * Trình phát Video Clip Hướng Dẫn Đặt Hàng + Tour Thực Hành Trực Tiếp (GuideVideoPlayer v4.1)
+ * - Con trỏ Aceternity UI <FollowingPointer /> & Magic UI <Pointer /> (mũi tên cánh én gradient sắc nét + thẻ hành động nổi)
+ * - Hiệu ứng Click 4 lớp kiểu React Bits <ClickSpark /> (8 tia pháo sáng hướng tâm + sóng xung kích kép + độ nẩy lò xo + nhãn CLICK!)
+ * - Hiển thị chữ hướng dẫn chuẩn Video Clip thực thụ:
+ *   1) Chú thích tại chỗ ("Chỗ này làm gì / Bấm vào đâu") chỉ mũi tên trực tiếp vào đúng ô/nút trên giao diện thật
+ *   2) Phụ đề Video Clip (CapCut / YouTube Subtitle) nổi bật từ khóa vàng đổi theo từng nhịp thao tác (24 nhịp / 8 chương)
+ *   3) Gõ chữ từng ký tự thời gian thực, tua chương, chạm màn hình Tạm dừng/Phát, chỉnh tốc độ 0.75x (Chậm dễ đọc) / 1x / 1.5x
  */
 import {
   escapeHtml,
@@ -33,69 +34,72 @@ import {
   IconX
 } from '../icons.js';
 
-const SCENE_DURATION_MS = 7200;
+const SCENE_DURATION_MS = 7600;
+const PHASE_1_MS = 2200;
+const PHASE_2_MS = 4600;
+const PLAYBACK_SPEEDS = [1, 0.75, 1.5];
 
 export const GUIDE_VIDEO_SCENES = [
   {
     step: 1,
     shortLabel: '1. Tìm & Xem menu',
-    badge: 'Bước 1/8 • Giao diện chính & Tìm món',
-    title: 'Lướt danh mục hoặc gõ tìm món (có dấu / không dấu đều được)',
-    desc: 'Trên màn hình chính, bạn có thể gõ nhanh tên món vào thanh Tìm kiếm (VD: "cap doi", "ga sot cay", "mi y") hoặc chạm các nút danh mục đỏ. Món từ 100k hiển thị sẵn giá sau giảm (-15k/100k)!'
+    badge: 'Bước 1/8 • Tìm món trên giao diện chính',
+    title: 'Gõ tìm món (có dấu / không dấu) hoặc bấm thanh Danh mục đỏ',
+    desc: 'Chạm vào ô Tìm kiếm để lọc nhanh món yêu thích, hoặc bấm các nút danh mục. Món từ 100k tự hiển thị sẵn mức giá ưu đãi (-15k mỗi 100k)!'
   },
   {
     step: 2,
     shortLabel: '2. Đổi vị Combo',
-    badge: 'Bước 2/8 • Tùy chỉnh chi tiết Combo',
-    title: 'Bấm "Tùy Chỉnh Combo" để chọn vị Gà, Mì Ý, Khoai & Nước uống',
-    desc: 'Mỗi Combo cho phép bạn bấm mở từng mục vàng để đổi Gà Giòn sang Gà Sốt Cay, nâng cỡ Mì Ý / Khoai / Pepsi Lớn hoặc thêm tương. Giá cập nhật tức thì trước khi bấm "+ Thêm Vào Giỏ".'
+    badge: 'Bước 2/8 • Chọn vị Gà, Mì Ý & Nước uống',
+    title: 'Bấm thanh vàng để đổi Gà Sốt Cay, nâng cỡ Mì Ý / Nước rồi Thêm vào giỏ',
+    desc: 'Trong hộp thoại Combo, chạm từng thanh vàng để chọn vị gà giòn/sốt cay, cỡ nước ngọt hoặc thêm sốt. Giá cập nhật tức thì trước khi bấm "+ Thêm Vào Giỏ".'
   },
   {
     step: 3,
     shortLabel: '3. Gom mốc Freeship',
-    badge: 'Bước 3/8 • Tối ưu giảm sâu & Freeship',
-    title: 'Theo dõi thanh Giỏ hàng dưới đáy để mở khóa Freeship & giảm thêm',
-    desc: 'Cứ mỗi 100.000đ tiền gốc được giảm 15.000đ (100k giảm 15k, 200k giảm 30k, 300k giảm 45k...). Đặc biệt đơn gốc từ 200.000đ được FREESHIP 0đ tận nơi! Chọn xong bấm "Xem Giỏ & Chốt Đơn".'
+    badge: 'Bước 3/8 • Gom đơn nhận Freeship & giảm sâu',
+    title: 'Đơn gốc từ 200.000đ mở khóa FREESHIP 0đ → Bấm "Xem Giỏ & Chốt Đơn"',
+    desc: 'Cứ mỗi 100.000đ tiền gốc được giảm 15.000đ (200k giảm 30k + FREESHIP, 300k giảm 45k + FREESHIP). Chọn đủ món xong bấm nút đỏ góc dưới phải.'
   },
   {
     step: 4,
     shortLabel: '4. Chọn cách nhận',
-    badge: 'Bước 4/8 • Giao Tận Nơi hoặc Ăn Tại Quán',
-    title: 'Trong Giỏ hàng: Chạm chọn "Giao Tận Nơi" hoặc "Ăn Tại Quán"',
-    desc: 'Bạn cũng có thể bấm nút "Đổi món" để sửa lại vị gà hoặc thêm nhanh các "Món bù đủ mốc" gợi ý sẵn. Sau đó chạm chọn 1 trong 2 thẻ: Giao Tận Nơi hoặc Ăn Tại Quán.'
+    badge: 'Bước 4/8 • Chọn Giao Tận Nơi hoặc Ăn Tại Quán',
+    title: 'Chạm chọn 1 trong 2 ô bắt buộc: "Giao Tận Nơi" hoặc "Ăn Tại Quán"',
+    desc: 'Trong giỏ hàng, bạn chủ động chạm chọn cách nhận đơn. Bạn cũng có thể bấm nút "Đổi món" ngay trên dòng sản phẩm nếu muốn đổi lại vị gà.'
   },
   {
     step: 5,
     shortLabel: '5. Hẹn giờ tại quán',
-    badge: 'Bước 5/8 • Vòng cuộn hẹn giờ (nếu Ăn Tại Quán)',
-    title: 'Nếu chọn "Ăn Tại Quán": Chạm chọn giờ nhận trong khung 09:00 – 21:00',
-    desc: 'Ăn tại quán luôn miễn phí ship (0đ) và không cần nhập địa chỉ chi nhánh (shop sẽ hỏi chi nhánh riêng khi chat). Bạn chỉ cần cuộn chọn giờ nhận hôm nay (chuẩn bị đơn tối thiểu 30 phút).'
+    badge: 'Bước 5/8 • Hẹn giờ nhận (nếu chọn Ăn Tại Quán)',
+    title: 'Nếu Ăn Tại Quán: Cuộn chọn giờ nhận trong khung 09:00 – 21:00',
+    desc: 'Ăn tại quán luôn miễn phí ship 0đ và không cần điền địa chỉ quán (shop sẽ hỏi chi nhánh khi chat). Chỉ cần hẹn giờ nhận sau ít nhất 30 phút.'
   },
   {
     step: 6,
     shortLabel: '6. Điền Họ Tên & Đ/C',
-    badge: 'Bước 6/8 • Nhập thông tin chuẩn App Jollibee',
-    title: 'Điền riêng 2 ô "Họ *" và "Tên *", Số điện thoại & Địa chỉ chi tiết',
-    desc: 'Ô Họ và Tên được tách làm 2 ô ngang hàng giống hệt App Jollibee chính hãng để shop lên đơn nhanh chính xác. Thông tin sẽ tự lưu trên máy bạn cho những lần đặt sau.'
+    badge: 'Bước 6/8 • Điền Họ, Tên, SĐT & Địa chỉ nhận',
+    title: 'Nhập tách riêng ô "Họ *" và ô "Tên *", kèm SĐT 10 số & Địa chỉ chi tiết',
+    desc: 'Ô Họ và Tên tách đôi giống hệt App Jollibee chính hãng để shop lên đơn nhanh chuẩn xác. Hệ thống tự lưu lại cho những lần đặt tiếp theo.'
   },
   {
     step: 7,
     shortLabel: '7. Sao chép đơn',
-    badge: 'Bước 7/8 • Kiểm tra báo giá & Sao chép 1 chạm',
-    title: 'Kiểm tra bảng "Chi Tiết Thanh Toán" → Bấm "Sao Chép Đơn"',
-    desc: 'Xem lại Giá gốc, Chiết khấu đặt hộ, Phí giao hàng và số tiền Khách thực trả (cam kết không phụ phí). Bấm nút đỏ để tự động chép toàn bộ đơn rồi chọn Mở Zalo hoặc Facebook Shop.'
+    badge: 'Bước 7/8 • Kiểm tra Thực trả & Sao chép đơn',
+    title: 'Xem bảng Chi Tiết Thanh Toán → Bấm "Sao Chép Đơn" → Mở Zalo / FB Shop',
+    desc: 'Kiểm tra rõ Giá gốc, Chiết khấu đặt hộ và số tiền Khách thực trả (cam kết 0 phụ phí). Bấm nút đỏ để chép đơn tự động rồi mở Zalo hoặc Facebook.'
   },
   {
     step: 8,
     shortLabel: '8. Gửi Zalo & Nhận đơn',
-    badge: 'Bước 8/8 • Dán tin nhắn gửi Shop xác nhận ngay',
-    title: 'Nhấn giữ "Dán (Paste)" vào khung chat Zalo (0985194873) / Messenger & Gửi!',
-    desc: 'Khi cửa sổ chat mở ra, bạn dán nội dung đơn vừa sao chép rồi bấm Gửi. Chủ shop kiểm tra chi nhánh ngay lập tức, hướng dẫn thanh toán đúng số tiền thực trả và đặt gà nóng giòn giao tới bạn!'
+    badge: 'Bước 8/8 • Dán gửi Zalo & Chủ shop xác nhận',
+    title: 'Nhấn giữ "Dán (Paste)" vào ô chat Zalo (0985194873) → Bấm Gửi là xong!',
+    desc: 'Dán nội dung đơn vừa sao chép vào cửa sổ chat Zalo / Messenger rồi bấm Gửi. Chủ shop xác nhận chi nhánh còn đủ món và giao gà nóng giòn sau ~30 phút!'
   }
 ];
 
 function IconPause(cls = 'w-3.5 h-3.5') {
-  return `<svg aria-hidden="true" focusable="false" class="${cls}" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`;
+  return `<svg aria-hidden="true" focusable="false" class="${cls}" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.2"/><rect x="14" y="4" width="4" height="16" rx="1.2"/></svg>`;
 }
 
 function IconPlaySolid(cls = 'w-3.5 h-3.5') {
@@ -106,34 +110,109 @@ function IconRotateCcw(cls = 'w-3.5 h-3.5') {
   return `<svg aria-hidden="true" focusable="false" class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`;
 }
 
+function formatVideoTimecode(ms) {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+  const secs = String(totalSec % 60).padStart(2, '0');
+  return `${mins}:${secs}`;
+}
+
 /**
- * Con trỏ chuột mũi tên sắc nét kiểu macOS / Figma (mũi nhọn tại đúng tọa độ (0,0), không che nội dung bên dưới)
+ * Con trỏ chuột chuẩn Aceternity UI <FollowingPointer /> + Magic UI <Pointer /> + Tia ClickSpark
+ * - Mũi tên cánh én bo cong mềm mại (Magic UI / Lucide MousePointer2 geometry), phủ Gradient Indigo-Violet-Sky rực rỡ
+ *   nổi bật tuyệt đối trên cả nền Đỏ Jollibee, Vàng Jollibee, Trắng lẫn Xanh Zalo.
+ * - Đầu mũi nhọn đặt khớp tọa độ (0,0) nên chỉ chính xác vào từng nút mà không bao giờ che chữ.
  */
-export function buildSleekCursorSvg(actionLabel = '') {
+export function buildSleekCursorSvg(actionLabel = '', { gradId = 'aceternity-cursor-grad-main' } = {}) {
+  const safeGradId = escapeHtml(gradId);
   return `
     <div class="relative select-none pointer-events-none">
-      <!-- Mũi tên chuột sắc nét viền trắng đổ bóng sâu -->
-      <svg aria-hidden="true" focusable="false" width="26" height="28" viewBox="0 0 26 28" fill="none"
-        style="filter: drop-shadow(0 4px 8px rgba(0,0,0,0.42));">
-        <path d="M3.2 2.1L22.4 11.8C23.7 12.45 23.45 14.38 22.02 14.68L14.25 16.32L17.65 23.38C18.12 24.36 17.71 25.54 16.73 26.01L15.18 26.75C14.2 27.22 13.02 26.81 12.55 25.83L9.18 18.82L4.22 23.62C3.18 24.63 1.44 23.89 1.44 22.44V3.64C1.44 2.38 2.08 1.54 3.2 2.1Z"
-          fill="#0F172A" stroke="#FFFFFF" stroke-width="2.1" stroke-linejoin="round"/>
-      </svg>
-      <!-- Nhãn hành động nổi gọn bên cạnh đuôi chuột -->
+      <!-- Hào quang mềm dẫn mắt quanh đầu mũi trỏ -->
+      <span aria-hidden="true" class="pointer-events-none absolute -left-4 -top-4 w-9 h-9 rounded-full bg-indigo-500/20 blur-md"></span>
+
+      <!-- Thân mũi tên Aceternity UI / Magic UI có lò xo đàn hồi khi Click -->
+      <div class="guide-cursor-body relative">
+        <svg aria-hidden="true" focusable="false" width="30" height="30" viewBox="0 0 24 24" fill="none"
+          class="-ml-[5px] -mt-[5px]"
+          style="filter: drop-shadow(0 6px 12px rgba(79, 70, 229, 0.48)) drop-shadow(0 2px 4px rgba(15, 23, 42, 0.42));">
+          <defs>
+            <linearGradient id="${safeGradId}" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#38BDF8"/>
+              <stop offset="52%" stop-color="#6366F1"/>
+              <stop offset="100%" stop-color="#D946EF"/>
+            </linearGradient>
+          </defs>
+          <path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"
+            fill="url(#${safeGradId})" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <!-- Thẻ hành động FollowingPointer Pill trượt mượt theo đuôi chuột -->
       <div id="guide-cursor-action-pill"
-        class="${actionLabel ? 'opacity-100' : 'opacity-0'} absolute left-5 top-4 bg-slate-950/95 text-[#ffc72c] border border-amber-400/50 text-[9.5px] font-black px-2 py-0.5 rounded-full shadow-lg whitespace-nowrap transition-opacity duration-150">
-        ${escapeHtml(actionLabel)}
+        class="${actionLabel ? 'opacity-100' : 'opacity-0'} absolute left-4 top-4 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white ring-2 ring-white/95 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow-[0_8px_20px_-4px_rgba(79,70,229,0.65)] whitespace-nowrap inline-flex items-center gap-1 transition-all duration-200">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#fde047] animate-pulse flex-shrink-0"></span>
+        <span data-cursor-pill-text>${escapeHtml(actionLabel)}</span>
       </div>
     </div>
   `;
 }
 
 /**
- * Thanh trình duyệt thu nhỏ giống thật 100% giao diện longbtran.shop
+ * Tổ hợp hiệu ứng Click 4 lớp kiểu React Bits <ClickSpark /> + Dual Sonar Rings + Nhãn CLICK!
+ */
+function buildClickSparkEffectsHtml() {
+  const rays = [0, 45, 90, 135, 180, 225, 270, 315]
+    .map((deg, idx) => {
+      const stroke = idx % 2 === 0 ? '#FDE047' : '#818CF8';
+      return `<line x1="28" y1="6" x2="28" y2="15" stroke="${stroke}" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="10 20" transform="rotate(${deg} 28 28)"/>`;
+    })
+    .join('');
+
+  return `
+    <span id="guide-cursor-ripple" class="pointer-events-none absolute left-0 top-0 w-9 h-9 rounded-full border-2 border-indigo-400 bg-indigo-400/25 opacity-0"></span>
+    <span id="guide-cursor-ripple-outer" class="pointer-events-none absolute left-0 top-0 w-11 h-11 rounded-full border-2 border-[#ffc72c] bg-[#ffc72c]/15 opacity-0"></span>
+    <svg id="guide-click-sparks" aria-hidden="true" focusable="false" width="56" height="56" viewBox="0 0 56 56"
+      class="guide-spark-svg pointer-events-none absolute -left-7 -top-7">
+      ${rays}
+    </svg>
+    <span id="guide-click-pop-tag" class="pointer-events-none absolute left-0 -top-2 bg-[#ffc72c] text-gray-950 border border-white text-[8.5px] font-black px-1.5 py-0.2 rounded-full shadow-md opacity-0 whitespace-nowrap">
+      ✦ CLICK!
+    </span>
+  `;
+}
+
+/**
+ * Hộp chú thích trực quan ngay trong màn hình ("Chỗ này làm gì / Cần bấm gì") có mũi tên chỉ thẳng vào phần tử đang thao tác
+ */
+function buildInSceneCalloutHtml({ arrow = 'up', tag = 'CHỖ NÀY', html = '', tone = 'indigo' }) {
+  const toneMap = {
+    indigo: 'bg-slate-900/95 text-white border-indigo-400/80',
+    emerald: 'bg-emerald-950/95 text-white border-emerald-400/80',
+    amber: 'bg-slate-900/95 text-white border-[#ffc72c]'
+  };
+  const badgeToneMap = {
+    indigo: 'bg-indigo-500 text-white',
+    emerald: 'bg-emerald-500 text-white',
+    amber: 'bg-[#ffc72c] text-gray-950'
+  };
+  const arrowLabel = arrow === 'up' ? '⬆️' : arrow === 'down' ? '⬇️' : '👉';
+
+  return `
+    <div class="animate-guide-pop rounded-xl px-2.5 py-1.5 border ${toneMap[tone] || toneMap.indigo} shadow-md flex items-center gap-1.5 text-[9.5px] leading-snug">
+      <span class="px-1.5 py-0.5 rounded-md font-black text-[8px] uppercase tracking-wide flex-shrink-0 ${badgeToneMap[tone] || badgeToneMap.indigo}">
+        ${arrowLabel} ${escapeHtml(tag)}
+      </span>
+      <span class="font-bold text-slate-100">${html}</span>
+    </div>
+  `;
+}
+
+/**
+ * Khung trình duyệt thu nhỏ tái hiện giao diện thật longbtran.shop
  */
 function wrapMiniBrowserFrame(innerHtml, urlLabel = 'jollibee-discount-order.vercel.app') {
   return `
-    <div class="w-full rounded-2xl overflow-hidden border border-white/15 shadow-2xl bg-gray-50 text-gray-800 select-none">
-      <!-- Mini Browser Chrome Bar -->
+    <div class="w-full rounded-2xl overflow-hidden border border-white/20 shadow-2xl bg-gray-50 text-gray-800 select-none">
       <div class="bg-slate-800 text-slate-200 px-2.5 py-1 flex items-center justify-between gap-2 border-b border-slate-700">
         <div class="flex items-center gap-1">
           <span class="w-2 h-2 rounded-full bg-rose-400"></span>
@@ -151,7 +230,239 @@ function wrapMiniBrowserFrame(innerHtml, urlLabel = 'jollibee-discount-order.ver
 }
 
 /**
- * Dựng giao diện chính thực tế chi tiết cho từng Cảnh (0..7) và từng Nhịp (phase 0..2)
+ * Phụ đề Video Clip (24 nhịp chi tiết ứng với 8 chương × 3 nhịp) — hiển thị như phụ đề CapCut / YouTube ngay dưới khung hình
+ */
+function getSceneBeatMeta(sceneIdx, phase, config = {}) {
+  const displayPhone = escapeHtml(config.hotline || '0985194873');
+
+  const matrix = [
+    // ==================== CHƯƠNG 1: TÌM MÓN & XEM MENU ====================
+    [
+      {
+        left: '28%',
+        top: '28%',
+        click: true,
+        pill: 'Bấm ô Tìm kiếm',
+        actionTag: '🔍 BƯỚC 1/8 • TÌM MÓN NHANH',
+        subtitleHtml: 'Chạm vào <mark class="guide-sub-hl">ô Tìm kiếm</mark> ở đầu trang — bạn gõ <mark class="guide-sub-hl">có dấu hay không dấu</mark> đều ra món ngay!'
+      },
+      {
+        left: '44%',
+        top: '28%',
+        click: false,
+        typewriterTarget: 'cap doi',
+        pill: 'Gõ: "cap doi"',
+        actionTag: '⌨️ ĐANG GÕ TỪ KHÓA',
+        subtitleHtml: 'Gõ thử <mark class="guide-sub-hl">"cap doi"</mark> (hoặc chạm thanh Danh mục đỏ) → Món từ 100k hiện sẵn giá giảm <mark class="guide-sub-hl">-15k/100k</mark>!'
+      },
+      {
+        left: '76%',
+        top: '90%',
+        click: true,
+        pill: 'Bấm: Tùy Chỉnh Combo',
+        actionTag: '👆 THAO TÁC CẦN BẤM',
+        subtitleHtml: 'Ưng món nào, bạn bấm nút vàng <mark class="guide-sub-hl">"Tùy Chỉnh Combo"</mark> ở góc phải thẻ món để chọn vị Gà & Nước uống!'
+      }
+    ],
+    // ==================== CHƯƠNG 2: TÙY CHỈNH COMBO ====================
+    [
+      {
+        left: '52%',
+        top: '27%',
+        click: true,
+        pill: 'Mở mục Chọn Gà',
+        actionTag: '🍗 BƯỚC 2/8 • XEM TÙY CHỌN',
+        subtitleHtml: 'Trong bảng Combo, bấm vào <mark class="guide-sub-hl">thanh tiêu đề màu vàng</mark> để xổ danh sách vị Gà, Mì Ý và Nước ngọt.'
+      },
+      {
+        left: '86%',
+        top: '48%',
+        click: true,
+        pill: 'Tích: Gà Sốt Cay (+2k)',
+        actionTag: '👆 CHỌN VỊ YÊU THÍCH',
+        subtitleHtml: 'Chạm tích tròn <mark class="guide-sub-hl">"Gà Sốt Cay (+2.000đ)"</mark> hoặc nâng cỡ <mark class="guide-sub-hl">Mì Ý Lớn (+10k)</mark> — giá tự cộng tức thì!'
+      },
+      {
+        left: '76%',
+        top: '90%',
+        click: true,
+        pill: 'Bấm: + Thêm Vào Giỏ',
+        actionTag: '🛒 LƯU VÀO GIỎ HÀNG',
+        subtitleHtml: 'Chọn xong vị Gà & Nước theo ý thích, bấm nút đỏ <mark class="guide-sub-hl">"+ Thêm Vào Giỏ"</mark> ở góc dưới phải!'
+      }
+    ],
+    // ==================== CHƯƠNG 3: GOM MỐC FREESHIP 200K ====================
+    [
+      {
+        left: '74%',
+        top: '49%',
+        click: true,
+        pill: 'Thêm món đủ 200k',
+        actionTag: '💡 BƯỚC 3/8 • MẸO ĐẶT HỜI NHẤT',
+        subtitleHtml: 'Gom đơn gốc từ <mark class="guide-sub-hl">100k giảm 15k</mark> • Đặc biệt từ <mark class="guide-sub-hl">200.000đ gốc</mark> được giảm 30k–45k + <mark class="guide-sub-hl">FREESHIP 0đ</mark>!'
+      },
+      {
+        left: '34%',
+        top: '89%',
+        click: false,
+        pill: 'Đã mở khóa FREESHIP!',
+        actionTag: '🎉 ĐÃ ĐẠT MỐC FREESHIP',
+        subtitleHtml: 'Nhìn thanh dưới đáy: Đơn gốc 314k đã tự giảm <mark class="guide-sub-hl">-45.000đ</mark> (còn 269k) kèm <mark class="guide-sub-hl">Miễn phí giao hàng</mark>!'
+      },
+      {
+        left: '78%',
+        top: '89%',
+        click: true,
+        pill: 'Bấm: Xem Giỏ & Chốt Đơn',
+        actionTag: '👆 MỞ GIỎ HÀNG CHỐT ĐƠN',
+        subtitleHtml: 'Chọn xong món ăn, bạn bấm nút đỏ <mark class="guide-sub-hl">"Xem Giỏ & Chốt Đơn →"</mark> ở góc dưới cùng màn hình!'
+      }
+    ],
+    // ==================== CHƯƠNG 4: CHỌN HÌNH THỨC NHẬN ĐƠN ====================
+    [
+      {
+        left: '48%',
+        top: '43%',
+        click: false,
+        pill: '2 cách nhận đơn',
+        actionTag: '⚠️ BƯỚC 4/8 • CHỌN CÁCH NHẬN',
+        subtitleHtml: 'Khi Giỏ hàng mở ra, chỗ này <mark class="guide-sub-hl">bắt buộc chạm chọn 1 trong 2 ô</mark>: Giao Tận Nơi hoặc Ăn Tại Quán.'
+      },
+      {
+        left: '27%',
+        top: '43%',
+        click: true,
+        pill: 'Chọn: Giao Tận Nơi',
+        actionTag: '🛵 CHỌN GIAO TẬN NƠI',
+        subtitleHtml: 'Chạm ô <mark class="guide-sub-hl">"Giao Tận Nơi"</mark> để shipper Jollibee giao tới cửa (hoặc chạm ô bên phải nếu muốn <mark class="guide-sub-hl">Ăn Tại Quán</mark>).'
+      },
+      {
+        left: '44%',
+        top: '86%',
+        click: true,
+        pill: 'Sửa vị gà / Số lượng',
+        actionTag: '⚙️ ĐỔI MÓN NGAY TRONG GIỎ',
+        subtitleHtml: 'Muốn đổi lại vị gà hay tăng giảm phần ăn? Bấm nút <mark class="guide-sub-hl">"Đổi món"</mark> hoặc <mark class="guide-sub-hl">[- / +]</mark> ngay tại dòng món!'
+      }
+    ],
+    // ==================== CHƯƠNG 5: VÒNG CUỘN HẸN GIỜ ĂN TẠI QUÁN ====================
+    [
+      {
+        left: '50%',
+        top: '29%',
+        click: true,
+        pill: 'Bấm nhanh: +45 phút',
+        actionTag: '⏰ BƯỚC 5/8 • NẾU ĂN TẠI QUÁN',
+        subtitleHtml: 'Nếu chọn <mark class="guide-sub-hl">Ăn Tại Quán</mark>, bảng chọn giờ hiện ra — bấm nút nhanh <mark class="guide-sub-hl">+45 phút</mark> hoặc tự cuộn bên dưới.'
+      },
+      {
+        left: '64%',
+        top: '50%',
+        click: true,
+        pill: 'Cuộn giờ 09:00–21:00',
+        actionTag: '🕘 GIỜ HOẠT ĐỘNG 09:00 – 21:00',
+        subtitleHtml: 'Cuộn chọn Giờ & Phút trong khung <mark class="guide-sub-hl">09:00 – 21:00</mark> (báo trước ít nhất <mark class="guide-sub-hl">30 phút</mark>, không cần nhập địa chỉ quán).'
+      },
+      {
+        left: '52%',
+        top: '89%',
+        click: true,
+        pill: 'Bấm: Xác nhận giờ',
+        actionTag: '✅ XÁC NHẬN GIỜ GHÉ QUÁN',
+        subtitleHtml: 'Bấm nút đỏ <mark class="guide-sub-hl">"Xác nhận: 18:45 hôm nay"</mark> để lưu giờ nhận (Ăn tại quán luôn được <mark class="guide-sub-hl">0đ phí ship</mark>!).'
+      }
+    ],
+    // ==================== CHƯƠNG 6: ĐIỀN HỌ + TÊN, SĐT & ĐỊA CHỈ ====================
+    [
+      {
+        left: '26%',
+        top: '47%',
+        click: true,
+        typewriterTarget: 'Nguyễn Văn',
+        pill: 'Điền ô Họ *',
+        actionTag: '✍️ BƯỚC 6/8 • ĐIỀN Ô HỌ (BÊN TRÁI)',
+        subtitleHtml: 'Chạm ô bên trái nhập <mark class="guide-sub-hl">Họ & tên đệm</mark> (VD: <mark class="guide-sub-hl">"Nguyễn Văn"</mark>) tách riêng chuẩn App Jollibee!'
+      },
+      {
+        left: '70%',
+        top: '47%',
+        click: true,
+        typewriterTarget: 'Minh',
+        pill: 'Điền Tên * & SĐT *',
+        actionTag: '📱 ĐIỀN Ô TÊN (PHẢI) & SĐT 10 SỐ',
+        subtitleHtml: 'Điền tiếp ô <mark class="guide-sub-hl">Tên *</mark> bên phải (<mark class="guide-sub-hl">"Minh"</mark>) và <mark class="guide-sub-hl">Số điện thoại 10 số</mark> để tài xế liên hệ khi giao.'
+      },
+      {
+        left: '62%',
+        top: '74%',
+        click: true,
+        typewriterTarget: '125 Cầu Giấy, P. Quan Hoa, HN',
+        pill: 'Nhập địa chỉ chi tiết',
+        actionTag: '📍 ĐIỀN ĐỊA CHỈ NHẬN HÀNG',
+        subtitleHtml: 'Ghi rõ <mark class="guide-sub-hl">Số nhà, Tên đường, Phường/Quận</mark> vào ô Địa chỉ — thông tin sẽ tự lưu cho lần đặt sau!'
+      }
+    ],
+    // ==================== CHƯƠNG 7: XEM THỰC TRẢ & SAO CHÉP ĐƠN ====================
+    [
+      {
+        left: '54%',
+        top: '88%',
+        click: true,
+        pill: 'Bấm: Sao Chép Đơn',
+        actionTag: '🧾 BƯỚC 7/8 • KIỂM TRA & SAO CHÉP',
+        subtitleHtml: 'Xem rõ <mark class="guide-sub-hl">Khách thực trả: 269.000đ</mark> (cam kết 0 phụ phí) → Bấm nút đỏ <mark class="guide-sub-hl">"Sao Chép Đơn & Gửi Shop"</mark>!'
+      },
+      {
+        left: '50%',
+        top: '36%',
+        click: false,
+        pill: 'Đã chép vào máy!',
+        actionTag: '✅ ĐÃ LƯU ĐƠN VÀO BỘ NHỚ TẠM',
+        subtitleHtml: 'Bảng thông báo <mark class="guide-sub-hl">"Đã Sao Chép Đơn Thành Công!"</mark> hiện lên — toàn bộ món & địa chỉ đã chép sẵn!'
+      },
+      {
+        left: '52%',
+        top: '63%',
+        click: true,
+        pill: `Mở Zalo (${displayPhone})`,
+        actionTag: '👆 CHỌN KÊNH GỬI ĐƠN CHO SHOP',
+        subtitleHtml: `Bấm nút xanh <mark class="guide-sub-hl">"Mở Zalo Shop (${displayPhone})"</mark> hoặc <mark class="guide-sub-hl">"Mở Facebook Shop"</mark> để sang khung nhắn tin!`
+      }
+    ],
+    // ==================== CHƯƠNG 8: DÁN GỬI ZALO & CHỦ SHOP XÁC NHẬN ====================
+    [
+      {
+        left: '84%',
+        top: '90%',
+        click: true,
+        pill: 'Dán (Paste) & Bấm Gửi',
+        actionTag: '📋 BƯỚC 8/8 • DÁN ĐƠN & GỬI ZALO',
+        subtitleHtml: 'Tại khung chat Zalo, nhấn giữ ô tin nhắn chọn <mark class="guide-sub-hl">"Dán (Paste)"</mark> đơn vừa chép rồi bấm nút <mark class="guide-sub-hl">"Gửi ➤"</mark>!'
+      },
+      {
+        left: '70%',
+        top: '40%',
+        click: false,
+        pill: 'Đã gửi đơn sang Shop!',
+        actionTag: '📨 ĐƠN ĐÃ GỬI TỚI CHỦ SHOP',
+        subtitleHtml: `Tin nhắn đơn hàng đầy đủ đã gửi sang Zalo <mark class="guide-sub-hl">${displayPhone}</mark> — chủ shop kiểm tra chi nhánh ngay lập tức!`
+      },
+      {
+        left: '66%',
+        top: '70%',
+        click: true,
+        pill: 'Shop xác nhận lên đơn!',
+        actionTag: '🎉 HOÀN TẤT • GIAO NÓNG TRONG ~30P',
+        subtitleHtml: 'Chủ shop <mark class="guide-sub-hl">phản hồi xác nhận ngay</mark> — hướng dẫn thanh toán đúng 269k & đặt gà nóng giòn giao tận tay bạn! ❤️'
+      }
+    ]
+  ];
+
+  return matrix[sceneIdx]?.[phase] || matrix[0][0];
+}
+
+/**
+ * Dựng giao diện chính thực tế + Chú thích chỉ dẫn tại chỗ ("Chỗ này làm gì") cho từng Cảnh (0..7) x Nhịp (0..2)
  */
 function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
   const displayPhone = escapeHtml(config.hotline || '0985194873');
@@ -160,20 +471,17 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
   const imgGaGion = 'images/options/1_1-mieng-ga-gion-vui-ve.png';
   const imgGaSotCay = 'images/options/668_1-mieng-ga-sot-cay.jpg';
   const imgMiJollyUp = 'images/options/395_mi-y-jolly-lon-up.jpg';
-  const imgPepsi = 'images/options/9_pepsi-vua.png';
 
-  // ==================== BƯỚC 1: GIAO DIỆN CHÍNH (MARQUEE + HEADER + SEARCH + TABS + MENU THẬT) ====================
+  // ==================== BƯỚC 1: GIAO DIỆN CHÍNH + Ô TÌM KIẾM + THẺ MÓN THẬT ====================
   if (sceneIdx === 0) {
-    const typedSearch = phase === 1 ? 'cap doi' : '';
-    const highlightBtn = phase >= 2;
+    const isTypingSearch = phase === 1;
+    const isClickingComboBtn = phase >= 2;
 
     return wrapMiniBrowserFrame(`
-      <!-- Dòng Marquee Vàng Thật -->
       <div class="bg-[#ffc72c] text-gray-950 font-extrabold text-[8.5px] px-2.5 py-0.5 truncate border-b border-amber-300">
         🔥 Giảm ngay 15.000đ cho mỗi 100.000đ tiền gốc Jollibee • 🛵 Đơn từ 200.000đ được FREESHIP tận nơi
       </div>
 
-      <!-- Header Đỏ + Ô Tìm Kiếm Thật -->
       <div class="bg-[#d71920] text-white px-2.5 py-1.5 space-y-1.5">
         <div class="flex items-center justify-between gap-1">
           <div class="flex items-center gap-1.5 min-w-0">
@@ -186,27 +494,34 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
             <span class="bg-[#1877F2] text-white text-[8px] font-bold px-1.5 py-0.5 rounded-full">FB</span>
           </div>
         </div>
-        <!-- Thanh Search thực tế -->
-        <div class="relative flex items-center bg-white rounded-lg px-2 py-1 text-[9.5px] ${phase === 1 ? 'ring-2 ring-[#ffc72c]' : ''}">
+
+        <!-- Ô Tìm kiếm thật được tô sáng khi đang thao tác -->
+        <div class="relative flex items-center bg-white rounded-lg px-2 py-1 text-[9.5px] ${phase <= 1 ? 'guide-target-active' : ''}">
           <span class="text-gray-400 mr-1.5">${IconSearch('w-3 h-3')}</span>
-          <span class="${typedSearch ? 'text-gray-900 font-extrabold' : 'text-gray-400'} truncate">
-            ${typedSearch ? `${typedSearch} |` : 'Tìm món (VD: ga gion, mi y, burger, nuoc)...'}
-          </span>
+          ${phase === 0 ? `
+            <span class="text-gray-500 font-semibold truncate">Tìm món (VD: ga gion, mi y, cap doi)...</span>
+          ` : isTypingSearch ? `
+            <span class="text-gray-950 font-black"><span data-guide-typewriter="cap doi">c</span><span class="guide-typing-caret"></span></span>
+          ` : `
+            <span class="text-gray-950 font-black">cap doi</span>
+          `}
         </div>
       </div>
 
-      <!-- Thanh Category Tabs có viên thuốc đỏ -->
-      <div class="bg-white px-2 py-1 border-b border-gray-200 flex items-center gap-1 overflow-hidden text-[8.5px] font-extrabold">
-        <span class="bg-[#d71920] text-white px-2 py-0.5 rounded-full flex items-center gap-0.5 flex-shrink-0">${IconFlame('w-2.5 h-2.5 text-amber-300')} Combo Bán Chạy Nhất (5)</span>
-        <span class="bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full flex-shrink-0">Gà Giòn Vui Vẻ (9)</span>
-        <span class="bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full flex-shrink-0">Mì Ý Sốt Bò Bằm (8)</span>
-      </div>
-
-      <!-- Thẻ món thật trên giao diện chính -->
       <div class="p-2 space-y-1.5 bg-gray-50">
+        ${phase <= 1 ? buildInSceneCalloutHtml({
+          arrow: 'up',
+          tag: phase === 0 ? 'CHỖ NÀY GÕ TÌM MÓN' : 'ĐANG LỌC TỨC THÌ',
+          tone: 'indigo',
+          html: phase === 0
+            ? 'Bấm ô trắng phía trên để tìm món — gõ <b>không dấu</b> vẫn ra chuẩn!'
+            : 'Gõ <b>"cap doi"</b> → Hệ thống lọc ngay Combo giảm sẵn <b>-15.000đ</b> bên dưới!'
+        }) : ''}
+
+        <!-- Thẻ món thật Cặp Đôi Ăn Ý -->
         <div class="bg-white rounded-xl p-2 border-2 border-amber-300 shadow-xs">
           <div class="flex gap-2 items-start">
-            <img src="${imgCapDoi}" alt="Cặp Đôi Ăn Ý" class="w-14 h-14 rounded-lg bg-amber-50 p-0.5 border border-amber-100 object-contain flex-shrink-0" onerror="this.onerror=null;this.src='${FALLBACK_FOOD_IMAGE}'">
+            <img src="${imgCapDoi}" alt="Cặp Đôi Ăn Ý" class="w-13 h-13 rounded-lg bg-amber-50 p-0.5 border border-amber-100 object-contain flex-shrink-0" onerror="this.onerror=null;this.src='${FALLBACK_FOOD_IMAGE}'">
             <div class="flex-1 min-w-0">
               <span class="inline-flex items-center gap-0.5 bg-gradient-to-r from-[#d71920] to-orange-500 text-white text-[7.5px] font-black px-1.5 py-0.5 rounded-full uppercase">🔥 Bán chạy #1</span>
               <div class="font-black text-[11px] text-gray-900 leading-tight mt-0.5">Cặp Đôi Ăn Ý</div>
@@ -214,13 +529,21 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
               <div class="flex items-baseline gap-1.5 mt-0.5">
                 <span class="text-[8.5px] text-gray-400 line-through font-bold">145.000đ</span>
                 <span class="text-[11px] font-black text-[#d71920]">Chỉ còn: 130.000đ</span>
-                <span class="text-[8px] font-black text-green-800 bg-green-50 px-1 rounded border border-green-200">Tiết kiệm -15k</span>
+                <span class="text-[8px] font-black text-green-800 bg-green-50 px-1 rounded border border-green-200">Giảm -15k</span>
               </div>
             </div>
           </div>
+
+          ${isClickingComboBtn ? `<div class="mt-1.5">${buildInSceneCalloutHtml({
+            arrow: 'down',
+            tag: 'BẤM NÚT VÀNG NÀY',
+            tone: 'amber',
+            html: 'Chạm <b>"Tùy Chỉnh Combo"</b> bên dưới để tự chọn vị Gà & Nước ngọt!'
+          })}</div>` : ''}
+
           <div class="mt-1.5 pt-1.5 border-t border-gray-100 flex items-center justify-between">
-            <span class="text-[8.5px] text-gray-500 font-semibold flex items-center gap-1">${IconSliders('w-2.5 h-2.5 text-amber-600')} Chọn vị gà & nước</span>
-            <span class="bg-[#ffc72c] text-gray-950 font-black text-[9.5px] px-2.5 py-1 rounded-lg border border-amber-400 flex items-center gap-1 transition-transform ${highlightBtn ? 'ring-2 ring-[#d71920] scale-105 shadow-sm' : ''}">
+            <span class="text-[8.5px] text-gray-500 font-bold flex items-center gap-1">${IconSliders('w-2.5 h-2.5 text-[#d71920]')} Chọn vị gà & nước</span>
+            <span class="px-2.5 py-1 rounded-lg bg-[#ffc72c] text-gray-950 font-extrabold text-[9.5px] flex items-center gap-1 shadow-xs transition-transform ${isClickingComboBtn ? 'guide-target-active scale-[1.03]' : ''}">
               ${IconSliders('w-2.5 h-2.5')} Tùy Chỉnh Combo
             </span>
           </div>
@@ -229,200 +552,205 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
     `);
   }
 
-  // ==================== BƯỚC 2: HỘP THOẠI COMBOMODAL THẬT (ẢNH THẬT TỪNG TÙY CHỌN) ====================
+  // ==================== BƯỚC 2: COMBOMODAL THẬT + ĐỔI GÀ SỐT CAY & MÌ LỚN ====================
   if (sceneIdx === 1) {
     const pickedSpicy = phase >= 1;
-    const upgradedPasta = phase >= 2;
-    const comboPrice = 145000 + (pickedSpicy ? 2000 : 0) + (upgradedPasta ? 10000 : 0);
+    const clickingAddBtn = phase >= 2;
+    const totalPrice = pickedSpicy ? '157.000đ' : '145.000đ';
 
     return wrapMiniBrowserFrame(`
       <div class="bg-black/45 p-2">
-        <div class="bg-white rounded-2xl overflow-hidden shadow-xl border border-gray-200 animate-guide-pop">
-          <!-- Modal Header đỏ thật -->
+        <div class="bg-white rounded-2xl overflow-hidden shadow-xl border border-gray-200">
           <div class="bg-[#d71920] text-white px-3 py-1.5 flex items-center justify-between">
-            <span class="font-extrabold text-[10.5px]">Cặp Đôi Ăn Ý — Tùy chỉnh món</span>
-            <span class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center">${IconX('w-3 h-3')}</span>
+            <span class="font-extrabold text-[10px] truncate">Cặp Đôi Ăn Ý — Tùy chỉnh món trong Combo</span>
+            <span class="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-[9px]">✕</span>
           </div>
 
-          <!-- Nhóm 1: CHỌN GÀ 1 (Màu vàng chuẩn ComboModal thật) -->
-          <div class="p-2 space-y-1.5 bg-gray-50">
+          <div class="p-2 space-y-1.5 bg-amber-50/20">
+            <!-- Thanh vàng CHỌN GÀ 1 -->
             <div class="rounded-xl overflow-hidden border border-amber-200 bg-white">
-              <div class="bg-[#ffc72c] px-2.5 py-1 flex items-center justify-between text-[9px] font-black text-gray-900">
-                <span>● CHỌN GÀ 1</span>
-                <span class="bg-white/90 px-1.5 py-0.2 rounded-full text-[8px] border border-amber-300">${pickedSpicy ? '1 Miếng Gà Sốt Cay' : '1 miếng Gà Giòn Vui Vẻ'}</span>
+              <div class="bg-[#ffc72c] px-2.5 py-1 flex items-center justify-between text-[9px] font-black text-gray-900 ${phase === 0 ? 'guide-target-active' : ''}">
+                <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-[#d71920]"></span> CHỌN GÀ 1</span>
+                <span class="bg-white/90 px-1.5 py-0.2 rounded-full text-[8px] border border-amber-300 truncate">${pickedSpicy ? '1 Miếng Gà Sốt Cay' : '1 miếng Gà Giòn Vui Vẻ'}</span>
               </div>
-              <div class="divide-y divide-amber-100/70 text-[9.5px]">
+              <div class="divide-y divide-amber-100/70 text-[9px]">
                 <div class="px-2.5 py-1 flex items-center justify-between ${!pickedSpicy ? 'bg-amber-50/70 font-bold' : ''}">
                   <div class="flex items-center gap-2">
-                    <img src="${imgGaGion}" alt="Gà Giòn" class="w-7 h-7 rounded bg-white p-0.5 border border-amber-100 object-contain" onerror="this.onerror=null;this.src='${FALLBACK_FOOD_IMAGE}'">
-                    <span>1 miếng Gà Giòn Vui Vẻ</span>
+                    <img src="${imgGaGion}" alt="Gà Giòn" class="w-6 h-6 rounded border border-amber-100 bg-white object-contain" onerror="this.onerror=null;this.src='${FALLBACK_FOOD_IMAGE}'">
+                    <span>1 miếng Gà Giòn Vui Vẻ (Mặc định)</span>
                   </div>
-                  <span class="w-3.5 h-3.5 rounded-full border ${!pickedSpicy ? 'border-4 border-[#d71920]' : 'border-gray-300'}"></span>
+                  <span class="w-3.5 h-3.5 rounded-full border-2 ${!pickedSpicy ? 'border-[#d71920] bg-[#d71920]' : 'border-gray-300'}"></span>
                 </div>
-                <div class="px-2.5 py-1 flex items-center justify-between ${pickedSpicy ? 'bg-amber-50/90 font-extrabold' : ''}">
+                <div class="px-2.5 py-1 flex items-center justify-between ${pickedSpicy ? 'bg-amber-50 font-extrabold' : ''} ${phase === 1 ? 'guide-target-active rounded-lg' : ''}">
                   <div class="flex items-center gap-2">
-                    <img src="${imgGaSotCay}" alt="Gà Sốt Cay" class="w-7 h-7 rounded bg-white p-0.5 border border-amber-100 object-contain" onerror="this.onerror=null;this.src='${FALLBACK_FOOD_IMAGE}'">
+                    <img src="${imgGaSotCay}" alt="Gà Sốt Cay" class="w-6 h-6 rounded border border-amber-100 bg-white object-contain" onerror="this.onerror=null;this.src='${FALLBACK_FOOD_IMAGE}'">
                     <span>1 Miếng Gà Sốt Cay</span>
                   </div>
                   <div class="flex items-center gap-1.5">
-                    <span class="text-[9px] font-extrabold text-red-600">+2.000đ</span>
-                    <span class="w-3.5 h-3.5 rounded-full border ${pickedSpicy ? 'border-4 border-[#d71920]' : 'border-gray-300'}"></span>
+                    <span class="text-[#d71920] font-extrabold">+2.000đ</span>
+                    <span class="w-3.5 h-3.5 rounded-full border-2 ${pickedSpicy ? 'border-[#d71920] bg-[#d71920]' : 'border-gray-300'}"></span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- Nhóm 2: CHỌN MÌ 1 -->
-            <div class="rounded-xl overflow-hidden border border-amber-200 bg-white">
-              <div class="bg-[#ffc72c] px-2.5 py-1 flex items-center justify-between text-[9px] font-black text-gray-900">
-                <span>● CHỌN MÌ 1 & NƯỚC NGỌT</span>
-                <span class="bg-white/90 px-1.5 py-0.2 rounded-full text-[8px] border border-amber-300">${upgradedPasta ? 'Mì Ý Jolly lớn (+10k)' : 'Mì Ý Jolly vừa'}</span>
+            <!-- Chú thích tại chỗ đổi theo đúng thao tác trong ComboModal -->
+            ${buildInSceneCalloutHtml({
+              arrow: clickingAddBtn ? 'down' : 'up',
+              tag: phase === 0 ? 'BẤM THANH VÀNG' : phase === 1 ? 'TÍCH ĐỔI MÓN' : 'BẤM NÚT ĐỎ DƯỚI',
+              tone: clickingAddBtn ? 'amber' : 'indigo',
+              html: phase === 0
+                ? 'Chạm vào các thanh vàng để xem danh sách đổi vị Gà, Mì Ý, Khoai & Nước!'
+                : phase === 1
+                  ? 'Tích tròn vào <b>Gà Sốt Cay (+2k)</b> hoặc <b>Mì Ý Lớn (+10k)</b> — giá tự tính lại ngay!'
+                  : 'Đã chọn xong vị ưng ý → Bấm nút đỏ <b>"+ Thêm Vào Giỏ"</b> bên dưới!'
+            })}
+
+            <!-- Nhóm nâng cấp Mì Ý -->
+            <div class="rounded-xl overflow-hidden border border-amber-200 bg-white px-2.5 py-1 flex items-center justify-between text-[8.5px]">
+              <div class="flex items-center gap-2">
+                <img src="${imgMiJollyUp}" alt="Mì Ý Lớn" class="w-6 h-6 rounded border border-amber-100 bg-white object-contain" onerror="this.onerror=null;this.src='${FALLBACK_FOOD_IMAGE}'">
+                <span class="font-bold">Nâng cấp Mì Ý Jolly Lớn (Up) + Pepsi</span>
               </div>
-              <div class="px-2.5 py-1 flex items-center justify-between text-[9.5px] ${upgradedPasta ? 'bg-amber-50/90 font-extrabold' : ''}">
-                <div class="flex items-center gap-2">
-                  <img src="${imgMiJollyUp}" alt="Mì Ý Lớn" class="w-7 h-7 rounded bg-white p-0.5 border border-amber-100 object-contain" onerror="this.onerror=null;this.src='${FALLBACK_FOOD_IMAGE}'">
-                  <span>Nâng cấp Mì Ý Jolly lớn (Up) + Pepsi</span>
-                </div>
-                <div class="flex items-center gap-1.5">
-                  <span class="text-[9px] font-extrabold text-red-600">+10.000đ</span>
-                  <span class="w-3.5 h-3.5 rounded-full border ${upgradedPasta ? 'border-4 border-[#d71920]' : 'border-gray-300'}"></span>
-                </div>
-              </div>
+              <span class="text-[#d71920] font-black">${pickedSpicy ? '✓ +10.000đ' : '+10.000đ'}</span>
             </div>
           </div>
 
-          <!-- Sticky Footer ComboModal thật -->
-          <div class="px-2.5 py-2 bg-white border-t border-gray-200 flex items-center justify-between gap-2">
+          <!-- Footer Thêm Vào Giỏ -->
+          <div class="px-3 py-2 bg-white border-t border-gray-100 flex items-center justify-between">
             <div>
-              <div class="text-[8.5px] text-gray-500">Giá combo đã chọn:</div>
-              <div class="font-black text-xs text-[#d71920] tabular-nums">${comboPrice.toLocaleString('vi-VN')}đ</div>
-              <div class="text-[8px] font-extrabold text-emerald-700">🔥 Được giảm ngay 15.000đ khi chốt!</div>
+              <div class="text-[8px] text-gray-500">Giá combo đã chọn:</div>
+              <div class="font-black text-xs text-[#d71920]">${totalPrice} <span class="text-[8px] text-emerald-700 font-bold">(Giảm -15k!)</span></div>
             </div>
-            <span class="bg-[#d71920] text-white font-extrabold text-[10px] px-3 py-1.5 rounded-xl shadow-sm flex items-center gap-1 ${upgradedPasta ? 'ring-2 ring-amber-300 scale-105' : ''}">
+            <div class="px-3 py-1.5 rounded-xl bg-[#d71920] text-white font-extrabold text-[9.5px] flex items-center gap-1 shadow-sm ${clickingAddBtn ? 'guide-target-active scale-[1.03]' : ''}">
               ${IconPlus('w-3 h-3')} Thêm Vào Giỏ
-            </span>
+            </div>
           </div>
         </div>
       </div>
     `);
   }
 
-  // ==================== BƯỚC 3: GOM ĐƠN >= 200K MỞ KHÓA GIẢM 30K + FREESHIP & MỞ GIỎ ====================
+  // ==================== BƯỚC 3: GOM ĐƠN >= 200K MỞ KHÓA FREESHIP & BẤM XEM GIỎ ====================
   if (sceneIdx === 2) {
-    const addedSecond = phase >= 1;
-    const clickOpenCart = phase >= 2;
+    const unlockedFreeship = phase >= 1;
+    const clickingOpenCart = phase >= 2;
 
     return wrapMiniBrowserFrame(`
-      <div class="p-2.5 space-y-2 bg-gray-50">
-        <!-- Toast thông báo đen giống thật -->
-        <div class="mx-auto max-w-[290px] bg-gray-950 text-white text-[9px] font-bold px-3 py-1.5 rounded-xl shadow-md flex items-center justify-between">
-          <span class="truncate">✓ ${addedSecond ? '🎉 Đạt mốc 200k: Giảm 30k + FREESHIP!' : 'Đã thêm "Cặp Đôi Ăn Ý" vào giỏ!'}</span>
-          <span class="bg-[#ffc72c] text-gray-950 text-[8px] font-black px-1.5 py-0.5 rounded-md ml-1">Hoàn tác</span>
+      <div class="p-2.5 bg-gray-50 space-y-2">
+        <!-- Thẻ món thứ 2 giúp đạt mốc >= 200k -->
+        <div class="bg-white rounded-xl p-2 border border-gray-200 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <img src="${imgCangCay}" alt="Càng Cay Càng Mê" class="w-11 h-11 rounded-lg bg-amber-50 p-0.5 border border-amber-100 object-contain flex-shrink-0" onerror="this.onerror=null;this.src='${FALLBACK_FOOD_IMAGE}'">
+            <div class="min-w-0">
+              <div class="font-black text-[10px] text-gray-900 truncate">CÀNG CAY CÀNG MÊ</div>
+              <div class="text-[8.5px] text-gray-500 truncate">2 Mì Ý Sốt Cay + 2 Gà + Khoai + 2 Nước</div>
+              <div class="text-[9.5px] font-black text-[#d71920]">Chỉ còn: 142.000đ <span class="text-[8px] text-gray-400 line-through font-normal">157.000đ</span></div>
+            </div>
+          </div>
+          <span class="px-2 py-1 rounded-lg ${unlockedFreeship ? 'bg-emerald-600 text-white' : 'bg-[#ffc72c] text-gray-950 guide-target-active'} font-extrabold text-[8.5px] flex-shrink-0">
+            ${unlockedFreeship ? '✓ Đã gom (2 món)' : '+ Thêm Combo'}
+          </span>
         </div>
 
-        <!-- 2 thẻ món trên giao diện chính -->
-        <div class="grid grid-cols-2 gap-1.5">
-          <div class="bg-white rounded-xl p-2 border border-amber-300 shadow-xs space-y-1">
-            <div class="flex items-center gap-1.5">
-              <img src="${imgCapDoi}" alt="Cặp Đôi Ăn Ý" class="w-10 h-10 rounded-lg object-contain border border-amber-100" onerror="this.onerror=null;this.src='${FALLBACK_FOOD_IMAGE}'">
-              <div class="min-w-0">
-                <div class="font-black text-[9.5px] text-gray-900 truncate">Cặp Đôi Ăn Ý</div>
-                <div class="font-black text-[10px] text-[#d71920]">130.000đ</div>
-              </div>
-            </div>
-            <div class="bg-[#ffc72c] text-gray-950 text-[8.5px] font-black py-1 rounded-lg text-center">Tùy Chỉnh Combo (1)</div>
-          </div>
+        ${buildInSceneCalloutHtml({
+          arrow: 'down',
+          tag: phase === 0 ? 'MẸO FREESHIP 200K' : phase === 1 ? 'ĐÃ GIẢM -45K + 0Đ SHIP' : 'BẤM NÚT ĐỎ GÓC PHẢI',
+          tone: unlockedFreeship ? 'emerald' : 'indigo',
+          html: phase === 0
+            ? 'Đơn gốc từ <b>100k giảm 15k</b> • Gom từ <b>200.000đ gốc</b> được <b>FREESHIP 0đ</b> tận nơi!'
+            : phase === 1
+              ? 'Đơn đạt <b>314.000đ gốc</b> → Tự động giảm <b>-45.000đ</b> và mở khóa <b>FREESHIP</b>!'
+              : 'Chọn xong món ăn → Bấm nút đỏ <b>"Xem Giỏ & Chốt Đơn →"</b> ngay bên dưới!'
+        })}
 
-          <div class="bg-white rounded-xl p-2 border ${addedSecond ? 'border-[#d71920] bg-red-50/20' : 'border-gray-200'} shadow-xs space-y-1">
-            <div class="flex items-center gap-1.5">
-              <img src="${imgCangCay}" alt="Càng Cay Càng Mê" class="w-10 h-10 rounded-lg object-contain border border-amber-100" onerror="this.onerror=null;this.src='${FALLBACK_FOOD_IMAGE}'">
-              <div class="min-w-0">
-                <div class="font-black text-[9.5px] text-gray-900 truncate">Càng Cay Càng Mê</div>
-                <div class="font-black text-[10px] text-[#d71920]">142.000đ</div>
-              </div>
-            </div>
-            <div class="bg-[#d71920] text-white text-[8.5px] font-black py-1 rounded-lg text-center">${addedSecond ? '✓ Đã chọn (1)' : '+ Thêm vào giỏ'}</div>
-          </div>
-        </div>
-
-        <!-- Thanh Floating Cart Bar thật dưới đáy -->
-        <div class="bg-white rounded-xl p-2 border-2 ${addedSecond ? 'border-emerald-400' : 'border-gray-200'} shadow-md flex items-center justify-between gap-2">
+        <!-- Thanh Giỏ hàng nổi dưới đáy giống thật 100% -->
+        <div class="p-2 rounded-2xl bg-white border-2 border-red-200 shadow-md flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <div class="relative w-8 h-8 rounded-xl bg-[#ffc72c] text-gray-900 flex items-center justify-center flex-shrink-0">
               ${IconShoppingBag('w-4 h-4')}
-              <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#d71920] text-white text-[8.5px] font-black flex items-center justify-center">${addedSecond ? '2' : '1'}</span>
+              <span class="absolute -top-1.5 -right-1.5 bg-[#d71920] text-white text-[8px] font-black w-4 h-4 rounded-full flex items-center justify-center">${unlockedFreeship ? '2' : '1'}</span>
             </div>
             <div class="min-w-0">
               <div class="flex items-baseline gap-1">
-                <span class="text-[9px] text-gray-600 font-bold">Tạm tính:</span>
-                <span class="text-xs font-black text-[#d71920] tabular-nums">${addedSecond ? '272.000đ' : '142.000đ'}</span>
-                <span class="text-[8.5px] text-gray-400 line-through">${addedSecond ? '302.000đ' : '157.000đ'}</span>
+                <span class="font-black text-xs text-[#d71920]">${unlockedFreeship ? '269.000đ' : '142.000đ'}</span>
+                <span class="text-[8px] text-gray-400 line-through">${unlockedFreeship ? '314.000đ' : '157.000đ'}</span>
               </div>
-              <div class="text-[8.5px] font-extrabold ${addedSecond ? 'text-emerald-700' : 'text-amber-800'} truncate">
-                ${addedSecond ? 'Đã giảm 45k • FREESHIP tận nơi!' : 'Đã giảm 15k • Thêm 43k để giảm 30k & Freeship!'}
+              <div class="text-[8px] font-extrabold ${unlockedFreeship ? 'text-emerald-700' : 'text-amber-800'} truncate">
+                ${unlockedFreeship ? '🎉 Giảm 45k + Đã mở khóa FREESHIP!' : 'Thêm 43k để giảm 30k & Freeship!'}
               </div>
             </div>
           </div>
-          <span class="bg-[#d71920] text-white text-[9.5px] font-extrabold px-2.5 py-1.5 rounded-xl flex items-center gap-1 flex-shrink-0 transition-transform ${clickOpenCart ? 'ring-2 ring-amber-300 scale-105' : ''}">
+          <div class="px-2.5 py-1.5 rounded-xl bg-[#d71920] text-white font-extrabold text-[9.5px] flex items-center gap-1 flex-shrink-0 ${clickingOpenCart ? 'guide-target-active scale-[1.03]' : ''}">
             <span>Xem Giỏ & Chốt Đơn</span>
             ${IconArrowRight('w-3 h-3')}
-          </span>
+          </div>
         </div>
       </div>
     `);
   }
 
-  // ==================== BƯỚC 4: NGĂN KÉO GIỎ HÀNG THẬT (CHỌN GIAO TẬN NƠI / ĂN TẠI QUÁN + ĐỔI MÓN) ====================
+  // ==================== BƯỚC 4: CHỌN GIAO TẬN NƠI / ĂN TẠI QUÁN & ĐỔI MÓN TRONG GIỎ ====================
   if (sceneIdx === 3) {
-    const selectedDelivery = phase >= 1;
+    const pickedDelivery = phase >= 1;
+    const focusEditBtn = phase >= 2;
 
     return wrapMiniBrowserFrame(`
       <div class="bg-white">
-        <!-- Header Giỏ Hàng Đỏ Thật -->
         <div class="bg-[#d71920] text-white px-3 py-1.5 flex items-center justify-between">
-          <span class="font-extrabold text-[10.5px] flex items-center gap-1.5">${IconShoppingBag('w-3.5 h-3.5')} Giỏ Hàng & Ưu Đãi</span>
-          <span class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center">${IconX('w-3 h-3')}</span>
+          <span class="font-extrabold text-[10px] flex items-center gap-1">${IconShoppingBag('w-3.5 h-3.5 text-[#ffc72c]')} Giỏ Hàng & Thông Tin Đặt Đơn</span>
+          <span class="text-[8px] bg-white/20 px-1.5 py-0.5 rounded-full font-bold">2 Combo</span>
         </div>
 
-        <div class="p-2.5 space-y-2">
-          <!-- Khung chọn bắt buộc 2 thẻ thật -->
-          <div class="p-2 rounded-xl border ${selectedDelivery ? 'border-gray-200 bg-gray-50/70' : 'border-2 border-[#d71920] bg-red-50/40'} space-y-1.5">
-            <div class="flex items-center justify-between text-[9px] font-black">
-              <span class="text-gray-900 uppercase">1. Chọn hình thức nhận đơn *</span>
-              <span class="${selectedDelivery ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-[#d71920] bg-amber-100 border-amber-300'} px-1.5 py-0.2 rounded-full border text-[8px]">
-                ${selectedDelivery ? '✓ Đã chọn Giao Tận Nơi' : 'Chạm chọn 1 trong 2'}
-              </span>
+        <div class="p-2 space-y-1.5">
+          <!-- Khung chọn hình thức bắt buộc -->
+          <div class="p-2 rounded-xl ${pickedDelivery ? 'bg-amber-50/60 border border-amber-200' : 'bg-red-50/80 border-2 border-[#d71920]'}">
+            <div class="text-[8.5px] font-extrabold text-gray-900 mb-1 flex items-center justify-between">
+              <span>Hình thức nhận đơn <span class="text-[#d71920]">*</span></span>
+              <span class="text-[8px] px-1.5 py-0.2 rounded-full ${pickedDelivery ? 'bg-emerald-100 text-emerald-800 font-black' : 'bg-red-600 text-white font-bold'}">${pickedDelivery ? '✓ Đã chọn Giao Tận Nơi' : 'Chạm chọn 1 trong 2'}</span>
             </div>
-            <div class="grid grid-cols-2 gap-1.5">
-              <div class="p-2 rounded-xl border-2 transition-all ${selectedDelivery ? 'border-[#d71920] bg-red-50/90 shadow-xs' : 'border-gray-200 bg-white'}">
-                <div class="flex items-center gap-1 font-black text-[10px] ${selectedDelivery ? 'text-[#d71920]' : 'text-gray-800'}">${IconBike('w-3.5 h-3.5')} Giao Tận Nơi</div>
-                <div class="text-[8.5px] text-emerald-700 font-extrabold">Đơn >= 200k FREESHIP</div>
-                <div class="text-[8px] text-gray-500">Dưới 200k phí ship 10k</div>
+            <div class="grid grid-cols-2 gap-1.5 text-[9px]">
+              <div class="p-1.5 rounded-xl border-2 flex items-center gap-1.5 ${pickedDelivery ? 'border-[#d71920] bg-white text-[#d71920] font-black shadow-xs' : 'border-gray-200 bg-white font-bold text-gray-700'} ${phase === 1 ? 'guide-target-active' : ''}">
+                ${IconBike('w-3.5 h-3.5 flex-shrink-0')}
+                <div>
+                  <div>Giao Tận Nơi</div>
+                  <div class="text-[7.5px] text-emerald-700 font-bold">Freeship từ 200k</div>
+                </div>
               </div>
-              <div class="p-2 rounded-xl border-2 border-gray-200 bg-white">
-                <div class="flex items-center gap-1 font-black text-[10px] text-gray-800">${IconUtensils('w-3.5 h-3.5')} Ăn Tại Quán</div>
-                <div class="text-[8.5px] text-emerald-700 font-extrabold">Luôn 0đ phí ship</div>
-                <div class="text-[8px] text-gray-500">Hẹn giờ ra quầy nhận</div>
+              <div class="p-1.5 rounded-xl border-2 border-gray-200 bg-white text-gray-600 font-bold flex items-center gap-1.5">
+                ${IconUtensils('w-3.5 h-3.5 flex-shrink-0')}
+                <div>
+                  <div>Ăn Tại Quán</div>
+                  <div class="text-[7.5px] text-gray-400">Hẹn giờ • 0đ ship</div>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- Dòng sản phẩm trong giỏ kèm nút Đổi món & tăng giảm -->
-          <div class="p-2 rounded-xl border border-gray-200 bg-white flex items-center justify-between gap-2">
+          ${buildInSceneCalloutHtml({
+            arrow: focusEditBtn ? 'down' : 'up',
+            tag: phase === 0 ? 'BẮT BUỘC CHỌN 1 Ô' : phase === 1 ? 'ĐÃ CHỌN GIAO TẬN NƠI' : 'SỬA MÓN TẠI CHỖ',
+            tone: focusEditBtn ? 'amber' : 'indigo',
+            html: phase === 0
+              ? 'Chạm chọn <b>Giao Tận Nơi</b> (ship tới nhà) hoặc <b>Ăn Tại Quán</b> (ghé Jollibee nhận)!'
+              : phase === 1
+                ? 'Đã chọn <b>Giao Tận Nơi</b> (đơn >= 200k gốc được miễn phí ship 0đ)!'
+                : 'Nếu muốn đổi lại vị gà / nước, bấm nút <b>"⚙ Đổi món"</b> bên dưới!'
+          })}
+
+          <!-- Dòng món trong giỏ có nút Đổi món -->
+          <div class="p-2 rounded-xl border border-gray-200 bg-gray-50/70 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
-              <img src="${imgCapDoi}" alt="Cặp Đôi Ăn Ý" class="w-10 h-10 rounded-lg border border-amber-100 object-contain flex-shrink-0" onerror="this.onerror=null;this.src='${FALLBACK_FOOD_IMAGE}'">
+              <img src="${imgCapDoi}" alt="Combo" class="w-9 h-9 rounded-lg bg-white border border-amber-100 object-contain flex-shrink-0" onerror="this.onerror=null;this.src='${FALLBACK_FOOD_IMAGE}'">
               <div class="min-w-0">
-                <div class="font-extrabold text-[10px] text-gray-900 truncate">Cặp Đôi Ăn Ý (Gà Sốt Cay, Mì Lớn)</div>
-                <div class="flex items-center gap-1.5 mt-0.5">
-                  <span class="font-black text-[10px] text-[#d71920]">314.000đ</span>
-                  <span class="text-[8px] font-extrabold text-amber-900 bg-amber-100 px-1.5 py-0.2 rounded border border-amber-300">⚙ Đổi món</span>
-                </div>
+                <div class="font-extrabold text-[9.5px] text-gray-900 truncate">Cặp Đôi Ăn Ý (Gà Sốt Cay, Mì Lớn)</div>
+                <span class="inline-flex items-center gap-0.5 text-[8px] font-black px-1.5 py-0.5 rounded mt-0.5 ${focusEditBtn ? 'bg-[#ffc72c] text-gray-950 guide-target-active' : 'text-amber-800 bg-amber-100/80'}">⚙ Đổi món</span>
               </div>
             </div>
-            <div class="flex items-center gap-1 border border-gray-200 rounded-lg px-1 py-0.5 text-[9.5px] font-black">
-              <span class="w-4 h-4 flex items-center justify-center text-gray-500">${IconMinus('w-2.5 h-2.5')}</span>
+            <div class="flex items-center gap-1 border border-gray-200 bg-white rounded-lg px-1.5 py-0.5 text-[9.5px] font-black">
+              <span class="text-gray-500">${IconMinus('w-2.5 h-2.5')}</span>
               <span>2</span>
-              <span class="w-4 h-4 flex items-center justify-center text-[#d71920]">${IconPlus('w-2.5 h-2.5')}</span>
+              <span class="text-[#d71920]">${IconPlus('w-2.5 h-2.5')}</span>
             </div>
           </div>
         </div>
@@ -430,49 +758,54 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
     `);
   }
 
-  // ==================== BƯỚC 5: NẾU CHỌN ĂN TẠI QUÁN -> VÒNG CUỘN HẸN GIỜ 09:00–21:00 ====================
+  // ==================== BƯỚC 5: VÒNG CUỘN HẸN GIỜ ĂN TẠI QUÁN (09:00 – 21:00) ====================
   if (sceneIdx === 4) {
     const pickedQuick45 = phase >= 1;
     const confirmedTime = phase >= 2;
 
     return wrapMiniBrowserFrame(`
       <div class="bg-black/50 p-2">
-        <div class="bg-white rounded-2xl overflow-hidden shadow-xl border border-gray-100 max-w-[310px] mx-auto animate-guide-pop">
+        <div class="bg-white rounded-2xl overflow-hidden shadow-xl border border-gray-100 max-w-[330px] mx-auto">
           <div class="bg-[#d71920] text-white px-3 py-1.5 flex items-center justify-between">
             <span class="font-extrabold text-[10px] flex items-center gap-1">${IconClock('w-3.5 h-3.5 text-amber-300')} Chọn Giờ Nhận Hôm Nay (Ăn Tại Quán)</span>
             <span class="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center">${IconX('w-2.5 h-2.5')}</span>
           </div>
 
-          <div class="p-2.5 space-y-2">
-            <!-- 3 nút chọn nhanh thật -->
+          <div class="p-2.5 space-y-1.5">
+            <!-- 3 nút chọn nhanh -->
             <div class="grid grid-cols-3 gap-1.5 text-[8.5px] text-center">
-              <span class="py-1 rounded-lg border ${!pickedQuick45 ? 'bg-[#ffc72c] border-amber-400 font-black text-gray-950' : 'bg-gray-50 border-gray-200 font-bold text-gray-600'}">⚡ Sau 30 phút</span>
-              <span class="py-1 rounded-lg border ${pickedQuick45 ? 'bg-[#ffc72c] border-amber-400 font-black text-gray-950 shadow-xs' : 'bg-gray-50 border-gray-200 font-bold text-gray-600'}">+45 phút</span>
+              <span class="py-1 rounded-lg border bg-gray-50 border-gray-200 font-bold text-gray-600">⚡ Sau 30 phút</span>
+              <span class="py-1 rounded-lg border bg-[#ffc72c] border-amber-400 font-black text-gray-950 ${phase === 0 ? 'guide-target-active' : ''}">+45 phút</span>
               <span class="py-1 rounded-lg border bg-gray-50 border-gray-200 font-bold text-gray-600">+1 tiếng</span>
             </div>
 
-            <!-- Vòng cuộn 2 cột Giờ : Phút chuẩn -->
-            <div class="rounded-xl border border-gray-200 bg-gray-50 p-1.5 text-center space-y-0.5">
-              <div class="grid grid-cols-2 text-[8.5px] text-gray-400 font-bold">
+            <!-- Vòng cuộn 2 cột Giờ : Phút -->
+            <div class="rounded-xl border border-gray-200 bg-gray-50 p-1.5 text-center space-y-0.5 ${phase === 1 ? 'guide-target-active' : ''}">
+              <div class="grid grid-cols-2 text-[8px] text-gray-400 font-bold">
                 <span>17 giờ</span>
                 <span>${pickedQuick45 ? '40 phút' : '25 phút'}</span>
               </div>
-              <div class="grid grid-cols-2 items-center bg-red-50 border-y border-[#d71920]/30 rounded-lg py-1 font-black text-xs text-[#d71920] relative">
+              <div class="grid grid-cols-2 items-center bg-red-50 border-y border-[#d71920]/30 rounded-lg py-0.5 font-black text-xs text-[#d71920] relative">
                 <span>18 giờ</span>
                 <span class="absolute left-1/2 -translate-x-1/2">:</span>
                 <span>${pickedQuick45 ? '45 phút' : '30 phút'}</span>
               </div>
-              <div class="grid grid-cols-2 text-[8.5px] text-gray-400 font-bold">
+              <div class="grid grid-cols-2 text-[8px] text-gray-400 font-bold">
                 <span>19 giờ</span>
                 <span>${pickedQuick45 ? '50 phút' : '35 phút'}</span>
               </div>
             </div>
 
-            <div class="text-[8px] text-center bg-amber-50 border border-amber-200 text-amber-950 font-semibold py-1 px-2 rounded-lg">
-              ⏱ Khung giờ hoạt động <b>09:00 – 21:00</b> (chuẩn bị đơn <b>ít nhất 30 phút</b>)
-            </div>
+            ${buildInSceneCalloutHtml({
+              arrow: confirmedTime ? 'down' : 'up',
+              tag: 'KHUNG GIỜ 09:00 – 21:00',
+              tone: confirmedTime ? 'emerald' : 'indigo',
+              html: confirmedTime
+                ? 'Bấm nút xác nhận bên dưới để lưu giờ ghé quán (luôn <b>0đ ship</b>)!'
+                : 'Giờ mở cửa <b>09:00 – 21:00</b> (cần đặt trước <b>ít nhất 30 phút</b> để chiên gà nóng)!'
+            })}
 
-            <div class="${confirmedTime ? 'bg-emerald-600' : 'bg-[#d71920]'} text-white font-extrabold text-[9.5px] py-1.5 rounded-xl text-center flex items-center justify-center gap-1 transition-colors">
+            <div class="${confirmedTime ? 'bg-emerald-600 guide-target-active' : 'bg-[#d71920]'} text-white font-extrabold text-[9.5px] py-1.5 rounded-xl text-center flex items-center justify-center gap-1">
               ${IconCheck('w-3 h-3')}
               <span>${confirmedTime ? 'Đã lưu giờ nhận: 18:45 hôm nay!' : `Xác nhận: 18:${pickedQuick45 ? '45' : '30'} hôm nay`}</span>
             </div>
@@ -482,69 +815,79 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
     `);
   }
 
-  // ==================== BƯỚC 6: ĐIỀN FORM HỌ + TÊN TÁCH ĐÔI, SĐT & ĐỊA CHỈ THẬT ====================
+  // ==================== BƯỚC 6: ĐIỀN FORM HỌ + TÊN TÁCH ĐÔI, SĐT & ĐỊA CHỈ ====================
   if (sceneIdx === 5) {
-    const stepName = phase >= 1;
-    const stepAddr = phase >= 2;
-
     return wrapMiniBrowserFrame(`
-      <div class="p-2.5 bg-white space-y-2">
+      <div class="p-2.5 bg-white space-y-1.5">
         <div class="p-2.5 rounded-2xl bg-amber-50/40 border border-amber-200/80 space-y-1.5">
           <div class="flex items-center justify-between">
-            <span class="text-[9.5px] font-black text-gray-900 uppercase">🛵 Thông tin Giao Tận Nơi</span>
-            <span class="text-[8px] font-extrabold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full border border-emerald-200">0đ Freeship</span>
+            <span class="text-[9.5px] font-black text-gray-900 uppercase">🛵 Điền Thông Tin Nhận Đơn</span>
+            <span class="text-[8px] font-extrabold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full border border-emerald-200">⏱ Chuẩn bị >= 30 phút</span>
           </div>
 
-          <!-- Lưu ý 30 phút thật -->
-          <div class="p-1.5 rounded-lg bg-amber-100/70 border border-amber-300/80 text-[8px] font-bold text-amber-950">
-            ⏱ Thời gian chuẩn bị đơn hàng <b>ít nhất 30 phút</b> tính từ lúc đặt thành công.
-          </div>
-
-          <!-- Hàng đôi Họ * + Tên * giống hệt CartDrawer thật -->
+          <!-- Hàng đôi Họ * + Tên * chuẩn App Jollibee -->
           <div class="grid grid-cols-2 gap-1.5">
             <div>
-              <label class="block text-[8px] font-bold text-gray-700 mb-0.5">Họ (chuẩn App Jollibee) *</label>
-              <div class="px-2 py-1 rounded-lg border ${stepName ? 'border-emerald-500 bg-white' : 'border-[#d71920] bg-white ring-1 ring-red-200'} text-[9.5px] font-bold text-gray-900">
-                ${stepName ? 'Nguyễn Văn' : 'Nguyễn|'}
+              <label class="block text-[8px] font-extrabold text-gray-800 mb-0.5">Họ (chuẩn App Jollibee) <span class="text-[#d71920]">*</span></label>
+              <div class="px-2 py-1 rounded-lg border bg-white text-[9.5px] font-extrabold text-gray-900 ${phase === 0 ? 'border-[#d71920] guide-target-active' : 'border-emerald-500'}">
+                ${phase === 0
+                  ? `<span data-guide-typewriter="Nguyễn Văn">Ng</span><span class="guide-typing-caret"></span>`
+                  : 'Nguyễn Văn'}
               </div>
             </div>
             <div>
-              <label class="block text-[8px] font-bold text-gray-700 mb-0.5">Tên *</label>
-              <div class="px-2 py-1 rounded-lg border ${stepName ? 'border-emerald-500 bg-white' : 'border-gray-300 bg-white'} text-[9.5px] font-bold text-gray-900">
-                ${stepName ? 'Minh' : '<span class="text-gray-400 font-normal">VD: Minh</span>'}
+              <label class="block text-[8px] font-extrabold text-gray-800 mb-0.5">Tên <span class="text-[#d71920]">*</span></label>
+              <div class="px-2 py-1 rounded-lg border bg-white text-[9.5px] font-extrabold text-gray-900 ${phase === 1 ? 'border-[#d71920] guide-target-active' : phase > 1 ? 'border-emerald-500' : 'border-gray-300'}">
+                ${phase === 0
+                  ? '<span class="text-gray-400 font-normal">VD: Minh</span>'
+                  : phase === 1
+                    ? `<span data-guide-typewriter="Minh">M</span><span class="guide-typing-caret"></span>`
+                    : 'Minh'}
               </div>
             </div>
           </div>
 
-          <!-- SĐT + Địa chỉ chi tiết -->
+          <!-- Hàng SĐT + Địa chỉ chi tiết -->
           <div class="grid grid-cols-12 gap-1.5">
             <div class="col-span-5">
-              <label class="block text-[8px] font-bold text-gray-700 mb-0.5">Số điện thoại (10 số) *</label>
-              <div class="px-2 py-1 rounded-lg border ${stepName ? 'border-emerald-500 bg-white' : 'border-gray-300 bg-white'} text-[9.5px] font-bold text-gray-900">
-                ${stepName ? '0912345678' : '<span class="text-gray-400 font-normal">09xxxxxxxx</span>'}
+              <label class="block text-[8px] font-extrabold text-gray-800 mb-0.5">Số điện thoại (10 số) <span class="text-[#d71920]">*</span></label>
+              <div class="px-2 py-1 rounded-lg border bg-white text-[9.5px] font-extrabold text-gray-900 ${phase === 1 ? 'border-indigo-500' : phase > 1 ? 'border-emerald-500' : 'border-gray-300'}">
+                ${phase >= 1 ? '0912345678' : '<span class="text-gray-400 font-normal">09xxxxxxxx</span>'}
               </div>
             </div>
             <div class="col-span-7">
-              <label class="block text-[8px] font-bold text-gray-700 mb-0.5">Địa chỉ nhận hàng chi tiết *</label>
-              <div class="px-2 py-1 rounded-lg border ${stepAddr ? 'border-emerald-500 bg-white' : 'border-gray-300 bg-white'} text-[9.5px] font-bold text-gray-900 truncate">
-                ${stepAddr ? '125 Cầu Giấy, P. Quan Hoa, HN' : '<span class="text-gray-400 font-normal">Số nhà, tên đường, phường...</span>'}
+              <label class="block text-[8px] font-extrabold text-gray-800 mb-0.5">Địa chỉ nhận hàng chi tiết <span class="text-[#d71920]">*</span></label>
+              <div class="px-2 py-1 rounded-lg border bg-white text-[9.5px] font-extrabold text-gray-900 truncate ${phase === 2 ? 'border-[#d71920] guide-target-active' : 'border-gray-300'}">
+                ${phase < 2
+                  ? '<span class="text-gray-400 font-normal">Số nhà, tên đường, phường...</span>'
+                  : `<span data-guide-typewriter="125 Cầu Giấy, P. Quan Hoa, HN">125 Cầu Giấy</span><span class="guide-typing-caret"></span>`}
               </div>
             </div>
           </div>
+
+          ${buildInSceneCalloutHtml({
+            arrow: 'up',
+            tag: phase === 0 ? 'Ô HỌ BÊN TRÁI' : phase === 1 ? 'Ô TÊN & SĐT' : 'ĐỊA CHỈ GIAO HÀNG',
+            tone: 'indigo',
+            html: phase === 0
+              ? 'Chỗ này tách 2 ô: Ô trái điền <b>Họ & tên đệm</b> (VD: Nguyễn Văn)!'
+              : phase === 1
+                ? 'Ô phải điền <b>Tên gọi</b> (VD: Minh) kèm <b>SĐT 10 số</b> nhận đơn!'
+                : 'Ghi rõ <b>Số nhà, Đường, Phường/Quận</b> để shipper Jollibee tìm nhanh nhất!'
+          })}
         </div>
       </div>
     `);
   }
 
-  // ==================== BƯỚC 7: BẢNG CHI TIẾT THANH TOÁN & MODAL ĐÃ SAO CHÉP ĐƠN THẬT ====================
+  // ==================== BƯỚC 7: BẢNG CHI TIẾT THANH TOÁN & MODAL SAO CHÉP ĐƠN ====================
   if (sceneIdx === 6) {
     const showCopiedModal = phase >= 1;
-    const hoverZaloBtn = phase >= 2;
+    const clickingZaloBtn = phase >= 2;
 
     return wrapMiniBrowserFrame(`
       ${!showCopiedModal ? `
-        <div class="p-2.5 bg-white space-y-2">
-          <!-- Bảng Chi Tiết Thanh Toán giống thật 100% -->
+        <div class="p-2.5 bg-white space-y-1.5">
           <div class="p-2.5 rounded-2xl bg-gray-50 border border-gray-200 space-y-1 text-[9.5px]">
             <div class="font-black text-gray-900 text-[10px] uppercase pb-1 border-b border-gray-200">🧾 Chi Tiết Thanh Toán</div>
             <div class="flex justify-between text-gray-600">
@@ -568,24 +911,30 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
             </div>
           </div>
 
-          <div class="w-full py-2 px-3 rounded-xl bg-[#d71920] text-white font-black text-[10.5px] shadow-md flex items-center justify-center gap-1.5 shimmer-effect">
+          ${buildInSceneCalloutHtml({
+            arrow: 'down',
+            tag: 'BẤM ĐỂ CHÉP ĐƠN',
+            tone: 'amber',
+            html: 'Bấm nút đỏ bên dưới để hệ thống <b>tự động sao chép toàn bộ đơn hàng</b>!'
+          })}
+
+          <div class="w-full py-2 px-3 rounded-xl bg-[#d71920] text-white font-black text-[10.5px] shadow-md flex items-center justify-center gap-1.5 guide-target-active">
             ${IconCopy('w-3.5 h-3.5')}
             <span>Sao Chép Đơn & Gửi Shop Đặt Ngay</span>
           </div>
         </div>
       ` : `
-        <!-- Hộp thoại showOrderCopiedModal giống thật 100% -->
         <div class="bg-black/50 p-2.5">
-          <div class="bg-white rounded-2xl p-3 text-center shadow-xl max-w-[290px] mx-auto space-y-2 animate-guide-pop">
-            <div class="w-9 h-9 mx-auto rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <div class="bg-white rounded-2xl p-3 text-center shadow-xl max-w-[310px] mx-auto space-y-2 animate-guide-pop">
+            <div class="w-8 h-8 mx-auto rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
               ${IconCheckCircle('w-5 h-5')}
             </div>
             <div>
               <div class="font-black text-xs text-gray-900">Đã Sao Chép Đơn Thành Công!</div>
-              <p class="text-[8.5px] text-gray-600 mt-0.5">Bấm mở <b>Zalo</b> hoặc <b>Facebook</b> bên dưới, sau đó <b>Dán (Paste)</b> nội dung vừa sao chép để chốt đơn ngay nhé!</p>
+              <p class="text-[8.5px] text-gray-600 mt-0.5">Đơn đã lưu sẵn trong bộ nhớ tạm! Giờ bấm mở <b>Zalo</b> hoặc <b>Facebook</b> bên dưới để gửi cho shop:</p>
             </div>
             <div class="space-y-1.5">
-              <div class="py-2 px-3 rounded-xl bg-[#0068FF] text-white font-extrabold text-[10px] flex items-center justify-center gap-1.5 shadow-sm transition-transform ${hoverZaloBtn ? 'ring-3 ring-blue-300 scale-[1.03]' : ''}">
+              <div class="py-2 px-3 rounded-xl bg-[#0068FF] text-white font-extrabold text-[10px] flex items-center justify-center gap-1.5 shadow-sm transition-transform ${clickingZaloBtn ? 'guide-target-active scale-[1.02]' : ''}">
                 ${IconZalo('w-4 h-4 rounded bg-white p-0.5')}
                 <span>Mở Zalo Shop (${displayPhone})</span>
               </div>
@@ -600,14 +949,13 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
     `);
   }
 
-  // ==================== BƯỚC 8: MÔ PHỎNG ĐẦY ĐỦ DÁN TIN NHẮN & CHAT VỚI CHỦ SHOP TRÊN ZALO ====================
+  // ==================== BƯỚC 8: KHUNG CHAT ZALO DÁN GỬI ĐƠN & CHỦ SHOP XÁC NHẬN NGAY ====================
   const sentOrder = phase >= 1;
   const shopConfirmed = phase >= 2;
 
   return wrapMiniBrowserFrame(
     `
-    <div class="bg-[#e9f1ff] flex flex-col justify-between min-h-[224px]">
-      <!-- Thanh tiêu đề Zalo thật -->
+    <div class="bg-[#e9f1ff] flex flex-col justify-between min-h-[228px]">
       <div class="bg-[#0068FF] text-white px-3 py-1.5 flex items-center justify-between">
         <div class="flex items-center gap-2 min-w-0">
           ${IconZalo('w-5 h-5 rounded-md bg-white p-0.5 flex-shrink-0')}
@@ -621,15 +969,18 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
         <span class="text-[8.5px] font-black bg-white/20 px-2 py-0.5 rounded-full">Zalo Chat</span>
       </div>
 
-      <!-- Nội dung hội thoại chi tiết -->
       <div class="p-2 space-y-1.5 flex-1 flex flex-col justify-center">
         ${!sentOrder ? `
-          <div class="mx-auto px-3 py-2 rounded-xl bg-white border border-blue-200 text-center space-y-1 shadow-xs animate-guide-pop">
-            <div class="text-[9.5px] font-black text-[#0068FF]">📋 Đơn hàng đã nằm sẵn trong bộ nhớ tạm!</div>
-            <div class="text-[8.5px] text-gray-600">Chạm giữ vào ô <b>Nhập tin nhắn</b> bên dưới → chọn <b>"Dán (Paste)"</b> rồi bấm <b>Gửi ➤</b></div>
+          ${buildInSceneCalloutHtml({
+            arrow: 'down',
+            tag: 'THAO TÁC CUỐI CÙNG',
+            tone: 'amber',
+            html: 'Nhấn giữ vào ô <b>Nhập tin nhắn</b> ở dưới → Chọn <b>"Dán (Paste)"</b> rồi bấm <b>Gửi ➤</b>!'
+          })}
+          <div class="mx-auto px-3 py-1.5 rounded-xl bg-white border border-blue-200 text-center text-[8.5px] font-bold text-[#0052cc] shadow-xs">
+            📋 Bộ nhớ tạm đã có sẵn nội dung đơn 269.000đ của bạn!
           </div>
         ` : `
-          <!-- Tin nhắn đơn hàng chuẩn formatOrderText khách gửi -->
           <div class="self-end max-w-[90%] bg-[#d5e9ff] border border-blue-300 text-gray-900 rounded-2xl rounded-br-xs px-2.5 py-1.5 text-[8.5px] leading-snug shadow-xs animate-guide-pop">
             <div class="font-black text-[#0052cc]">🍗 ĐƠN ĐẶT HỘ JOLLIBEE (Giao tận nơi)</div>
             <div>• Họ: <b>Nguyễn Văn</b> | Tên: <b>Minh</b> - <b>0912345678</b></div>
@@ -641,7 +992,7 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
 
         ${sentOrder && !shopConfirmed ? `
           <div class="self-start bg-white border border-gray-200 rounded-2xl rounded-bl-xs px-2.5 py-1 inline-flex items-center gap-1 shadow-xs animate-guide-pop">
-            <span class="text-[8.5px] font-bold text-gray-500">Chủ shop đang kiểm tra chi nhánh</span>
+            <span class="text-[8.5px] font-bold text-gray-600">Chủ shop đang kiểm tra chi nhánh gần bạn</span>
             <span class="w-1.5 h-1.5 rounded-full bg-[#0068FF] guide-typing-dot"></span>
             <span class="w-1.5 h-1.5 rounded-full bg-[#0068FF] guide-typing-dot"></span>
             <span class="w-1.5 h-1.5 rounded-full bg-[#0068FF] guide-typing-dot"></span>
@@ -649,82 +1000,24 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
         ` : ''}
 
         ${shopConfirmed ? `
-          <div class="self-start max-w-[92%] bg-white border border-emerald-300 text-gray-900 rounded-2xl rounded-bl-xs px-2.5 py-1.5 text-[8.5px] leading-snug shadow-sm animate-guide-pop space-y-0.5">
+          <div class="self-start max-w-[93%] bg-white border-2 border-emerald-400 text-gray-900 rounded-2xl rounded-bl-xs px-2.5 py-1.5 text-[8.5px] leading-snug shadow-sm animate-guide-pop space-y-0.5">
             <div class="font-black text-emerald-700 flex items-center gap-1">${IconSparkles('w-3 h-3 text-amber-500')} longbtran.shop phản hồi ngay:</div>
             <div>Dạ shop nhận đơn <b>269.000đ</b> của anh Minh rồi ạ! Chi nhánh Jollibee Cầu Giấy còn đủ món nóng giòn nhé ạ.</div>
-            <div class="text-emerald-800 font-bold">✓ Shop lên đơn ngay — khoảng 30 phút shipper Jollibee giao tận tay anh nhé! ❤️</div>
+            <div class="text-emerald-800 font-extrabold">✓ Shop đặt đơn ngay — khoảng 30 phút shipper Jollibee giao tận tay anh nhé! ❤️</div>
           </div>
         ` : ''}
       </div>
 
-      <!-- Ô nhập chat Zalo dưới đáy -->
       <div class="bg-white px-2.5 py-1.5 border-t border-blue-100 flex items-center justify-between gap-2">
         <div class="flex-1 text-[9px] truncate ${!sentOrder ? 'bg-blue-50 text-[#0052cc] font-extrabold px-2 py-0.5 rounded border border-blue-300' : 'text-gray-400'}">
           ${!sentOrder ? '📋 Dán: === ĐƠN ĐẶT HỘ JOLLIBEE === (269.000đ)...' : 'Nhập tin nhắn...'}
         </div>
-        <span class="bg-[#0068FF] text-white text-[9.5px] font-black px-2.5 py-1 rounded-lg">Gửi ➤</span>
+        <span class="bg-[#0068FF] text-white text-[9.5px] font-black px-2.5 py-1 rounded-lg ${!sentOrder ? 'guide-target-active' : ''}">Gửi ➤</span>
       </div>
     </div>
   `,
     `zalo.me/${displayPhone}`
   );
-}
-
-/**
- * Tọa độ mũi nhọn con trỏ (left %, top %) & nhãn hành động cho từng Cảnh (0..7) x Nhịp (0..2)
- */
-function getSceneCursorState(sceneIdx, phase) {
-  const states = [
-    // Bước 1: Thanh tìm kiếm -> Gõ từ khóa -> Trỏ vào nút Tùy Chỉnh Combo
-    [
-      { left: '26%', top: '31%', label: 'Tìm món không dấu' },
-      { left: '34%', top: '31%', label: 'Gõ: "cap doi"' },
-      { left: '74%', top: '85%', label: 'Bấm: Tùy Chỉnh Combo' }
-    ],
-    // Bước 2: Mở chọn Gà -> Tích chọn Gà Sốt Cay -> Bấm Thêm Vào Giỏ
-    [
-      { left: '62%', top: '43%', label: 'Xem vị gà' },
-      { left: '76%', top: '53%', label: 'Chọn: Gà Sốt Cay (+2k)' },
-      { left: '76%', top: '87%', label: 'Bấm: + Thêm Vào Giỏ' }
-    ],
-    // Bước 3: Thêm món thứ 2 -> Đủ 200k Freeship -> Bấm Xem Giỏ & Chốt Đơn
-    [
-      { left: '68%', top: '61%', label: 'Gom thêm đủ 200k' },
-      { left: '36%', top: '84%', label: 'Mở khóa FREESHIP!' },
-      { left: '76%', top: '84%', label: 'Bấm: Xem Giỏ & Chốt Đơn' }
-    ],
-    // Bước 4: Khung chọn hình thức -> Chạm Giao Tận Nơi -> Xem nút Đổi món
-    [
-      { left: '26%', top: '48%', label: 'Chọn cách nhận đơn' },
-      { left: '26%', top: '48%', label: '✓ Giao Tận Nơi' },
-      { left: '46%', top: '84%', label: 'Có thể Đổi món tại chỗ' }
-    ],
-    // Bước 5: Vòng cuộn giờ -> Bấm +45 phút -> Xác nhận giờ nhận
-    [
-      { left: '50%', top: '31%', label: 'Chọn nhanh +45 phút' },
-      { left: '50%', top: '54%', label: 'Cuộn giờ 09:00–21:00' },
-      { left: '52%', top: '85%', label: 'Xác nhận giờ nhận' }
-    ],
-    // Bước 6: Điền Họ & Tên tách 2 ô -> Điền SĐT & Địa chỉ chi tiết
-    [
-      { left: '24%', top: '56%', label: 'Điền ô Họ *' },
-      { left: '62%', top: '56%', label: 'Điền Tên * & SĐT *' },
-      { left: '58%', top: '82%', label: 'Nhập địa chỉ chi tiết' }
-    ],
-    // Bước 7: Xem thực trả -> Bấm Sao Chép Đơn -> Bấm Mở Zalo Shop
-    [
-      { left: '52%', top: '84%', label: 'Bấm: Sao Chép Đơn' },
-      { left: '48%', top: '66%', label: 'Bấm: Mở Zalo Shop' },
-      { left: '48%', top: '66%', label: 'Chuyển sang Zalo...' }
-    ],
-    // Bước 8: Dán & Gửi ở ô chat Zalo -> Đơn gửi đi -> Chủ shop xác nhận
-    [
-      { left: '84%', top: '89%', label: 'Dán (Paste) & Bấm Gửi' },
-      { left: '76%', top: '42%', label: 'Đã gửi đơn sang Zalo!' },
-      { left: '78%', top: '72%', label: 'Shop nhận đơn ngay!' }
-    ]
-  ];
-  return states[sceneIdx]?.[phase] || { left: '50%', top: '50%', label: '' };
 }
 
 export class GuideVideoPlayer {
@@ -735,21 +1028,27 @@ export class GuideVideoPlayer {
     this.sceneIdx = 0;
     this.phase = 0;
     this.isPlaying = true;
+    this.playbackRate = 1;
     this.sceneElapsedMs = 0;
     this._rafId = null;
     this._lastTs = null;
     this._rippleTimer = null;
+    this._arrivalClickTimer = null;
   }
 
   static buildShellHtml(config = {}) {
     const first = GUIDE_VIDEO_SCENES[0];
-    const firstCursor = getSceneCursorState(0, 0);
+    const firstBeat = getSceneBeatMeta(0, 0, config);
+    const totalDurationStr = formatVideoTimecode(GUIDE_VIDEO_SCENES.length * SCENE_DURATION_MS);
 
     const progressSegmentsHtml = GUIDE_VIDEO_SCENES.map(
-      (_, idx) => `
-        <div class="h-1.5 flex-1 rounded-full bg-white/20 overflow-hidden">
-          <div data-guide-progress="${idx}" class="h-full bg-gradient-to-r from-[#ffc72c] to-amber-300 rounded-full transition-none" style="width: ${idx === 0 ? '6%' : '0%'};"></div>
-        </div>
+      (s, idx) => `
+        <button type="button" data-guide-timeline-jump="${idx}" aria-label="Tua tới ${escapeHtml(s.shortLabel)}"
+          class="group py-1 flex-1 focus:outline-none cursor-pointer">
+          <div class="h-1.5 w-full rounded-full bg-white/20 overflow-hidden group-hover:h-2 transition-all">
+            <div data-guide-progress="${idx}" class="h-full bg-gradient-to-r from-[#ffc72c] via-amber-300 to-indigo-400 rounded-full transition-none" style="width: ${idx === 0 ? '5%' : '0%'};"></div>
+          </div>
+        </button>
       `
     ).join('');
 
@@ -767,19 +1066,23 @@ export class GuideVideoPlayer {
     ).join('');
 
     return `
-      <div id="guide-coded-video-player" class="rounded-2xl overflow-hidden border border-gray-200 shadow-md bg-slate-950 text-white">
-        <!-- Thanh điều khiển trình phát Video -->
-        <div class="px-3 py-2 bg-gradient-to-r from-slate-900 via-[#2a0c10] to-slate-900 border-b border-white/10 flex items-center justify-between gap-2">
+      <div id="guide-coded-video-player" class="rounded-2xl overflow-hidden border border-slate-800 shadow-xl bg-slate-950 text-white">
+        <!-- Thanh điều khiển trình phát Video Clip chuyên nghiệp -->
+        <div class="px-3 py-2 bg-gradient-to-r from-slate-900 via-[#1e1b4b] to-slate-900 border-b border-white/10 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <span class="inline-flex items-center gap-1 bg-[#d71920] text-white text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider flex-shrink-0">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#ffc72c] animate-pulse"></span> Video Chi Tiết
+              <span class="w-1.5 h-1.5 rounded-full bg-[#ffc72c] animate-pulse"></span> Video Clip
             </span>
             <span id="guide-player-badge" class="text-[11px] font-extrabold text-amber-200 truncate">
               ${escapeHtml(first.badge)}
             </span>
           </div>
 
-          <div class="flex items-center gap-1.5 flex-shrink-0">
+          <div class="flex items-center gap-1 flex-shrink-0">
+            <button type="button" id="guide-player-speed" aria-label="Đổi tốc độ phát video hướng dẫn" title="Đổi tốc độ phát (0.75x Chậm dễ đọc / 1x / 1.5x)"
+              class="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/20 text-amber-300 text-[10px] font-black transition active:scale-95 tabular-nums">
+              1x
+            </button>
             <button type="button" id="guide-player-toggle" aria-label="Tạm dừng hoặc phát tiếp video hướng dẫn"
               class="h-7 px-2.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[10px] font-extrabold flex items-center gap-1 transition active:scale-95">
               ${IconPause('w-3 h-3')}
@@ -792,52 +1095,76 @@ export class GuideVideoPlayer {
           </div>
         </div>
 
-        <!-- Thanh tiến trình 8 chương (Story Timeline) -->
-        <div class="px-3 pt-2 bg-slate-900/95 flex items-center gap-1" aria-hidden="true">
-          ${progressSegmentsHtml}
+        <!-- Thanh tua 8 chương + Đồng hồ thời lượng Video -->
+        <div class="px-3 pt-1.5 pb-0.5 bg-slate-900/95 flex items-center gap-2">
+          <div class="flex-1 flex items-center gap-1">
+            ${progressSegmentsHtml}
+          </div>
+          <span id="guide-player-timecode" class="text-[9.5px] font-bold text-slate-400 tabular-nums flex-shrink-0">
+            00:00 / ${totalDurationStr}
+          </span>
         </div>
 
-        <!-- Khung hình Sân khấu tái hiện Giao diện chính thực tế -->
-        <div class="relative px-2.5 sm:px-3.5 py-3 bg-gradient-to-br from-slate-900 via-[#1b1220] to-slate-900 min-h-[268px] sm:min-h-[284px] flex items-center justify-center overflow-hidden">
-          <div class="pointer-events-none absolute -top-10 -left-10 w-36 h-36 rounded-full bg-[#d71920]/20 blur-2xl" aria-hidden="true"></div>
+        <!-- Khung hình Sân khấu Video Clip (chạm vào màn hình để Tạm dừng / Xem tiếp giống YouTube) -->
+        <div id="guide-stage-viewport" class="relative px-2.5 sm:px-3.5 pt-2.5 pb-2 bg-gradient-to-br from-slate-950 via-[#131629] to-slate-950 flex items-center justify-center overflow-hidden cursor-pointer" title="Chạm vào màn hình video để Tạm dừng đọc kỹ hoặc Phát tiếp">
+          <div class="pointer-events-none absolute -top-10 -left-10 w-36 h-36 rounded-full bg-indigo-500/15 blur-2xl" aria-hidden="true"></div>
           <div class="pointer-events-none absolute -bottom-10 -right-10 w-36 h-36 rounded-full bg-[#ffc72c]/15 blur-2xl" aria-hidden="true"></div>
 
-          <div id="guide-player-stage" class="relative z-10 w-full max-w-[440px]">
-            ${buildDetailedSceneHtml(0, 0, config)}
-          </div>
+          <!-- Khung tọa độ 1:1 khóa chặt con trỏ vào đúng từng nút bấm trên mọi kích cỡ điện thoại & máy tính -->
+          <div id="guide-stage-canvas" class="relative z-10 w-full max-w-[450px] mx-auto">
+            <div id="guide-player-stage">
+              ${buildDetailedSceneHtml(0, 0, config)}
+            </div>
 
-          <!-- Con trỏ chuột mũi tên sắc nét (mũi nhọn tại đúng left/top, không che chữ) -->
-          <div id="guide-virtual-cursor" aria-hidden="true"
-            class="guide-virtual-cursor pointer-events-none absolute z-20"
-            style="left: ${firstCursor.left}; top: ${firstCursor.top};">
-            <span id="guide-cursor-ripple" class="pointer-events-none absolute left-1 top-1 w-8 h-8 rounded-full border-2 border-[#ffc72c] bg-[#ffc72c]/30 opacity-0"></span>
-            ${buildSleekCursorSvg(firstCursor.label)}
+            <!-- Con trỏ Aceternity FollowingPointer + Pháo sáng ClickSpark -->
+            <div id="guide-virtual-cursor" aria-hidden="true"
+              class="guide-virtual-cursor pointer-events-none absolute z-20"
+              style="left: ${firstBeat.left}; top: ${firstBeat.top};">
+              ${buildClickSparkEffectsHtml()}
+              ${buildSleekCursorSvg(firstBeat.pill, { gradId: 'aceternity-cursor-grad-stage' })}
+            </div>
+
+            <!-- Nhãn báo đang Tạm dừng gọn ở góc phải trên để không che chữ hướng dẫn -->
+            <div id="guide-paused-badge" class="hidden absolute top-2 right-2 z-30 bg-slate-950/90 text-[#ffc72c] border border-amber-400/50 px-2.5 py-1 rounded-full text-[9.5px] font-black shadow-lg items-center gap-1">
+              ${IconPlaySolid('w-2.5 h-2.5')} Đang tạm dừng — Chạm để xem tiếp
+            </div>
           </div>
         </div>
 
-        <!-- Hộp thuyết minh chi tiết + Nút nhảy bước & Nút Chỉ dẫn trực tiếp trên màn hình chính -->
-        <div class="p-3.5 bg-gradient-to-r from-amber-50 via-white to-red-50/40 text-gray-900 border-t border-amber-200/80 space-y-2.5">
-          <div class="flex items-start gap-2.5">
+        <!-- HỘP PHỤ ĐỀ VIDEO CLIP (Burned-in Subtitle kiểu CapCut / YouTube hiển thị rõ từng thao tác cần làm) -->
+        <div id="guide-video-subtitle-bar" class="px-3.5 py-2.5 bg-slate-900 border-t border-white/10 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span id="guide-subtitle-action-tag" class="inline-flex items-center gap-1 bg-indigo-500/25 text-indigo-200 border border-indigo-400/40 text-[9.5px] font-black px-2 py-0.5 rounded-md uppercase tracking-wide">
+              ${escapeHtml(firstBeat.actionTag)}
+            </span>
+            <span class="text-[9px] font-bold text-slate-400">CC Phụ đề hướng dẫn</span>
+          </div>
+          <p id="guide-subtitle-html" class="text-xs sm:text-[13px] font-extrabold text-white leading-relaxed animate-guide-subtitle">
+            ${firstBeat.subtitleHtml}
+          </p>
+        </div>
+
+        <!-- Thanh tóm tắt bước + Chọn nhanh 8 chương + Nút Thực hành trực tiếp trên giao diện chính -->
+        <div class="p-3 bg-gradient-to-r from-amber-50 via-white to-red-50/40 text-gray-900 border-t border-amber-200/80 space-y-2.5">
+          <div class="flex items-start gap-2">
             <span id="guide-caption-step-num"
-              class="w-7 h-7 rounded-xl bg-[#d71920] text-white font-black text-xs flex items-center justify-center flex-shrink-0 shadow-xs mt-0.5">
+              class="w-6 h-6 rounded-lg bg-[#d71920] text-white font-black text-xs flex items-center justify-center flex-shrink-0 shadow-xs mt-0.5">
               1
             </span>
             <div class="min-w-0 flex-1">
-              <h4 id="guide-caption-title" class="font-black text-xs sm:text-sm text-gray-950 leading-snug">
+              <h4 id="guide-caption-title" class="font-black text-xs text-gray-950 leading-snug">
                 ${escapeHtml(first.title)}
               </h4>
-              <p id="guide-caption-desc" class="text-[11px] sm:text-xs text-gray-700 mt-0.5 leading-relaxed">
+              <p id="guide-caption-desc" class="text-[11px] text-gray-600 mt-0.5 leading-snug">
                 ${escapeHtml(first.desc)}
               </p>
             </div>
           </div>
 
-          <!-- Hàng nút 8 chương -->
           <div id="guide-steps-strip" class="mouse-drag-scroll pt-0.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="tablist" aria-label="Chọn bước trong video hướng dẫn">
             ${stepPillsHtml}
           </div>
 
-          <!-- Nút kích hoạt Tour thực hành ngay trên giao diện chính thật của trang -->
           <button type="button" id="btn-start-live-tour"
             class="w-full py-2.5 px-3 rounded-xl bg-amber-100 hover:bg-[#ffc72c] text-gray-950 border border-amber-300 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-xs transition active:scale-95">
             ${IconSparkles('w-3.5 h-3.5 text-[#d71920]')}
@@ -853,24 +1180,45 @@ export class GuideVideoPlayer {
     if (!this.rootEl || typeof this.rootEl.querySelector !== 'function') return this;
 
     this._stageEl = this.rootEl.querySelector('#guide-player-stage');
+    this._stageViewportEl = this.rootEl.querySelector('#guide-stage-viewport');
+    this._pausedBadgeEl = this.rootEl.querySelector('#guide-paused-badge');
     this._badgeEl = this.rootEl.querySelector('#guide-player-badge');
+    this._timecodeEl = this.rootEl.querySelector('#guide-player-timecode');
+    this._speedBtn = this.rootEl.querySelector('#guide-player-speed');
+    this._subtitleTagEl = this.rootEl.querySelector('#guide-subtitle-action-tag');
+    this._subtitleHtmlEl = this.rootEl.querySelector('#guide-subtitle-html');
     this._stepNumEl = this.rootEl.querySelector('#guide-caption-step-num');
     this._titleEl = this.rootEl.querySelector('#guide-caption-title');
     this._descEl = this.rootEl.querySelector('#guide-caption-desc');
     this._cursorEl = this.rootEl.querySelector('#guide-virtual-cursor');
     this._cursorPillEl = this.rootEl.querySelector('#guide-cursor-action-pill');
     this._rippleEl = this.rootEl.querySelector('#guide-cursor-ripple');
+    this._rippleOuterEl = this.rootEl.querySelector('#guide-cursor-ripple-outer');
+    this._sparksEl = this.rootEl.querySelector('#guide-click-sparks');
+    this._clickPopTagEl = this.rootEl.querySelector('#guide-click-pop-tag');
     this._toggleBtn = this.rootEl.querySelector('#guide-player-toggle');
+
     const stepsStrip = this.rootEl.querySelector('#guide-steps-strip');
     if (stepsStrip) {
       bindMouseDragScroll(stepsStrip);
     }
 
-    this._toggleBtn?.addEventListener('click', () => {
+    const togglePlayPause = () => {
       if (this.isPlaying) {
         this.pause();
       } else {
         this.play();
+      }
+    };
+
+    this._toggleBtn?.addEventListener('click', togglePlayPause);
+    this._stageViewportEl?.addEventListener('click', togglePlayPause);
+
+    this._speedBtn?.addEventListener('click', () => {
+      const idx = PLAYBACK_SPEEDS.indexOf(this.playbackRate);
+      this.playbackRate = PLAYBACK_SPEEDS[(idx + 1) % PLAYBACK_SPEEDS.length];
+      if (this._speedBtn) {
+        this._speedBtn.textContent = `${this.playbackRate}x`;
       }
     });
 
@@ -889,10 +1237,18 @@ export class GuideVideoPlayer {
     if (typeof this.rootEl.querySelectorAll === 'function') {
       this._progressBars = Array.from(this.rootEl.querySelectorAll('[data-guide-progress]'));
       this._stepBtns = Array.from(this.rootEl.querySelectorAll('[data-guide-step]'));
+      const timelineBtns = Array.from(this.rootEl.querySelectorAll('[data-guide-timeline-jump]'));
 
       this._stepBtns.forEach(btn => {
         btn.addEventListener('click', () => {
           const idx = Number(btn.dataset?.guideStep || 0);
+          this.goToScene(idx, true);
+        });
+      });
+
+      timelineBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset?.guideTimelineJump || 0);
           this.goToScene(idx, true);
         });
       });
@@ -906,22 +1262,54 @@ export class GuideVideoPlayer {
     return this;
   }
 
+  /**
+   * Kích hoạt hiệu ứng Click 4 lớp (Cursor Squish + Dual Sonar Ripples + 8-Ray ClickSpark + Nhãn CLICK!)
+   */
   _triggerTapEffect() {
     if (!this._cursorEl || !this._rippleEl) return;
-    this._cursorEl.classList?.add('is-pressing');
+
+    this._cursorEl.classList?.remove('is-pressing');
     this._rippleEl.classList?.remove('animate-guide-ripple');
+    this._rippleOuterEl?.classList?.remove('animate-guide-ripple-outer');
+    this._sparksEl?.classList?.remove('animate-click-sparks');
+    this._clickPopTagEl?.classList?.remove('animate-click-pop-tag');
+
     void this._rippleEl.offsetWidth;
+
+    this._cursorEl.classList?.add('is-pressing');
     this._rippleEl.classList?.add('animate-guide-ripple');
+    this._rippleOuterEl?.classList?.add('animate-guide-ripple-outer');
+    this._sparksEl?.classList?.add('animate-click-sparks');
+    this._clickPopTagEl?.classList?.add('animate-click-pop-tag');
 
     clearTimeout(this._rippleTimer);
     this._rippleTimer = setTimeout(() => {
       this._cursorEl?.classList?.remove('is-pressing');
-    }, 180);
+    }, 390);
+  }
+
+  _updateTypewriterFrame() {
+    if (!this._stageEl || typeof this._stageEl.querySelector !== 'function') return;
+    const twEl = this._stageEl.querySelector('[data-guide-typewriter]');
+    if (!twEl) return;
+
+    const fullText = twEl.getAttribute?.('data-guide-typewriter') || '';
+    if (!fullText) return;
+
+    const beatStart = this.phase === 0 ? 0 : this.phase === 1 ? PHASE_1_MS : PHASE_2_MS;
+    const beatElapsed = Math.max(0, this.sceneElapsedMs - beatStart);
+    const typingDuration = 1350;
+    const ratio = Math.min(1, beatElapsed / typingDuration);
+    const charCount = Math.max(1, Math.ceil(fullText.length * ratio));
+    const nextSlice = fullText.slice(0, charCount);
+    if (twEl.textContent !== nextSlice) {
+      twEl.textContent = nextSlice;
+    }
   }
 
   _renderCurrentSceneAndPhase(triggerTap = false) {
     const scene = GUIDE_VIDEO_SCENES[this.sceneIdx] || GUIDE_VIDEO_SCENES[0];
-    const cursorState = getSceneCursorState(this.sceneIdx, this.phase);
+    const beat = getSceneBeatMeta(this.sceneIdx, this.phase, this.config);
 
     if (this._stageEl) {
       this._stageEl.innerHTML = buildDetailedSceneHtml(this.sceneIdx, this.phase, this.config);
@@ -931,23 +1319,46 @@ export class GuideVideoPlayer {
     if (this._titleEl) this._titleEl.textContent = scene.title;
     if (this._descEl) this._descEl.textContent = scene.desc;
 
+    // Cập nhật hộp Phụ đề Video Clip (với hiệu ứng trượt nhẹ mỗi khi qua nhịp mới)
+    if (this._subtitleTagEl) {
+      this._subtitleTagEl.textContent = beat.actionTag;
+    }
+    if (this._subtitleHtmlEl) {
+      this._subtitleHtmlEl.innerHTML = beat.subtitleHtml;
+      this._subtitleHtmlEl.classList?.remove('animate-guide-subtitle');
+      void this._subtitleHtmlEl.offsetWidth;
+      this._subtitleHtmlEl.classList?.add('animate-guide-subtitle');
+    }
+
     if (this._cursorEl && this._cursorEl.style) {
-      this._cursorEl.style.left = cursorState.left;
-      this._cursorEl.style.top = cursorState.top;
-      // Tự lật nhãn sang trái khi con trỏ tiến sát mép phải sân khấu (> 62%) để không bao giờ tràn khung
+      this._cursorEl.style.left = beat.left;
+      this._cursorEl.style.top = beat.top;
+
+      // Tự động lật thẻ FollowingPointer sang trái / lên trên khi gần mép khung hình để không bao giờ tràn viền
       if (this._cursorPillEl) {
-        this._cursorPillEl.textContent = cursorState.label || '';
-        const pctX = parseFloat(cursorState.left) || 50;
+        const textSpan = this._cursorPillEl.querySelector?.('[data-cursor-pill-text]');
+        if (textSpan) {
+          textSpan.textContent = beat.pill || '';
+        } else {
+          this._cursorPillEl.textContent = beat.pill || '';
+        }
+        const pctX = parseFloat(beat.left) || 50;
+        const pctY = parseFloat(beat.top) || 50;
+        const horizCls = pctX > 58 ? 'right-3' : 'left-4';
+        const vertCls = pctY > 82 ? '-top-7' : 'top-4';
         this._cursorPillEl.className = `${
-          cursorState.label ? 'opacity-100' : 'opacity-0'
-        } absolute top-4 ${
-          pctX > 62 ? 'right-4' : 'left-5'
-        } bg-slate-950/95 text-[#ffc72c] border border-amber-400/50 text-[9.5px] font-black px-2 py-0.5 rounded-full shadow-lg whitespace-nowrap transition-opacity duration-150`;
+          beat.pill ? 'opacity-100' : 'opacity-0'
+        } absolute ${horizCls} ${vertCls} bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white ring-2 ring-white/95 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow-[0_8px_20px_-4px_rgba(79,70,229,0.65)] whitespace-nowrap inline-flex items-center gap-1 transition-all duration-200`;
       }
     }
 
-    if (triggerTap) {
+    clearTimeout(this._arrivalClickTimer);
+    if (triggerTap && beat.click) {
       this._triggerTapEffect();
+      // Nổ thêm nhịp ClickSpark đúng khoảnh khắc mũi tên vừa lướt chạm đích (~360ms) để mắt người xem thấy rõ cú bấm!
+      this._arrivalClickTimer = setTimeout(() => {
+        if (this.isPlaying) this._triggerTapEffect();
+      }, 360);
     }
 
     if (Array.isArray(this._stepBtns)) {
@@ -974,29 +1385,47 @@ export class GuideVideoPlayer {
       }
     }
 
+    this._updateTypewriterFrame();
     this._syncProgressBars();
   }
 
   _syncProgressBars() {
-    if (!Array.isArray(this._progressBars)) return;
-    const pct = Math.min(100, Math.max(0, (this.sceneElapsedMs / SCENE_DURATION_MS) * 100));
-    this._progressBars.forEach((bar, idx) => {
-      if (!bar || !bar.style) return;
-      if (idx < this.sceneIdx) {
-        bar.style.width = '100%';
-      } else if (idx === this.sceneIdx) {
-        bar.style.width = `${pct.toFixed(1)}%`;
-      } else {
-        bar.style.width = '0%';
-      }
-    });
+    if (Array.isArray(this._progressBars)) {
+      const pct = Math.min(100, Math.max(0, (this.sceneElapsedMs / SCENE_DURATION_MS) * 100));
+      this._progressBars.forEach((bar, idx) => {
+        if (!bar || !bar.style) return;
+        if (idx < this.sceneIdx) {
+          bar.style.width = '100%';
+        } else if (idx === this.sceneIdx) {
+          bar.style.width = `${pct.toFixed(1)}%`;
+        } else {
+          bar.style.width = '0%';
+        }
+      });
+    }
+
+    if (this._timecodeEl) {
+      const currentTotalMs = this.sceneIdx * SCENE_DURATION_MS + this.sceneElapsedMs;
+      const maxTotalMs = GUIDE_VIDEO_SCENES.length * SCENE_DURATION_MS;
+      this._timecodeEl.textContent = `${formatVideoTimecode(currentTotalMs)} / ${formatVideoTimecode(maxTotalMs)}`;
+    }
   }
 
   _syncPlayButtonUI() {
-    if (!this._toggleBtn) return;
-    this._toggleBtn.innerHTML = this.isPlaying
-      ? `${IconPause('w-3 h-3')}<span id="guide-player-toggle-label">Tạm dừng</span>`
-      : `${IconPlaySolid('w-3 h-3 text-[#ffc72c]')}<span id="guide-player-toggle-label">Phát tiếp</span>`;
+    if (this._toggleBtn) {
+      this._toggleBtn.innerHTML = this.isPlaying
+        ? `${IconPause('w-3 h-3')}<span id="guide-player-toggle-label">Tạm dừng</span>`
+        : `${IconPlaySolid('w-3 h-3 text-[#ffc72c]')}<span id="guide-player-toggle-label">Phát tiếp</span>`;
+    }
+    if (this._pausedBadgeEl && this._pausedBadgeEl.classList) {
+      if (this.isPlaying) {
+        this._pausedBadgeEl.classList.add('hidden');
+        this._pausedBadgeEl.classList.remove('inline-flex');
+      } else {
+        this._pausedBadgeEl.classList.remove('hidden');
+        this._pausedBadgeEl.classList.add('inline-flex');
+      }
+    }
   }
 
   goToScene(index, keepPlaying = true) {
@@ -1027,16 +1456,16 @@ export class GuideVideoPlayer {
         return;
       }
       if (this._lastTs === null) this._lastTs = ts;
-      const dt = Math.min(100, Math.max(0, ts - this._lastTs));
+      const rawDt = Math.min(100, Math.max(0, ts - this._lastTs));
       this._lastTs = ts;
-      this.sceneElapsedMs += dt;
+      this.sceneElapsedMs += rawDt * (this.playbackRate || 1);
 
-      // Mỗi cảnh 7.2s chia làm 3 nhịp thao tác: 0s..2.1s (pha 0), 2.1s..4.4s (pha 1), 4.4s..7.2s (pha 2)
-      const nextPhase = this.sceneElapsedMs >= 4400 ? 2 : (this.sceneElapsedMs >= 2100 ? 1 : 0);
+      const nextPhase = this.sceneElapsedMs >= PHASE_2_MS ? 2 : (this.sceneElapsedMs >= PHASE_1_MS ? 1 : 0);
       if (nextPhase !== this.phase) {
         this.phase = nextPhase;
         this._renderCurrentSceneAndPhase(true);
       } else {
+        this._updateTypewriterFrame();
         this._syncProgressBars();
       }
 
@@ -1056,6 +1485,7 @@ export class GuideVideoPlayer {
   pause() {
     this.isPlaying = false;
     this._lastTs = null;
+    clearTimeout(this._arrivalClickTimer);
     if (this._rafId && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
       window.cancelAnimationFrame(this._rafId);
       this._rafId = null;
@@ -1066,11 +1496,12 @@ export class GuideVideoPlayer {
   destroy() {
     this.pause();
     clearTimeout(this._rippleTimer);
+    clearTimeout(this._arrivalClickTimer);
   }
 }
 
 /**
- * Chế độ Thực Hành Chỉ Dẫn Trực Tiếp Trên Giao Diện Chính (Spotlight Coachmark + Con trỏ mũi tên di chuyển tới từng nút thật!)
+ * Chế độ Thực Hành Chỉ Dẫn Trực Tiếp Trên Giao Diện Chính (Spotlight + Aceternity FollowingPointer + ClickSpark!)
  */
 export function startLiveMainPageTour(config = {}) {
   if (typeof document === 'undefined' || typeof document.createElement !== 'function') return;
@@ -1078,7 +1509,7 @@ export function startLiveMainPageTour(config = {}) {
   const existing = typeof document.getElementById === 'function' ? document.getElementById('live-page-tour-overlay') : null;
   if (existing) {
     unregisterOpenModal('live-page-tour');
-    existing.remove();
+    existing.remove?.();
   }
 
   const displayPhone = escapeHtml(config?.hotline || '0985194873');
@@ -1086,37 +1517,38 @@ export function startLiveMainPageTour(config = {}) {
   const steps = [
     {
       selector: '#menu-search-input',
-      title: 'Bước 1/5: Thanh Tìm Kiếm Thông Minh',
-      desc: 'Gõ tên món có dấu hoặc không dấu (VD: "ga gion", "mi y", "cap doi") để lọc món trong tích tắc.',
-      cursorLabel: 'Gõ tìm món tại đây'
+      title: 'Bước 1/5: Ô Tìm Kiếm Thông Minh (Chỗ này gõ tên món)',
+      desc: 'Bấm vào đây để gõ tên món có dấu hoặc không dấu (VD: "ga gion", "mi y", "cap doi") — thực đơn bên dưới sẽ lọc tức thì!',
+      cursorLabel: 'Bấm gõ tìm món tại đây'
     },
     {
       selector: '#category-tabs',
       title: 'Bước 2/5: Thanh Danh Mục Trượt Mượt',
-      desc: 'Chạm vào từng danh mục để lướt thẳng tới khu vực món ăn tương ứng.',
+      desc: 'Chạm vào từng danh mục đỏ để cuộn thẳng tới khu vực Combo, Gà Giòn, Mì Ý hoặc Burger tương ứng.',
       cursorLabel: 'Chạm chọn danh mục'
     },
     {
       selector: '.product-card .btn-select-product',
-      title: 'Bước 3/5: Tùy Chỉnh Combo & Thêm Món',
-      desc: 'Bấm nút vàng "Tùy Chỉnh Combo" để đổi vị gà giòn/sốt cay, nước uống hoặc bấm "+ Thêm Ngay" với món lẻ. Đơn từ 100k tự giảm 15k!',
+      title: 'Bước 3/5: Nút Tùy Chỉnh Combo & Thêm Món',
+      desc: 'Bấm nút vàng "Tùy Chỉnh Combo" chỗ này để tự chọn vị gà giòn/sốt cay & nước uống. Đơn từ 100k tự giảm 15k!',
       cursorLabel: 'Bấm chọn vị gà & nước'
     },
     {
       selector: '#btn-open-cart-drawer',
       title: 'Bước 4/5: Mở Giỏ Hàng, Điền Họ Tên & Sao Chép Đơn',
-      desc: 'Khi đã chọn đủ món (từ 200k được FREESHIP!), bấm nút này để chọn Giao tận nơi / Ăn tại quán, điền Họ, Tên, SĐT rồi bấm Sao Chép Đơn.',
-      cursorLabel: 'Mở giỏ & chốt đơn'
+      desc: 'Gom đủ từ 200k gốc để được FREESHIP! Sau đó bấm nút đỏ này để chọn Giao tận nơi / Ăn tại quán, điền Họ, Tên, SĐT rồi bấm Sao Chép Đơn.',
+      cursorLabel: 'Bấm mở giỏ & chốt đơn'
     },
     {
       selector: '#header-zalo-btn',
-      title: `Bước 5/5: Mở Zalo (${displayPhone}) / Facebook Dán Gửi Shop`,
-      desc: 'Sau khi sao chép đơn, bấm vào nút Zalo hoặc Facebook ở đây rồi Dán (Paste) tin nhắn gửi cho shop xác nhận lên đơn nóng giòn ngay!',
-      cursorLabel: 'Mở Zalo gửi đơn'
+      title: `Bước 5/5: Bấm Mở Zalo (${displayPhone}) / Facebook Gửi Đơn`,
+      desc: 'Sau khi sao chép đơn, bấm vào nút Zalo hoặc Facebook ở đây rồi Dán (Paste) tin nhắn gửi cho chủ shop xác nhận ngay!',
+      cursorLabel: 'Bấm mở Zalo gửi đơn'
     }
   ];
 
   let currentIdx = 0;
+  let sparkTimer = null;
 
   const overlay = document.createElement('div');
   overlay.id = 'live-page-tour-overlay';
@@ -1131,13 +1563,14 @@ export function startLiveMainPageTour(config = {}) {
 
     <div id="live-tour-cursor" aria-hidden="true" class="guide-virtual-cursor fixed z-[195] pointer-events-none"
       style="left: 50%; top: 50%;">
-      ${buildSleekCursorSvg('Bấm vào đây')}
+      ${buildClickSparkEffectsHtml()}
+      ${buildSleekCursorSvg('Bấm vào đây', { gradId: 'aceternity-cursor-grad-tour' })}
     </div>
 
-    <div id="live-tour-card" class="fixed z-[196] left-3 right-3 sm:left-auto sm:right-6 bottom-24 sm:bottom-28 sm:w-96 bg-white rounded-3xl p-4 shadow-2xl border-2 border-amber-300 space-y-3 animate-guide-pop">
+    <div id="live-tour-card" class="fixed z-[196] left-3 right-3 sm:left-auto sm:right-6 bottom-24 sm:bottom-28 sm:w-96 bg-white rounded-3xl p-4 shadow-2xl border-2 border-indigo-200 space-y-3 animate-guide-pop">
       <div class="flex items-center justify-between gap-2">
-        <span id="live-tour-step-badge" class="bg-[#d71920] text-white text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase">
-          Hướng dẫn thực tế • 1/${steps.length}
+        <span id="live-tour-step-badge" class="bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase">
+          Chỉ dẫn trực tiếp • 1/${steps.length}
         </span>
         <button type="button" id="btn-live-tour-close" aria-label="Đóng hướng dẫn thực tế"
           class="w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 flex items-center justify-center transition active:scale-95">
@@ -1172,6 +1605,24 @@ export function startLiveMainPageTour(config = {}) {
   const nextLabelEl = overlay.querySelector('#live-tour-next-label');
   const cardEl = overlay.querySelector('#live-tour-card');
 
+  const triggerTourClickSpark = () => {
+    if (!cursorEl || !cursorEl.querySelector) return;
+    const r1 = cursorEl.querySelector('#guide-cursor-ripple');
+    const r2 = cursorEl.querySelector('#guide-cursor-ripple-outer');
+    const sp = cursorEl.querySelector('#guide-click-sparks');
+    cursorEl.classList?.remove('is-pressing');
+    r1?.classList?.remove('animate-guide-ripple');
+    r2?.classList?.remove('animate-guide-ripple-outer');
+    sp?.classList?.remove('animate-click-sparks');
+    if (r1) void r1.offsetWidth;
+    cursorEl.classList?.add('is-pressing');
+    r1?.classList?.add('animate-guide-ripple');
+    r2?.classList?.add('animate-guide-ripple-outer');
+    sp?.classList?.add('animate-click-sparks');
+    clearTimeout(sparkTimer);
+    sparkTimer = setTimeout(() => cursorEl.classList?.remove('is-pressing'), 390);
+  };
+
   const applyTargetRect = () => {
     const step = steps[currentIdx];
     if (!step) return;
@@ -1190,14 +1641,18 @@ export function startLiveMainPageTour(config = {}) {
       spotlightEl.style.height = `${r.height + pad * 2}px`;
     }
     if (cursorEl && cursorEl.style) {
-      const cx = Math.min(viewW - 140, Math.max(20, r.left + Math.min(r.width * 0.65, 180)));
-      const cy = Math.min(viewH - 60, Math.max(20, r.top + r.height * 0.62));
+      const cx = Math.min(viewW - 180, Math.max(20, r.left + Math.min(r.width * 0.58, 190)));
+      const cy = Math.min(viewH - 64, Math.max(20, r.top + r.height * 0.62));
       cursorEl.style.left = `${cx}px`;
       cursorEl.style.top = `${cy}px`;
-      const pill = cursorEl.querySelector?.('#guide-cursor-action-pill');
-      if (pill) pill.textContent = step.cursorLabel;
+      const pillText = cursorEl.querySelector?.('[data-cursor-pill-text]');
+      if (pillText) {
+        pillText.textContent = step.cursorLabel;
+      } else {
+        const pill = cursorEl.querySelector?.('#guide-cursor-action-pill');
+        if (pill) pill.textContent = step.cursorLabel;
+      }
     }
-    // Đặt hộp thoại hướng dẫn ở nửa trên màn hình nếu mục tiêu đang nằm ở đáy (như thanh giỏ hàng)
     if (cardEl && cardEl.style) {
       if (r.top > viewH * 0.58) {
         cardEl.style.bottom = 'auto';
@@ -1213,7 +1668,7 @@ export function startLiveMainPageTour(config = {}) {
     const step = steps[currentIdx];
     if (!step) return;
 
-    if (badgeEl) badgeEl.textContent = `Hướng dẫn thực tế • ${currentIdx + 1}/${steps.length}`;
+    if (badgeEl) badgeEl.textContent = `Chỉ dẫn trực tiếp • ${currentIdx + 1}/${steps.length}`;
     if (titleEl) titleEl.textContent = step.title;
     if (descEl) descEl.textContent = step.desc;
     if (prevBtn && prevBtn.style) prevBtn.style.visibility = currentIdx === 0 ? 'hidden' : 'visible';
@@ -1231,13 +1686,17 @@ export function startLiveMainPageTour(config = {}) {
     }
 
     applyTargetRect();
-    setTimeout(applyTargetRect, 340);
+    setTimeout(() => {
+      applyTargetRect();
+      triggerTourClickSpark();
+    }, 360);
   };
 
   let isClosed = false;
   const closeTour = () => {
     if (isClosed) return;
     isClosed = true;
+    clearTimeout(sparkTimer);
     if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
       window.removeEventListener('resize', applyTargetRect);
       window.removeEventListener('scroll', applyTargetRect);
@@ -1246,7 +1705,6 @@ export function startLiveMainPageTour(config = {}) {
     overlay.remove?.();
   };
 
-  // Không khóa cuộn trang để các bước tour có thể tự cuộn mượt tới phần tử thật
   registerOpenModal('live-page-tour', closeTour, { lockScroll: false });
 
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
