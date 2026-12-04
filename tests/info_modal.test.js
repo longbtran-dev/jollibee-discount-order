@@ -178,21 +178,41 @@ describe('InfoModal (Guide Video, Customer Reviews & Policies)', () => {
     modal.close();
   });
 
-  it('GuideVideoPlayer v4.1 hiển thị con trỏ Aceternity/Magic UI, ClickSpark 4 lớp, phụ đề Video Clip 24 nhịp & chú thích tại chỗ', () => {
+  it('GuideVideoPlayer v4.2 dùng bảng màu Jollibee thuần (không gradient), căn chuẩn tâm phần tử thật & phụ đề Video Clip 24 nhịp', () => {
     assert.equal(GUIDE_VIDEO_SCENES.length, 8, 'Phải có đầy đủ 8 chương chi tiết trên giao diện chính tới bước chat Zalo');
 
     const cursorSvgHtml = buildSleekCursorSvg('Bấm chọn');
-    assert.ok(cursorSvgHtml.includes('linearGradient'), 'Con trỏ mới dùng Gradient chuẩn Aceternity UI / Magic UI');
-    assert.ok(cursorSvgHtml.includes('#6366F1'), 'Mũi tên cánh én phủ Gradient Indigo-Violet sắc nét nổi bật');
-    assert.ok(cursorSvgHtml.includes('M4.037 4.688'), 'Sử dụng đúng hình học con trỏ bo cong của Magic UI Pointer');
-    assert.ok(cursorSvgHtml.includes('id="guide-cursor-action-pill"'), 'Có thẻ FollowingPointer Pill đi kèm con trỏ');
+    assert.ok(!cursorSvgHtml.includes('linearGradient'), 'Không sử dụng hiệu ứng gradient lòe loẹt trên con trỏ');
+    assert.ok(!cursorSvgHtml.includes('bg-gradient'), 'Thẻ hành động của con trỏ dùng màu Jollibee thuần, không dùng gradient');
+    assert.ok(cursorSvgHtml.includes('fill="#d71920"'), 'Mũi tên mang màu Đỏ thương hiệu Jollibee (#d71920)');
+    assert.ok(cursorSvgHtml.includes('bg-[#ffc72c]'), 'Nhãn con trỏ mang màu Vàng thương hiệu Jollibee (#ffc72c)');
+    assert.ok(cursorSvgHtml.includes('M4.037 4.688'), 'Sử dụng đúng hình học con trỏ cánh én bo cong sắc nét');
+    assert.ok(cursorSvgHtml.includes('id="guide-cursor-action-pill"'), 'Có thẻ hành động đi kèm con trỏ');
 
     const shellHtml = GuideVideoPlayer.buildShellHtml({ hotline: '0985194873' });
+    assert.ok(!shellHtml.includes('bg-gradient'), 'Khung trình phát Video Clip dùng tông màu Jollibee thuần không gradient');
     assert.ok(shellHtml.includes('id="guide-video-subtitle-bar"'), 'Có hộp phụ đề Video Clip (CapCut / YouTube Subtitle)');
-    assert.ok(shellHtml.includes('id="guide-click-sparks"'), 'Có SVG 8 tia pháo sáng ClickSpark khi click');
+    assert.ok(shellHtml.includes('id="guide-click-sparks"'), 'Có SVG 8 tia pháo sáng ClickSpark Đỏ-Vàng khi click');
     assert.ok(shellHtml.includes('id="guide-player-speed"'), 'Có nút chỉnh tốc độ phát 0.75x / 1x / 1.5x');
 
-    const stageEl = { innerHTML: '', querySelector() { return null; } };
+    // Mô phỏng đo tọa độ DOM thật của phần tử mục tiêu [data-guide-target="true"] bên trong #guide-stage-canvas
+    let simulatedTargetBox = null;
+    const canvasEl = {
+      getBoundingClientRect: () => ({ left: 100, top: 50, width: 400, height: 250 })
+    };
+    const stageEl = {
+      innerHTML: '',
+      querySelector(sel) {
+        if (sel === '[data-guide-target="true"]' && simulatedTargetBox) {
+          return {
+            getAttribute: (attr) => simulatedTargetBox.attrs?.[attr] ?? null,
+            getBoundingClientRect: () => simulatedTargetBox
+          };
+        }
+        return null;
+      },
+      querySelectorAll() { return []; }
+    };
     const badgeEl = { textContent: '' };
     const timecodeEl = { textContent: '' };
     const subtitleTagEl = { textContent: '' };
@@ -246,6 +266,7 @@ describe('InfoModal (Guide Video, Customer Reviews & Policies)', () => {
 
     const rootEl = {
       querySelector(sel) {
+        if (sel === '#guide-stage-canvas') return canvasEl;
         if (sel === '#guide-player-stage') return stageEl;
         if (sel === '#guide-player-badge') return badgeEl;
         if (sel === '#guide-player-timecode') return timecodeEl;
@@ -273,6 +294,8 @@ describe('InfoModal (Guide Video, Customer Reviews & Policies)', () => {
 
     let rafCb = null;
     global.window = {
+      addEventListener() {},
+      removeEventListener() {},
       requestAnimationFrame(cb) {
         rafCb = cb;
         return 1;
@@ -282,8 +305,22 @@ describe('InfoModal (Guide Video, Customer Reviews & Policies)', () => {
       }
     };
 
+    // Giả lập nút mục tiêu nằm tại left=360, top=225, width=120, height=40 trong canvas (left=100, top=50, w=400, h=250)
+    // Tâm nút: relX = (360 - 100) + 60 = 320 (80.00%), relY = (225 - 50) + 20 = 195 (78.00%)
+    simulatedTargetBox = {
+      left: 360,
+      top: 225,
+      width: 120,
+      height: 40,
+      attrs: { 'data-guide-anchor-x': '0.5', 'data-guide-anchor-y': '0.5' }
+    };
+
     const player = new GuideVideoPlayer(rootEl, { hotline: '0985194873' }).mount();
     assert.equal(player.isPlaying, true);
+    assert.equal(cursorEl.style.left, '80.00%', 'Mũi chuột tự đo và đặt chính xác 100% tại tâm ngang của nút mục tiêu');
+    assert.equal(cursorEl.style.top, '78.00%', 'Mũi chuột tự đo và đặt chính xác 100% tại tâm dọc của nút mục tiêu');
+    simulatedTargetBox = null;
+
     assert.ok(stageEl.innerHTML.includes('images/products/4000742_cap-oi-an-y.jpg'), 'Bước 1 hiển thị ảnh thật của Combo Cặp Đôi Ăn Ý');
     assert.ok(stageEl.innerHTML.includes('CHỖ NÀY GÕ TÌM MÓN'), 'Hiển thị hộp chú thích tại chỗ chỉ rõ chỗ này làm gì');
     assert.ok(subtitleHtmlEl.innerHTML.includes('ô Tìm kiếm'), 'Hiển thị phụ đề video clip hướng dẫn rõ thao tác');
@@ -317,8 +354,8 @@ describe('InfoModal (Guide Video, Customer Reviews & Policies)', () => {
     player.goToScene(7, true);
     assert.equal(stepNumEl.textContent, '8');
     assert.ok(stageEl.innerHTML.includes('0985194873'), 'Bước 8 hiển thị đúng SĐT Zalo của shop');
-    assert.ok(cursorPillEl.className.includes('right-3'), 'Con trỏ sát mép phải tự lật thẻ FollowingPointer sang trái');
-    assert.ok(cursorPillEl.className.includes('-top-7'), 'Con trỏ sát đáy tự lật thẻ FollowingPointer lên trên để không che cạnh dưới');
+    assert.ok(cursorPillEl.className.includes('right-3'), 'Con trỏ sát mép phải tự lật thẻ hành động sang trái');
+    assert.ok(cursorPillEl.className.includes('-top-7'), 'Con trỏ sát đáy tự lật thẻ hành động lên trên để không che cạnh dưới');
 
     // Tua rAF từng nhịp 100ms qua pha 1 (2200ms: khách dán gửi đơn) -> pha 2 (4600ms: longbtran.shop phản hồi ngay)
     for (let t = 1000; t <= 3500; t += 100) {

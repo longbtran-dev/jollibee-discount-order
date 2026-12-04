@@ -8,9 +8,9 @@
 - **Cập nhật lần cuối:** `2026-12-04`
 - **Nhánh triển khai:** `master` (tự động deploy lên Vercel `https://jollibee-discount-order.vercel.app`)
 - **Phiên bản Cache-Busting hiện hành:**
-  - `css/tailwind.min.css?v=4.1` (`index.html`)
-  - `config.js?v=3.6` & `js/app.js?v=4.1` (`index.html`)
-  - `info-modal.js?v=4.1` & `guide-video-player.js?v=4.1` (`js/components/info-modal.js`)
+  - `css/tailwind.min.css?v=4.2` (`index.html`)
+  - `config.js?v=3.6` & `js/app.js?v=4.2` (`index.html`)
+  - `info-modal.js?v=4.2` & `guide-video-player.js?v=4.2` (`js/components/info-modal.js`)
   - `combo-modal.js?v=3.8` & `cart-drawer.js?v=3.8` (`js/app.js`) & `time-picker.js?v=3.3` (`js/components/cart-drawer.js`)
 - **Trạng thái kiểm thử:** **100% PASS** (`node --test tests/*.test.js` — 14 bộ test bao gồm `tests/info_modal.test.js`, `tests/motion_and_states.test.js` và `tests/docs_sync.test.js`).
 - **Thông tin vận hành đang cấu hình (`config.js`):**
@@ -19,11 +19,12 @@
   - Giảm giá: `-15.000đ` mỗi `100.000đ` tiền gốc (đơn tối thiểu `100.000đ`) | Freeship đơn gốc từ `200.000đ` (dưới `200.000đ` ship `10.000đ`, ăn tại quán `0đ`).
   - Giờ hoạt động nhận đơn ăn tại quán: `09:00 – 21:00` (giờ Việt Nam, chuẩn bị đơn tối thiểu `30 phút`).
   - Bảo vệ chống F12 / chuột phải: **Đang bật** (`enableContentProtection: true`).
-  - Video hướng dẫn: Mặc định chạy sẵn **Trình phát Video Clip Hướng Dẫn 8 Chương / 24 Nhịp Phụ Đề (`GuideVideoPlayer` v4.1 — Aceternity `FollowingPointer` + `ClickSpark`)** kèm chế độ **Thực Hành Chỉ Dẫn Trực Tiếp Trên Giao Diện Chính (`startLiveMainPageTour`)** ngay trong tab *Hướng Dẫn*.
+  - Video hướng dẫn: Mặc định chạy sẵn **Trình phát Video Clip Hướng Dẫn 8 Chương / 24 Nhịp Phụ Đề (`GuideVideoPlayer` v4.2 — Tông Đỏ `#d71920` & Vàng `#ffc72c` Jollibee không gradient + Đo tọa độ tâm phần tử thật + `ClickSpark`)** kèm chế độ **Thực Hành Chỉ Dẫn Trực Tiếp Trên Giao Diện Chính (`startLiveMainPageTour`)**.
 
 ---
 
 ## 2. Nhật Ký Thay Đổi Gần Nhất (Mới Nhất Ở Trên)
+- **`2026-12-04` — Chuẩn hóa Màu Jollibee Thuần (0 Gradient) & Đo Tọa Độ Mũi Chuột Trúng Tâm Phần Tử Thật (`js/components/guide-video-player.js`, `css/input.css`, `tests/info_modal.test.js`):** Loại bỏ toàn bộ gradient lòe loẹt, chuyển con trỏ cánh én sang Đỏ Jollibee `#d71920` viền trắng sắc nét kèm nhãn Vàng `#ffc72c` và tia `ClickSpark` Đỏ–Vàng; đồng thời nâng cấp `_syncCursorPositionToTarget()` tự đo `getBoundingClientRect()` của phần tử `[data-guide-target="true"]` để đầu mũi chuột đặt trúng tâm `0px` sai lệch ở cả 24 nhịp video lẫn chế độ Tour trực tiếp trên trang chính.
 - **`2026-12-04` — Nâng cấp Video Clip Hướng Dẫn v4.1: Con Trỏ Aceternity/Magic UI, Pháo Sáng ClickSpark 4 Lớp & Phụ Đề 24 Nhịp (`js/components/guide-video-player.js`, `css/input.css`, `tests/info_modal.test.js`):** Thay mới hoàn toàn con trỏ sang thiết kế mũi tên cánh én Gradient kiểu Aceternity UI `FollowingPointer` / Magic UI `Pointer` kèm thẻ hành động nổi tự lật chống tràn viền; thêm hiệu ứng Click 4 lớp kiểu React Bits `ClickSpark` (8 tia pháo sáng hướng tâm, sóng xung kích kép, lò xo nhún nẩy & nhãn `✦ CLICK!`); bổ sung hộp chú thích trực quan ngay tại từng ô/nút (*"Chỗ này làm gì / Bấm nút này"*), hộp phụ đề Video Clip 24 nhịp nổi bật từ khóa vàng kiểu CapCut/YouTube, gõ chữ trực tiếp từng ký tự, chạm màn hình Tạm dừng/Phát và chỉnh tốc độ `0.75x / 1x / 1.5x`.
 - **`2026-12-04` — Nâng cấp Video Hướng Dẫn v4.0 Chi Tiết 8 Chương Giao Diện Thật, Con Trỏ Mũi Tên Mới & Tour Trực Tiếp (`js/components/guide-video-player.js`, `js/components/info-modal.js`, `js/utils.js`, `css/input.css`, `tests/info_modal.test.js`):** Thay con trỏ bàn tay tròn đỏ bằng mũi tên chuột sắc nét chuẩn macOS/Figma (`buildSleekCursorSvg`, neo đúng mũi nhọn `(0,0)` không che chữ, tự lật nhãn hành động sang trái khi gần mép phải); nâng cấp video lên 8 chương chi tiết lấy nguyên giao diện chính & ảnh món thật từ `data/menu.json` (Tìm món → Tùy chỉnh Combo → Gom 200k Freeship → Chọn Giao tận nơi / Ăn tại quán → Vòng cuộn giờ `09:00 – 21:00` → Điền 2 ô `Họ` & `Tên` chuẩn App Jollibee → Bảng thanh toán & Sao chép đơn → Chat Zalo `0985194873` chủ shop phản hồi xác nhận ngay); bổ sung nút *"Thực Hành Chỉ Dẫn Trực Tiếp Trên Giao Diện Chính"* (`startLiveMainPageTour`) soi sáng từng nút thật trên trang.
 - **`2026-12-04` — Trình phát Video Hướng Dẫn Đặt Đơn 5 Bước Bằng Code (`js/components/guide-video-player.js`, `js/components/info-modal.js`, `css/input.css`, `tests/info_modal.test.js`):** Xây dựng video mô phỏng tương tác 60fps ngay trong tab *Hướng Dẫn* gồm 5 chương chi tiết (Chọn món & Tùy chỉnh Combo → Mở Giỏ & Chọn Giao tận nơi / Ăn tại quán → Điền Họ/Tên/SĐT & Báo giá → Sao chép đơn 1 chạm → Mô phỏng khung chat Zalo `0985194873` khách dán gửi đơn và chủ shop phản hồi xác nhận ngay), kèm con trỏ bàn tay ảo, sóng chạm, thanh tiến trình Story, nút Tạm dừng / Xem lại và tự động tạm dừng khi đổi tab.

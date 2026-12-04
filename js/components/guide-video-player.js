@@ -1,11 +1,11 @@
 /**
- * Trình phát Video Clip Hướng Dẫn Đặt Hàng + Tour Thực Hành Trực Tiếp (GuideVideoPlayer v4.1)
- * - Con trỏ Aceternity UI <FollowingPointer /> & Magic UI <Pointer /> (mũi tên cánh én gradient sắc nét + thẻ hành động nổi)
- * - Hiệu ứng Click 4 lớp kiểu React Bits <ClickSpark /> (8 tia pháo sáng hướng tâm + sóng xung kích kép + độ nẩy lò xo + nhãn CLICK!)
- * - Hiển thị chữ hướng dẫn chuẩn Video Clip thực thụ:
- *   1) Chú thích tại chỗ ("Chỗ này làm gì / Bấm vào đâu") chỉ mũi tên trực tiếp vào đúng ô/nút trên giao diện thật
- *   2) Phụ đề Video Clip (CapCut / YouTube Subtitle) nổi bật từ khóa vàng đổi theo từng nhịp thao tác (24 nhịp / 8 chương)
- *   3) Gõ chữ từng ký tự thời gian thực, tua chương, chạm màn hình Tạm dừng/Phát, chỉnh tốc độ 0.75x (Chậm dễ đọc) / 1x / 1.5x
+ * Trình phát Video Clip Hướng Dẫn Đặt Hàng + Tour Thực Hành Trực Tiếp (GuideVideoPlayer v4.2)
+ * - Thiết kế chuẩn màu thương hiệu Jollibee (Đỏ #d71920, Vàng #ffc72c, Trắng & Kem ấm — 0% Gradient lòe loẹt)
+ * - Con trỏ cánh én bo cong sắc nét (Magic UI Pointer geometry), đầu mũi nhọn khớp tuyệt đối tọa độ (0,0)
+ * - Tự động đo tọa độ thực tế (getBoundingClientRect) của đúng phần tử [data-guide-target="true"] trong từng nhịp
+ *   để mũi chuột luôn đặt trúng tâm nút bấm / ô nhập với sai số 0px trên mọi kích cỡ màn hình!
+ * - Hiệu ứng Click 4 lớp kiểu ClickSpark (8 tia pháo sáng Đỏ-Vàng + sóng xung kích kép + lò xo đàn hồi + nhãn CLICK!)
+ * - Phụ đề Video Clip 24 nhịp (CapCut / YouTube Subtitle) + Chú thích tại chỗ ("Chỗ này làm gì") + Tốc độ 0.75x / 1x / 1.5x
  */
 import {
   escapeHtml,
@@ -18,7 +18,6 @@ import {
   IconCheck,
   IconCheckCircle,
   IconCopy,
-  IconFlame,
   IconSparkles,
   IconShoppingBag,
   IconBike,
@@ -118,39 +117,25 @@ function formatVideoTimecode(ms) {
 }
 
 /**
- * Con trỏ chuột chuẩn Aceternity UI <FollowingPointer /> + Magic UI <Pointer /> + Tia ClickSpark
- * - Mũi tên cánh én bo cong mềm mại (Magic UI / Lucide MousePointer2 geometry), phủ Gradient Indigo-Violet-Sky rực rỡ
- *   nổi bật tuyệt đối trên cả nền Đỏ Jollibee, Vàng Jollibee, Trắng lẫn Xanh Zalo.
- * - Đầu mũi nhọn đặt khớp tọa độ (0,0) nên chỉ chính xác vào từng nút mà không bao giờ che chữ.
+ * Con trỏ cánh én sắc nét chuẩn màu thương hiệu Jollibee (Đỏ #d71920 thuần + Viền trắng dày 2.3px + Thẻ Vàng #ffc72c, 0 Gradient)
+ * - Trong viewBox="0 0 24 24" kích thước 24x24px (tỉ lệ 1:1), đỉnh mũi nhọn nằm tại (3.6, 3.6).
+ * - Đặt SVG tại left: -3.6px; top: -3.6px giúp điểm chạm thực tế của mũi chuột trùng khít tuyệt đối với gốc (0, 0)!
  */
-export function buildSleekCursorSvg(actionLabel = '', { gradId = 'aceternity-cursor-grad-main' } = {}) {
-  const safeGradId = escapeHtml(gradId);
+export function buildSleekCursorSvg(actionLabel = '') {
   return `
-    <div class="relative select-none pointer-events-none">
-      <!-- Hào quang mềm dẫn mắt quanh đầu mũi trỏ -->
-      <span aria-hidden="true" class="pointer-events-none absolute -left-4 -top-4 w-9 h-9 rounded-full bg-indigo-500/20 blur-md"></span>
-
-      <!-- Thân mũi tên Aceternity UI / Magic UI có lò xo đàn hồi khi Click -->
-      <div class="guide-cursor-body relative">
-        <svg aria-hidden="true" focusable="false" width="30" height="30" viewBox="0 0 24 24" fill="none"
-          class="-ml-[5px] -mt-[5px]"
-          style="filter: drop-shadow(0 6px 12px rgba(79, 70, 229, 0.48)) drop-shadow(0 2px 4px rgba(15, 23, 42, 0.42));">
-          <defs>
-            <linearGradient id="${safeGradId}" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#38BDF8"/>
-              <stop offset="52%" stop-color="#6366F1"/>
-              <stop offset="100%" stop-color="#D946EF"/>
-            </linearGradient>
-          </defs>
+    <div class="relative w-0 h-0 select-none pointer-events-none">
+      <div class="guide-cursor-body relative w-0 h-0">
+        <svg aria-hidden="true" focusable="false" width="25" height="25" viewBox="0 0 24 24" fill="none"
+          style="position: absolute; left: -3.8px; top: -3.8px; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.34));">
           <path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"
-            fill="url(#${safeGradId})" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+            fill="#d71920" stroke="#ffffff" stroke-width="2.3" stroke-linejoin="round"/>
         </svg>
       </div>
 
-      <!-- Thẻ hành động FollowingPointer Pill trượt mượt theo đuôi chuột -->
+      <!-- Thẻ hành động màu Vàng Jollibee (#ffc72c) viền trắng sắc nét, không dùng gradient -->
       <div id="guide-cursor-action-pill"
-        class="${actionLabel ? 'opacity-100' : 'opacity-0'} absolute left-4 top-4 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white ring-2 ring-white/95 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow-[0_8px_20px_-4px_rgba(79,70,229,0.65)] whitespace-nowrap inline-flex items-center gap-1 transition-all duration-200">
-        <span class="w-1.5 h-1.5 rounded-full bg-[#fde047] animate-pulse flex-shrink-0"></span>
+        class="${actionLabel ? 'opacity-100' : 'opacity-0'} absolute left-4 top-3.5 bg-[#ffc72c] text-gray-950 border-2 border-white text-[10px] font-black px-2.5 py-0.5 rounded-full shadow-md whitespace-nowrap inline-flex items-center gap-1 transition-opacity duration-150">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#d71920] flex-shrink-0"></span>
         <span data-cursor-pill-text>${escapeHtml(actionLabel)}</span>
       </div>
     </div>
@@ -158,51 +143,51 @@ export function buildSleekCursorSvg(actionLabel = '', { gradId = 'aceternity-cur
 }
 
 /**
- * Tổ hợp hiệu ứng Click 4 lớp kiểu React Bits <ClickSpark /> + Dual Sonar Rings + Nhãn CLICK!
+ * Tổ hợp hiệu ứng Click 4 lớp tông Đỏ #d71920 & Vàng #ffc72c Jollibee đồng tâm đúng mũi chuột (0, 0)
  */
 function buildClickSparkEffectsHtml() {
   const rays = [0, 45, 90, 135, 180, 225, 270, 315]
     .map((deg, idx) => {
-      const stroke = idx % 2 === 0 ? '#FDE047' : '#818CF8';
+      const stroke = idx % 2 === 0 ? '#ffc72c' : '#d71920';
       return `<line x1="28" y1="6" x2="28" y2="15" stroke="${stroke}" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="10 20" transform="rotate(${deg} 28 28)"/>`;
     })
     .join('');
 
   return `
-    <span id="guide-cursor-ripple" class="pointer-events-none absolute left-0 top-0 w-9 h-9 rounded-full border-2 border-indigo-400 bg-indigo-400/25 opacity-0"></span>
-    <span id="guide-cursor-ripple-outer" class="pointer-events-none absolute left-0 top-0 w-11 h-11 rounded-full border-2 border-[#ffc72c] bg-[#ffc72c]/15 opacity-0"></span>
+    <span id="guide-cursor-ripple" class="pointer-events-none absolute left-0 top-0 w-9 h-9 rounded-full border-2 border-[#d71920] bg-[#d71920]/20 opacity-0"></span>
+    <span id="guide-cursor-ripple-outer" class="pointer-events-none absolute left-0 top-0 w-11 h-11 rounded-full border-2 border-[#ffc72c] bg-[#ffc72c]/25 opacity-0"></span>
     <svg id="guide-click-sparks" aria-hidden="true" focusable="false" width="56" height="56" viewBox="0 0 56 56"
       class="guide-spark-svg pointer-events-none absolute -left-7 -top-7">
       ${rays}
     </svg>
-    <span id="guide-click-pop-tag" class="pointer-events-none absolute left-0 -top-2 bg-[#ffc72c] text-gray-950 border border-white text-[8.5px] font-black px-1.5 py-0.2 rounded-full shadow-md opacity-0 whitespace-nowrap">
+    <span id="guide-click-pop-tag" class="pointer-events-none absolute left-0 -top-2 bg-[#d71920] text-white border border-[#ffc72c] text-[8.5px] font-black px-1.5 py-0.2 rounded-full shadow-md opacity-0 whitespace-nowrap">
       ✦ CLICK!
     </span>
   `;
 }
 
 /**
- * Hộp chú thích trực quan ngay trong màn hình ("Chỗ này làm gì / Cần bấm gì") có mũi tên chỉ thẳng vào phần tử đang thao tác
+ * Hộp chú thích trực quan ngay trong màn hình ("Chỗ này làm gì / Bấm nút này") tông màu Jollibee thuần
  */
-function buildInSceneCalloutHtml({ arrow = 'up', tag = 'CHỖ NÀY', html = '', tone = 'indigo' }) {
-  const toneMap = {
-    indigo: 'bg-slate-900/95 text-white border-indigo-400/80',
-    emerald: 'bg-emerald-950/95 text-white border-emerald-400/80',
-    amber: 'bg-slate-900/95 text-white border-[#ffc72c]'
-  };
-  const badgeToneMap = {
-    indigo: 'bg-indigo-500 text-white',
-    emerald: 'bg-emerald-500 text-white',
-    amber: 'bg-[#ffc72c] text-gray-950'
-  };
+function buildInSceneCalloutHtml({ arrow = 'up', tag = 'CHỖ NÀY', html = '', tone = 'red' }) {
+  const boxCls =
+    tone === 'emerald'
+      ? 'bg-emerald-950 text-white border-emerald-400'
+      : 'bg-gray-900 text-white border-[#ffc72c]';
+  const badgeCls =
+    tone === 'emerald'
+      ? 'bg-emerald-500 text-white'
+      : tone === 'amber'
+        ? 'bg-[#ffc72c] text-gray-950'
+        : 'bg-[#d71920] text-white';
   const arrowLabel = arrow === 'up' ? '⬆️' : arrow === 'down' ? '⬇️' : '👉';
 
   return `
-    <div class="animate-guide-pop rounded-xl px-2.5 py-1.5 border ${toneMap[tone] || toneMap.indigo} shadow-md flex items-center gap-1.5 text-[9.5px] leading-snug">
-      <span class="px-1.5 py-0.5 rounded-md font-black text-[8px] uppercase tracking-wide flex-shrink-0 ${badgeToneMap[tone] || badgeToneMap.indigo}">
+    <div class="animate-guide-pop rounded-xl px-2.5 py-1.5 border ${boxCls} shadow-sm flex items-center gap-1.5 text-[9.5px] leading-snug">
+      <span class="px-1.5 py-0.5 rounded-md font-black text-[8px] uppercase tracking-wide flex-shrink-0 ${badgeCls}">
         ${arrowLabel} ${escapeHtml(tag)}
       </span>
-      <span class="font-bold text-slate-100">${html}</span>
+      <span class="font-bold text-gray-100">${html}</span>
     </div>
   `;
 }
@@ -212,17 +197,17 @@ function buildInSceneCalloutHtml({ arrow = 'up', tag = 'CHỖ NÀY', html = '', 
  */
 function wrapMiniBrowserFrame(innerHtml, urlLabel = 'jollibee-discount-order.vercel.app') {
   return `
-    <div class="w-full rounded-2xl overflow-hidden border border-white/20 shadow-2xl bg-gray-50 text-gray-800 select-none">
-      <div class="bg-slate-800 text-slate-200 px-2.5 py-1 flex items-center justify-between gap-2 border-b border-slate-700">
+    <div class="w-full rounded-2xl overflow-hidden border border-gray-700 shadow-xl bg-gray-50 text-gray-800 select-none">
+      <div class="bg-gray-800 text-gray-200 px-2.5 py-1 flex items-center justify-between gap-2 border-b border-gray-700">
         <div class="flex items-center gap-1">
-          <span class="w-2 h-2 rounded-full bg-rose-400"></span>
-          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span class="w-2 h-2 rounded-full bg-[#d71920]"></span>
+          <span class="w-2 h-2 rounded-full bg-[#ffc72c]"></span>
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
         </div>
-        <div class="flex-1 max-w-[240px] bg-slate-900/90 text-[9px] font-bold text-slate-300 px-2.5 py-0.5 rounded-md text-center truncate border border-slate-700">
+        <div class="flex-1 max-w-[240px] bg-gray-900 text-[9px] font-bold text-gray-200 px-2.5 py-0.5 rounded-md text-center truncate border border-gray-700">
           🔒 ${escapeHtml(urlLabel)}
         </div>
-        <span class="text-[8.5px] font-extrabold text-amber-300">-15k/100k</span>
+        <span class="text-[8.5px] font-extrabold text-[#ffc72c]">-15k/100k</span>
       </div>
       ${innerHtml}
     </div>
@@ -230,7 +215,9 @@ function wrapMiniBrowserFrame(innerHtml, urlLabel = 'jollibee-discount-order.ver
 }
 
 /**
- * Phụ đề Video Clip (24 nhịp chi tiết ứng với 8 chương × 3 nhịp) — hiển thị như phụ đề CapCut / YouTube ngay dưới khung hình
+ * Phụ đề Video Clip (24 nhịp chi tiết ứng với 8 chương × 3 nhịp)
+ * Lưu ý: left/top dưới đây chỉ là giá trị dự phòng cho môi trường test không có DOM layout;
+ * trên trình duyệt thật, con trỏ tự đo chính xác tâm của phần tử [data-guide-target="true"]!
  */
 function getSceneBeatMeta(sceneIdx, phase, config = {}) {
   const displayPhone = escapeHtml(config.hotline || '0985194873');
@@ -239,16 +226,16 @@ function getSceneBeatMeta(sceneIdx, phase, config = {}) {
     // ==================== CHƯƠNG 1: TÌM MÓN & XEM MENU ====================
     [
       {
-        left: '28%',
-        top: '28%',
+        left: '30%',
+        top: '29%',
         click: true,
         pill: 'Bấm ô Tìm kiếm',
         actionTag: '🔍 BƯỚC 1/8 • TÌM MÓN NHANH',
         subtitleHtml: 'Chạm vào <mark class="guide-sub-hl">ô Tìm kiếm</mark> ở đầu trang — bạn gõ <mark class="guide-sub-hl">có dấu hay không dấu</mark> đều ra món ngay!'
       },
       {
-        left: '44%',
-        top: '28%',
+        left: '42%',
+        top: '29%',
         click: false,
         typewriterTarget: 'cap doi',
         pill: 'Gõ: "cap doi"',
@@ -256,8 +243,8 @@ function getSceneBeatMeta(sceneIdx, phase, config = {}) {
         subtitleHtml: 'Gõ thử <mark class="guide-sub-hl">"cap doi"</mark> (hoặc chạm thanh Danh mục đỏ) → Món từ 100k hiện sẵn giá giảm <mark class="guide-sub-hl">-15k/100k</mark>!'
       },
       {
-        left: '76%',
-        top: '90%',
+        left: '80%',
+        top: '88%',
         click: true,
         pill: 'Bấm: Tùy Chỉnh Combo',
         actionTag: '👆 THAO TÁC CẦN BẤM',
@@ -267,24 +254,24 @@ function getSceneBeatMeta(sceneIdx, phase, config = {}) {
     // ==================== CHƯƠNG 2: TÙY CHỈNH COMBO ====================
     [
       {
-        left: '52%',
-        top: '27%',
+        left: '48%',
+        top: '25%',
         click: true,
         pill: 'Mở mục Chọn Gà',
         actionTag: '🍗 BƯỚC 2/8 • XEM TÙY CHỌN',
         subtitleHtml: 'Trong bảng Combo, bấm vào <mark class="guide-sub-hl">thanh tiêu đề màu vàng</mark> để xổ danh sách vị Gà, Mì Ý và Nước ngọt.'
       },
       {
-        left: '86%',
-        top: '48%',
+        left: '90%',
+        top: '44%',
         click: true,
         pill: 'Tích: Gà Sốt Cay (+2k)',
         actionTag: '👆 CHỌN VỊ YÊU THÍCH',
         subtitleHtml: 'Chạm tích tròn <mark class="guide-sub-hl">"Gà Sốt Cay (+2.000đ)"</mark> hoặc nâng cỡ <mark class="guide-sub-hl">Mì Ý Lớn (+10k)</mark> — giá tự cộng tức thì!'
       },
       {
-        left: '76%',
-        top: '90%',
+        left: '80%',
+        top: '88%',
         click: true,
         pill: 'Bấm: + Thêm Vào Giỏ',
         actionTag: '🛒 LƯU VÀO GIỎ HÀNG',
@@ -294,24 +281,24 @@ function getSceneBeatMeta(sceneIdx, phase, config = {}) {
     // ==================== CHƯƠNG 3: GOM MỐC FREESHIP 200K ====================
     [
       {
-        left: '74%',
-        top: '49%',
+        left: '84%',
+        top: '28%',
         click: true,
         pill: 'Thêm món đủ 200k',
         actionTag: '💡 BƯỚC 3/8 • MẸO ĐẶT HỜI NHẤT',
         subtitleHtml: 'Gom đơn gốc từ <mark class="guide-sub-hl">100k giảm 15k</mark> • Đặc biệt từ <mark class="guide-sub-hl">200.000đ gốc</mark> được giảm 30k–45k + <mark class="guide-sub-hl">FREESHIP 0đ</mark>!'
       },
       {
-        left: '34%',
-        top: '89%',
+        left: '36%',
+        top: '86%',
         click: false,
         pill: 'Đã mở khóa FREESHIP!',
         actionTag: '🎉 ĐÃ ĐẠT MỐC FREESHIP',
         subtitleHtml: 'Nhìn thanh dưới đáy: Đơn gốc 314k đã tự giảm <mark class="guide-sub-hl">-45.000đ</mark> (còn 269k) kèm <mark class="guide-sub-hl">Miễn phí giao hàng</mark>!'
       },
       {
-        left: '78%',
-        top: '89%',
+        left: '80%',
+        top: '84%',
         click: true,
         pill: 'Bấm: Xem Giỏ & Chốt Đơn',
         actionTag: '👆 MỞ GIỎ HÀNG CHỐT ĐƠN',
@@ -321,26 +308,26 @@ function getSceneBeatMeta(sceneIdx, phase, config = {}) {
     // ==================== CHƯƠNG 4: CHỌN HÌNH THỨC NHẬN ĐƠN ====================
     [
       {
-        left: '48%',
-        top: '43%',
+        left: '28%',
+        top: '44%',
         click: false,
-        pill: '2 cách nhận đơn',
+        pill: 'Chọn 1 trong 2 ô',
         actionTag: '⚠️ BƯỚC 4/8 • CHỌN CÁCH NHẬN',
         subtitleHtml: 'Khi Giỏ hàng mở ra, chỗ này <mark class="guide-sub-hl">bắt buộc chạm chọn 1 trong 2 ô</mark>: Giao Tận Nơi hoặc Ăn Tại Quán.'
       },
       {
-        left: '27%',
-        top: '43%',
+        left: '28%',
+        top: '44%',
         click: true,
         pill: 'Chọn: Giao Tận Nơi',
         actionTag: '🛵 CHỌN GIAO TẬN NƠI',
         subtitleHtml: 'Chạm ô <mark class="guide-sub-hl">"Giao Tận Nơi"</mark> để shipper Jollibee giao tới cửa (hoặc chạm ô bên phải nếu muốn <mark class="guide-sub-hl">Ăn Tại Quán</mark>).'
       },
       {
-        left: '44%',
-        top: '86%',
+        left: '26%',
+        top: '88%',
         click: true,
-        pill: 'Sửa vị gà / Số lượng',
+        pill: 'Bấm: Đổi món',
         actionTag: '⚙️ ĐỔI MÓN NGAY TRONG GIỎ',
         subtitleHtml: 'Muốn đổi lại vị gà hay tăng giảm phần ăn? Bấm nút <mark class="guide-sub-hl">"Đổi món"</mark> hoặc <mark class="guide-sub-hl">[- / +]</mark> ngay tại dòng món!'
       }
@@ -349,23 +336,23 @@ function getSceneBeatMeta(sceneIdx, phase, config = {}) {
     [
       {
         left: '50%',
-        top: '29%',
+        top: '28%',
         click: true,
         pill: 'Bấm nhanh: +45 phút',
         actionTag: '⏰ BƯỚC 5/8 • NẾU ĂN TẠI QUÁN',
         subtitleHtml: 'Nếu chọn <mark class="guide-sub-hl">Ăn Tại Quán</mark>, bảng chọn giờ hiện ra — bấm nút nhanh <mark class="guide-sub-hl">+45 phút</mark> hoặc tự cuộn bên dưới.'
       },
       {
-        left: '64%',
-        top: '50%',
+        left: '66%',
+        top: '49%',
         click: true,
         pill: 'Cuộn giờ 09:00–21:00',
         actionTag: '🕘 GIỜ HOẠT ĐỘNG 09:00 – 21:00',
         subtitleHtml: 'Cuộn chọn Giờ & Phút trong khung <mark class="guide-sub-hl">09:00 – 21:00</mark> (báo trước ít nhất <mark class="guide-sub-hl">30 phút</mark>, không cần nhập địa chỉ quán).'
       },
       {
-        left: '52%',
-        top: '89%',
+        left: '50%',
+        top: '88%',
         click: true,
         pill: 'Bấm: Xác nhận giờ',
         actionTag: '✅ XÁC NHẬN GIỜ GHÉ QUÁN',
@@ -376,7 +363,7 @@ function getSceneBeatMeta(sceneIdx, phase, config = {}) {
     [
       {
         left: '26%',
-        top: '47%',
+        top: '38%',
         click: true,
         typewriterTarget: 'Nguyễn Văn',
         pill: 'Điền ô Họ *',
@@ -385,7 +372,7 @@ function getSceneBeatMeta(sceneIdx, phase, config = {}) {
       },
       {
         left: '70%',
-        top: '47%',
+        top: '38%',
         click: true,
         typewriterTarget: 'Minh',
         pill: 'Điền Tên * & SĐT *',
@@ -393,8 +380,8 @@ function getSceneBeatMeta(sceneIdx, phase, config = {}) {
         subtitleHtml: 'Điền tiếp ô <mark class="guide-sub-hl">Tên *</mark> bên phải (<mark class="guide-sub-hl">"Minh"</mark>) và <mark class="guide-sub-hl">Số điện thoại 10 số</mark> để tài xế liên hệ khi giao.'
       },
       {
-        left: '62%',
-        top: '74%',
+        left: '66%',
+        top: '63%',
         click: true,
         typewriterTarget: '125 Cầu Giấy, P. Quan Hoa, HN',
         pill: 'Nhập địa chỉ chi tiết',
@@ -405,7 +392,7 @@ function getSceneBeatMeta(sceneIdx, phase, config = {}) {
     // ==================== CHƯƠNG 7: XEM THỰC TRẢ & SAO CHÉP ĐƠN ====================
     [
       {
-        left: '54%',
+        left: '50%',
         top: '88%',
         click: true,
         pill: 'Bấm: Sao Chép Đơn',
@@ -414,15 +401,15 @@ function getSceneBeatMeta(sceneIdx, phase, config = {}) {
       },
       {
         left: '50%',
-        top: '36%',
+        top: '34%',
         click: false,
         pill: 'Đã chép vào máy!',
         actionTag: '✅ ĐÃ LƯU ĐƠN VÀO BỘ NHỚ TẠM',
         subtitleHtml: 'Bảng thông báo <mark class="guide-sub-hl">"Đã Sao Chép Đơn Thành Công!"</mark> hiện lên — toàn bộ món & địa chỉ đã chép sẵn!'
       },
       {
-        left: '52%',
-        top: '63%',
+        left: '50%',
+        top: '64%',
         click: true,
         pill: `Mở Zalo (${displayPhone})`,
         actionTag: '👆 CHỌN KÊNH GỬI ĐƠN CHO SHOP',
@@ -432,7 +419,7 @@ function getSceneBeatMeta(sceneIdx, phase, config = {}) {
     // ==================== CHƯƠNG 8: DÁN GỬI ZALO & CHỦ SHOP XÁC NHẬN ====================
     [
       {
-        left: '84%',
+        left: '88%',
         top: '90%',
         click: true,
         pill: 'Dán (Paste) & Bấm Gửi',
@@ -440,15 +427,15 @@ function getSceneBeatMeta(sceneIdx, phase, config = {}) {
         subtitleHtml: 'Tại khung chat Zalo, nhấn giữ ô tin nhắn chọn <mark class="guide-sub-hl">"Dán (Paste)"</mark> đơn vừa chép rồi bấm nút <mark class="guide-sub-hl">"Gửi ➤"</mark>!'
       },
       {
-        left: '70%',
-        top: '40%',
+        left: '68%',
+        top: '42%',
         click: false,
         pill: 'Đã gửi đơn sang Shop!',
         actionTag: '📨 ĐƠN ĐÃ GỬI TỚI CHỦ SHOP',
         subtitleHtml: `Tin nhắn đơn hàng đầy đủ đã gửi sang Zalo <mark class="guide-sub-hl">${displayPhone}</mark> — chủ shop kiểm tra chi nhánh ngay lập tức!`
       },
       {
-        left: '66%',
+        left: '64%',
         top: '70%',
         click: true,
         pill: 'Shop xác nhận lên đơn!',
@@ -462,7 +449,7 @@ function getSceneBeatMeta(sceneIdx, phase, config = {}) {
 }
 
 /**
- * Dựng giao diện chính thực tế + Chú thích chỉ dẫn tại chỗ ("Chỗ này làm gì") cho từng Cảnh (0..7) x Nhịp (0..2)
+ * Dựng giao diện chính thực tế + Đánh dấu chính xác phần tử mục tiêu [data-guide-target="true"] cho từng Nhịp (0..2)
  */
 function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
   const displayPhone = escapeHtml(config.hotline || '0985194873');
@@ -495,8 +482,9 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
           </div>
         </div>
 
-        <!-- Ô Tìm kiếm thật được tô sáng khi đang thao tác -->
-        <div class="relative flex items-center bg-white rounded-lg px-2 py-1 text-[9.5px] ${phase <= 1 ? 'guide-target-active' : ''}">
+        <!-- Ô Tìm kiếm thật được gắn data-guide-target ở nhịp 0 & 1 -->
+        <div ${phase <= 1 ? `data-guide-target="true" data-guide-anchor-x="${phase === 0 ? '0.28' : '0.38'}" data-guide-anchor-y="0.5"` : ''}
+          class="relative flex items-center bg-white rounded-lg px-2 py-1 text-[9.5px] ${phase <= 1 ? 'guide-target-active' : ''}">
           <span class="text-gray-400 mr-1.5">${IconSearch('w-3 h-3')}</span>
           ${phase === 0 ? `
             <span class="text-gray-500 font-semibold truncate">Tìm món (VD: ga gion, mi y, cap doi)...</span>
@@ -512,18 +500,18 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
         ${phase <= 1 ? buildInSceneCalloutHtml({
           arrow: 'up',
           tag: phase === 0 ? 'CHỖ NÀY GÕ TÌM MÓN' : 'ĐANG LỌC TỨC THÌ',
-          tone: 'indigo',
+          tone: 'amber',
           html: phase === 0
             ? 'Bấm ô trắng phía trên để tìm món — gõ <b>không dấu</b> vẫn ra chuẩn!'
             : 'Gõ <b>"cap doi"</b> → Hệ thống lọc ngay Combo giảm sẵn <b>-15.000đ</b> bên dưới!'
         }) : ''}
 
         <!-- Thẻ món thật Cặp Đôi Ăn Ý -->
-        <div class="bg-white rounded-xl p-2 border-2 border-amber-300 shadow-xs">
+        <div class="bg-white rounded-xl p-2 border-2 border-[#ffc72c] shadow-xs">
           <div class="flex gap-2 items-start">
-            <img src="${imgCapDoi}" alt="Cặp Đôi Ăn Ý" class="w-13 h-13 rounded-lg bg-amber-50 p-0.5 border border-amber-100 object-contain flex-shrink-0" onerror="this.onerror=null;this.src='${FALLBACK_FOOD_IMAGE}'">
+            <img src="${imgCapDoi}" alt="Cặp Đôi Ăn Ý" class="w-12 h-12 rounded-lg bg-amber-50 p-0.5 border border-amber-100 object-contain flex-shrink-0" onerror="this.onerror=null;this.src='${FALLBACK_FOOD_IMAGE}'">
             <div class="flex-1 min-w-0">
-              <span class="inline-flex items-center gap-0.5 bg-gradient-to-r from-[#d71920] to-orange-500 text-white text-[7.5px] font-black px-1.5 py-0.5 rounded-full uppercase">🔥 Bán chạy #1</span>
+              <span class="inline-flex items-center gap-0.5 bg-[#d71920] text-white text-[7.5px] font-black px-1.5 py-0.5 rounded-full uppercase">🔥 Bán chạy #1</span>
               <div class="font-black text-[11px] text-gray-900 leading-tight mt-0.5">Cặp Đôi Ăn Ý</div>
               <div class="text-[8.5px] text-gray-600 truncate">• 2 Gà Giòn Vui Vẻ • 2 Mì Ý Jolly vừa • 1 Khoai + 2 Nước</div>
               <div class="flex items-baseline gap-1.5 mt-0.5">
@@ -543,7 +531,8 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
 
           <div class="mt-1.5 pt-1.5 border-t border-gray-100 flex items-center justify-between">
             <span class="text-[8.5px] text-gray-500 font-bold flex items-center gap-1">${IconSliders('w-2.5 h-2.5 text-[#d71920]')} Chọn vị gà & nước</span>
-            <span class="px-2.5 py-1 rounded-lg bg-[#ffc72c] text-gray-950 font-extrabold text-[9.5px] flex items-center gap-1 shadow-xs transition-transform ${isClickingComboBtn ? 'guide-target-active scale-[1.03]' : ''}">
+            <span ${isClickingComboBtn ? 'data-guide-target="true" data-guide-anchor-x="0.5" data-guide-anchor-y="0.5"' : ''}
+              class="px-2.5 py-1 rounded-lg bg-[#ffc72c] text-gray-950 font-extrabold text-[9.5px] flex items-center gap-1 shadow-xs ${isClickingComboBtn ? 'guide-target-active' : ''}">
               ${IconSliders('w-2.5 h-2.5')} Tùy Chỉnh Combo
             </span>
           </div>
@@ -569,9 +558,10 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
           <div class="p-2 space-y-1.5 bg-amber-50/20">
             <!-- Thanh vàng CHỌN GÀ 1 -->
             <div class="rounded-xl overflow-hidden border border-amber-200 bg-white">
-              <div class="bg-[#ffc72c] px-2.5 py-1 flex items-center justify-between text-[9px] font-black text-gray-900 ${phase === 0 ? 'guide-target-active' : ''}">
+              <div ${phase === 0 ? 'data-guide-target="true" data-guide-anchor-x="0.35" data-guide-anchor-y="0.5"' : ''}
+                class="bg-[#ffc72c] px-2.5 py-1 flex items-center justify-between text-[9px] font-black text-gray-900 ${phase === 0 ? 'guide-target-active' : ''}">
                 <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-[#d71920]"></span> CHỌN GÀ 1</span>
-                <span class="bg-white/90 px-1.5 py-0.2 rounded-full text-[8px] border border-amber-300 truncate">${pickedSpicy ? '1 Miếng Gà Sốt Cay' : '1 miếng Gà Giòn Vui Vẻ'}</span>
+                <span class="bg-white px-1.5 py-0.2 rounded-full text-[8px] border border-amber-300 truncate">${pickedSpicy ? '1 Miếng Gà Sốt Cay' : '1 miếng Gà Giòn Vui Vẻ'}</span>
               </div>
               <div class="divide-y divide-amber-100/70 text-[9px]">
                 <div class="px-2.5 py-1 flex items-center justify-between ${!pickedSpicy ? 'bg-amber-50/70 font-bold' : ''}">
@@ -588,17 +578,17 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
                   </div>
                   <div class="flex items-center gap-1.5">
                     <span class="text-[#d71920] font-extrabold">+2.000đ</span>
-                    <span class="w-3.5 h-3.5 rounded-full border-2 ${pickedSpicy ? 'border-[#d71920] bg-[#d71920]' : 'border-gray-300'}"></span>
+                    <span ${phase === 1 ? 'data-guide-target="true" data-guide-anchor-x="0.5" data-guide-anchor-y="0.5"' : ''}
+                      class="w-3.5 h-3.5 rounded-full border-2 ${pickedSpicy ? 'border-[#d71920] bg-[#d71920]' : 'border-gray-300'}"></span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- Chú thích tại chỗ đổi theo đúng thao tác trong ComboModal -->
             ${buildInSceneCalloutHtml({
               arrow: clickingAddBtn ? 'down' : 'up',
               tag: phase === 0 ? 'BẤM THANH VÀNG' : phase === 1 ? 'TÍCH ĐỔI MÓN' : 'BẤM NÚT ĐỎ DƯỚI',
-              tone: clickingAddBtn ? 'amber' : 'indigo',
+              tone: 'amber',
               html: phase === 0
                 ? 'Chạm vào các thanh vàng để xem danh sách đổi vị Gà, Mì Ý, Khoai & Nước!'
                 : phase === 1
@@ -606,7 +596,6 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
                   : 'Đã chọn xong vị ưng ý → Bấm nút đỏ <b>"+ Thêm Vào Giỏ"</b> bên dưới!'
             })}
 
-            <!-- Nhóm nâng cấp Mì Ý -->
             <div class="rounded-xl overflow-hidden border border-amber-200 bg-white px-2.5 py-1 flex items-center justify-between text-[8.5px]">
               <div class="flex items-center gap-2">
                 <img src="${imgMiJollyUp}" alt="Mì Ý Lớn" class="w-6 h-6 rounded border border-amber-100 bg-white object-contain" onerror="this.onerror=null;this.src='${FALLBACK_FOOD_IMAGE}'">
@@ -622,7 +611,8 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
               <div class="text-[8px] text-gray-500">Giá combo đã chọn:</div>
               <div class="font-black text-xs text-[#d71920]">${totalPrice} <span class="text-[8px] text-emerald-700 font-bold">(Giảm -15k!)</span></div>
             </div>
-            <div class="px-3 py-1.5 rounded-xl bg-[#d71920] text-white font-extrabold text-[9.5px] flex items-center gap-1 shadow-sm ${clickingAddBtn ? 'guide-target-active scale-[1.03]' : ''}">
+            <div ${clickingAddBtn ? 'data-guide-target="true" data-guide-anchor-x="0.5" data-guide-anchor-y="0.5"' : ''}
+              class="px-3 py-1.5 rounded-xl bg-[#d71920] text-white font-extrabold text-[9.5px] flex items-center gap-1 shadow-sm ${clickingAddBtn ? 'guide-target-active' : ''}">
               ${IconPlus('w-3 h-3')} Thêm Vào Giỏ
             </div>
           </div>
@@ -638,7 +628,6 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
 
     return wrapMiniBrowserFrame(`
       <div class="p-2.5 bg-gray-50 space-y-2">
-        <!-- Thẻ món thứ 2 giúp đạt mốc >= 200k -->
         <div class="bg-white rounded-xl p-2 border border-gray-200 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <img src="${imgCangCay}" alt="Càng Cay Càng Mê" class="w-11 h-11 rounded-lg bg-amber-50 p-0.5 border border-amber-100 object-contain flex-shrink-0" onerror="this.onerror=null;this.src='${FALLBACK_FOOD_IMAGE}'">
@@ -648,7 +637,8 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
               <div class="text-[9.5px] font-black text-[#d71920]">Chỉ còn: 142.000đ <span class="text-[8px] text-gray-400 line-through font-normal">157.000đ</span></div>
             </div>
           </div>
-          <span class="px-2 py-1 rounded-lg ${unlockedFreeship ? 'bg-emerald-600 text-white' : 'bg-[#ffc72c] text-gray-950 guide-target-active'} font-extrabold text-[8.5px] flex-shrink-0">
+          <span ${phase === 0 ? 'data-guide-target="true" data-guide-anchor-x="0.5" data-guide-anchor-y="0.5"' : ''}
+            class="px-2 py-1 rounded-lg ${unlockedFreeship ? 'bg-emerald-600 text-white' : 'bg-[#ffc72c] text-gray-950 guide-target-active'} font-extrabold text-[8.5px] flex-shrink-0">
             ${unlockedFreeship ? '✓ Đã gom (2 món)' : '+ Thêm Combo'}
           </span>
         </div>
@@ -656,7 +646,7 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
         ${buildInSceneCalloutHtml({
           arrow: 'down',
           tag: phase === 0 ? 'MẸO FREESHIP 200K' : phase === 1 ? 'ĐÃ GIẢM -45K + 0Đ SHIP' : 'BẤM NÚT ĐỎ GÓC PHẢI',
-          tone: unlockedFreeship ? 'emerald' : 'indigo',
+          tone: unlockedFreeship ? 'emerald' : 'amber',
           html: phase === 0
             ? 'Đơn gốc từ <b>100k giảm 15k</b> • Gom từ <b>200.000đ gốc</b> được <b>FREESHIP 0đ</b> tận nơi!'
             : phase === 1
@@ -664,14 +654,13 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
               : 'Chọn xong món ăn → Bấm nút đỏ <b>"Xem Giỏ & Chốt Đơn →"</b> ngay bên dưới!'
         })}
 
-        <!-- Thanh Giỏ hàng nổi dưới đáy giống thật 100% -->
         <div class="p-2 rounded-2xl bg-white border-2 border-red-200 shadow-md flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <div class="relative w-8 h-8 rounded-xl bg-[#ffc72c] text-gray-900 flex items-center justify-center flex-shrink-0">
               ${IconShoppingBag('w-4 h-4')}
               <span class="absolute -top-1.5 -right-1.5 bg-[#d71920] text-white text-[8px] font-black w-4 h-4 rounded-full flex items-center justify-center">${unlockedFreeship ? '2' : '1'}</span>
             </div>
-            <div class="min-w-0">
+            <div ${phase === 1 ? 'data-guide-target="true" data-guide-anchor-x="0.45" data-guide-anchor-y="0.5"' : ''} class="min-w-0">
               <div class="flex items-baseline gap-1">
                 <span class="font-black text-xs text-[#d71920]">${unlockedFreeship ? '269.000đ' : '142.000đ'}</span>
                 <span class="text-[8px] text-gray-400 line-through">${unlockedFreeship ? '314.000đ' : '157.000đ'}</span>
@@ -681,7 +670,8 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
               </div>
             </div>
           </div>
-          <div class="px-2.5 py-1.5 rounded-xl bg-[#d71920] text-white font-extrabold text-[9.5px] flex items-center gap-1 flex-shrink-0 ${clickingOpenCart ? 'guide-target-active scale-[1.03]' : ''}">
+          <div ${clickingOpenCart ? 'data-guide-target="true" data-guide-anchor-x="0.5" data-guide-anchor-y="0.5"' : ''}
+            class="px-2.5 py-1.5 rounded-xl bg-[#d71920] text-white font-extrabold text-[9.5px] flex items-center gap-1 flex-shrink-0 ${clickingOpenCart ? 'guide-target-active' : ''}">
             <span>Xem Giỏ & Chốt Đơn</span>
             ${IconArrowRight('w-3 h-3')}
           </div>
@@ -703,14 +693,14 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
         </div>
 
         <div class="p-2 space-y-1.5">
-          <!-- Khung chọn hình thức bắt buộc -->
           <div class="p-2 rounded-xl ${pickedDelivery ? 'bg-amber-50/60 border border-amber-200' : 'bg-red-50/80 border-2 border-[#d71920]'}">
             <div class="text-[8.5px] font-extrabold text-gray-900 mb-1 flex items-center justify-between">
               <span>Hình thức nhận đơn <span class="text-[#d71920]">*</span></span>
-              <span class="text-[8px] px-1.5 py-0.2 rounded-full ${pickedDelivery ? 'bg-emerald-100 text-emerald-800 font-black' : 'bg-red-600 text-white font-bold'}">${pickedDelivery ? '✓ Đã chọn Giao Tận Nơi' : 'Chạm chọn 1 trong 2'}</span>
+              <span class="text-[8px] px-1.5 py-0.2 rounded-full ${pickedDelivery ? 'bg-emerald-100 text-emerald-800 font-black' : 'bg-[#d71920] text-white font-bold'}">${pickedDelivery ? '✓ Đã chọn Giao Tận Nơi' : 'Chạm chọn 1 trong 2'}</span>
             </div>
             <div class="grid grid-cols-2 gap-1.5 text-[9px]">
-              <div class="p-1.5 rounded-xl border-2 flex items-center gap-1.5 ${pickedDelivery ? 'border-[#d71920] bg-white text-[#d71920] font-black shadow-xs' : 'border-gray-200 bg-white font-bold text-gray-700'} ${phase === 1 ? 'guide-target-active' : ''}">
+              <div ${phase <= 1 ? 'data-guide-target="true" data-guide-anchor-x="0.5" data-guide-anchor-y="0.5"' : ''}
+                class="p-1.5 rounded-xl border-2 flex items-center gap-1.5 ${pickedDelivery ? 'border-[#d71920] bg-white text-[#d71920] font-black shadow-xs' : 'border-gray-200 bg-white font-bold text-gray-700'} ${phase === 1 ? 'guide-target-active' : ''}">
                 ${IconBike('w-3.5 h-3.5 flex-shrink-0')}
                 <div>
                   <div>Giao Tận Nơi</div>
@@ -730,7 +720,7 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
           ${buildInSceneCalloutHtml({
             arrow: focusEditBtn ? 'down' : 'up',
             tag: phase === 0 ? 'BẮT BUỘC CHỌN 1 Ô' : phase === 1 ? 'ĐÃ CHỌN GIAO TẬN NƠI' : 'SỬA MÓN TẠI CHỖ',
-            tone: focusEditBtn ? 'amber' : 'indigo',
+            tone: 'amber',
             html: phase === 0
               ? 'Chạm chọn <b>Giao Tận Nơi</b> (ship tới nhà) hoặc <b>Ăn Tại Quán</b> (ghé Jollibee nhận)!'
               : phase === 1
@@ -738,13 +728,13 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
                 : 'Nếu muốn đổi lại vị gà / nước, bấm nút <b>"⚙ Đổi món"</b> bên dưới!'
           })}
 
-          <!-- Dòng món trong giỏ có nút Đổi món -->
           <div class="p-2 rounded-xl border border-gray-200 bg-gray-50/70 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
               <img src="${imgCapDoi}" alt="Combo" class="w-9 h-9 rounded-lg bg-white border border-amber-100 object-contain flex-shrink-0" onerror="this.onerror=null;this.src='${FALLBACK_FOOD_IMAGE}'">
               <div class="min-w-0">
                 <div class="font-extrabold text-[9.5px] text-gray-900 truncate">Cặp Đôi Ăn Ý (Gà Sốt Cay, Mì Lớn)</div>
-                <span class="inline-flex items-center gap-0.5 text-[8px] font-black px-1.5 py-0.5 rounded mt-0.5 ${focusEditBtn ? 'bg-[#ffc72c] text-gray-950 guide-target-active' : 'text-amber-800 bg-amber-100/80'}">⚙ Đổi món</span>
+                <span ${focusEditBtn ? 'data-guide-target="true" data-guide-anchor-x="0.5" data-guide-anchor-y="0.5"' : ''}
+                  class="inline-flex items-center gap-0.5 text-[8px] font-black px-1.5 py-0.5 rounded mt-0.5 ${focusEditBtn ? 'bg-[#ffc72c] text-gray-950 guide-target-active' : 'text-amber-800 bg-amber-100/80'}">⚙ Đổi món</span>
               </div>
             </div>
             <div class="flex items-center gap-1 border border-gray-200 bg-white rounded-lg px-1.5 py-0.5 text-[9.5px] font-black">
@@ -767,25 +757,25 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
       <div class="bg-black/50 p-2">
         <div class="bg-white rounded-2xl overflow-hidden shadow-xl border border-gray-100 max-w-[330px] mx-auto">
           <div class="bg-[#d71920] text-white px-3 py-1.5 flex items-center justify-between">
-            <span class="font-extrabold text-[10px] flex items-center gap-1">${IconClock('w-3.5 h-3.5 text-amber-300')} Chọn Giờ Nhận Hôm Nay (Ăn Tại Quán)</span>
+            <span class="font-extrabold text-[10px] flex items-center gap-1">${IconClock('w-3.5 h-3.5 text-[#ffc72c]')} Chọn Giờ Nhận Hôm Nay (Ăn Tại Quán)</span>
             <span class="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center">${IconX('w-2.5 h-2.5')}</span>
           </div>
 
           <div class="p-2.5 space-y-1.5">
-            <!-- 3 nút chọn nhanh -->
             <div class="grid grid-cols-3 gap-1.5 text-[8.5px] text-center">
               <span class="py-1 rounded-lg border bg-gray-50 border-gray-200 font-bold text-gray-600">⚡ Sau 30 phút</span>
-              <span class="py-1 rounded-lg border bg-[#ffc72c] border-amber-400 font-black text-gray-950 ${phase === 0 ? 'guide-target-active' : ''}">+45 phút</span>
+              <span ${phase === 0 ? 'data-guide-target="true" data-guide-anchor-x="0.5" data-guide-anchor-y="0.5"' : ''}
+                class="py-1 rounded-lg border bg-[#ffc72c] border-amber-400 font-black text-gray-950 ${phase === 0 ? 'guide-target-active' : ''}">+45 phút</span>
               <span class="py-1 rounded-lg border bg-gray-50 border-gray-200 font-bold text-gray-600">+1 tiếng</span>
             </div>
 
-            <!-- Vòng cuộn 2 cột Giờ : Phút -->
             <div class="rounded-xl border border-gray-200 bg-gray-50 p-1.5 text-center space-y-0.5 ${phase === 1 ? 'guide-target-active' : ''}">
               <div class="grid grid-cols-2 text-[8px] text-gray-400 font-bold">
                 <span>17 giờ</span>
                 <span>${pickedQuick45 ? '40 phút' : '25 phút'}</span>
               </div>
-              <div class="grid grid-cols-2 items-center bg-red-50 border-y border-[#d71920]/30 rounded-lg py-0.5 font-black text-xs text-[#d71920] relative">
+              <div ${phase === 1 ? 'data-guide-target="true" data-guide-anchor-x="0.72" data-guide-anchor-y="0.5"' : ''}
+                class="grid grid-cols-2 items-center bg-red-50 border-y border-[#d71920]/30 rounded-lg py-0.5 font-black text-xs text-[#d71920] relative">
                 <span>18 giờ</span>
                 <span class="absolute left-1/2 -translate-x-1/2">:</span>
                 <span>${pickedQuick45 ? '45 phút' : '30 phút'}</span>
@@ -799,13 +789,14 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
             ${buildInSceneCalloutHtml({
               arrow: confirmedTime ? 'down' : 'up',
               tag: 'KHUNG GIỜ 09:00 – 21:00',
-              tone: confirmedTime ? 'emerald' : 'indigo',
+              tone: confirmedTime ? 'emerald' : 'amber',
               html: confirmedTime
                 ? 'Bấm nút xác nhận bên dưới để lưu giờ ghé quán (luôn <b>0đ ship</b>)!'
                 : 'Giờ mở cửa <b>09:00 – 21:00</b> (cần đặt trước <b>ít nhất 30 phút</b> để chiên gà nóng)!'
             })}
 
-            <div class="${confirmedTime ? 'bg-emerald-600 guide-target-active' : 'bg-[#d71920]'} text-white font-extrabold text-[9.5px] py-1.5 rounded-xl text-center flex items-center justify-center gap-1">
+            <div ${confirmedTime ? 'data-guide-target="true" data-guide-anchor-x="0.5" data-guide-anchor-y="0.5"' : ''}
+              class="${confirmedTime ? 'bg-emerald-600 guide-target-active' : 'bg-[#d71920]'} text-white font-extrabold text-[9.5px] py-1.5 rounded-xl text-center flex items-center justify-center gap-1">
               ${IconCheck('w-3 h-3')}
               <span>${confirmedTime ? 'Đã lưu giờ nhận: 18:45 hôm nay!' : `Xác nhận: 18:${pickedQuick45 ? '45' : '30'} hôm nay`}</span>
             </div>
@@ -825,11 +816,11 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
             <span class="text-[8px] font-extrabold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full border border-emerald-200">⏱ Chuẩn bị >= 30 phút</span>
           </div>
 
-          <!-- Hàng đôi Họ * + Tên * chuẩn App Jollibee -->
           <div class="grid grid-cols-2 gap-1.5">
             <div>
               <label class="block text-[8px] font-extrabold text-gray-800 mb-0.5">Họ (chuẩn App Jollibee) <span class="text-[#d71920]">*</span></label>
-              <div class="px-2 py-1 rounded-lg border bg-white text-[9.5px] font-extrabold text-gray-900 ${phase === 0 ? 'border-[#d71920] guide-target-active' : 'border-emerald-500'}">
+              <div ${phase === 0 ? 'data-guide-target="true" data-guide-anchor-x="0.45" data-guide-anchor-y="0.5"' : ''}
+                class="px-2 py-1 rounded-lg border bg-white text-[9.5px] font-extrabold text-gray-900 ${phase === 0 ? 'border-[#d71920] guide-target-active' : 'border-emerald-500'}">
                 ${phase === 0
                   ? `<span data-guide-typewriter="Nguyễn Văn">Ng</span><span class="guide-typing-caret"></span>`
                   : 'Nguyễn Văn'}
@@ -837,7 +828,8 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
             </div>
             <div>
               <label class="block text-[8px] font-extrabold text-gray-800 mb-0.5">Tên <span class="text-[#d71920]">*</span></label>
-              <div class="px-2 py-1 rounded-lg border bg-white text-[9.5px] font-extrabold text-gray-900 ${phase === 1 ? 'border-[#d71920] guide-target-active' : phase > 1 ? 'border-emerald-500' : 'border-gray-300'}">
+              <div ${phase === 1 ? 'data-guide-target="true" data-guide-anchor-x="0.4" data-guide-anchor-y="0.5"' : ''}
+                class="px-2 py-1 rounded-lg border bg-white text-[9.5px] font-extrabold text-gray-900 ${phase === 1 ? 'border-[#d71920] guide-target-active' : phase > 1 ? 'border-emerald-500' : 'border-gray-300'}">
                 ${phase === 0
                   ? '<span class="text-gray-400 font-normal">VD: Minh</span>'
                   : phase === 1
@@ -847,17 +839,17 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
             </div>
           </div>
 
-          <!-- Hàng SĐT + Địa chỉ chi tiết -->
           <div class="grid grid-cols-12 gap-1.5">
             <div class="col-span-5">
               <label class="block text-[8px] font-extrabold text-gray-800 mb-0.5">Số điện thoại (10 số) <span class="text-[#d71920]">*</span></label>
-              <div class="px-2 py-1 rounded-lg border bg-white text-[9.5px] font-extrabold text-gray-900 ${phase === 1 ? 'border-indigo-500' : phase > 1 ? 'border-emerald-500' : 'border-gray-300'}">
+              <div class="px-2 py-1 rounded-lg border bg-white text-[9.5px] font-extrabold text-gray-900 ${phase === 1 ? 'border-[#ffc72c]' : phase > 1 ? 'border-emerald-500' : 'border-gray-300'}">
                 ${phase >= 1 ? '0912345678' : '<span class="text-gray-400 font-normal">09xxxxxxxx</span>'}
               </div>
             </div>
             <div class="col-span-7">
               <label class="block text-[8px] font-extrabold text-gray-800 mb-0.5">Địa chỉ nhận hàng chi tiết <span class="text-[#d71920]">*</span></label>
-              <div class="px-2 py-1 rounded-lg border bg-white text-[9.5px] font-extrabold text-gray-900 truncate ${phase === 2 ? 'border-[#d71920] guide-target-active' : 'border-gray-300'}">
+              <div ${phase === 2 ? 'data-guide-target="true" data-guide-anchor-x="0.5" data-guide-anchor-y="0.5"' : ''}
+                class="px-2 py-1 rounded-lg border bg-white text-[9.5px] font-extrabold text-gray-900 truncate ${phase === 2 ? 'border-[#d71920] guide-target-active' : 'border-gray-300'}">
                 ${phase < 2
                   ? '<span class="text-gray-400 font-normal">Số nhà, tên đường, phường...</span>'
                   : `<span data-guide-typewriter="125 Cầu Giấy, P. Quan Hoa, HN">125 Cầu Giấy</span><span class="guide-typing-caret"></span>`}
@@ -868,7 +860,7 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
           ${buildInSceneCalloutHtml({
             arrow: 'up',
             tag: phase === 0 ? 'Ô HỌ BÊN TRÁI' : phase === 1 ? 'Ô TÊN & SĐT' : 'ĐỊA CHỈ GIAO HÀNG',
-            tone: 'indigo',
+            tone: 'amber',
             html: phase === 0
               ? 'Chỗ này tách 2 ô: Ô trái điền <b>Họ & tên đệm</b> (VD: Nguyễn Văn)!'
               : phase === 1
@@ -918,7 +910,8 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
             html: 'Bấm nút đỏ bên dưới để hệ thống <b>tự động sao chép toàn bộ đơn hàng</b>!'
           })}
 
-          <div class="w-full py-2 px-3 rounded-xl bg-[#d71920] text-white font-black text-[10.5px] shadow-md flex items-center justify-center gap-1.5 guide-target-active">
+          <div data-guide-target="true" data-guide-anchor-x="0.5" data-guide-anchor-y="0.5"
+            class="w-full py-2 px-3 rounded-xl bg-[#d71920] text-white font-black text-[10.5px] shadow-md flex items-center justify-center gap-1.5 guide-target-active">
             ${IconCopy('w-3.5 h-3.5')}
             <span>Sao Chép Đơn & Gửi Shop Đặt Ngay</span>
           </div>
@@ -926,7 +919,8 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
       ` : `
         <div class="bg-black/50 p-2.5">
           <div class="bg-white rounded-2xl p-3 text-center shadow-xl max-w-[310px] mx-auto space-y-2 animate-guide-pop">
-            <div class="w-8 h-8 mx-auto rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <div ${phase === 1 ? 'data-guide-target="true" data-guide-anchor-x="0.5" data-guide-anchor-y="0.5"' : ''}
+              class="w-8 h-8 mx-auto rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
               ${IconCheckCircle('w-5 h-5')}
             </div>
             <div>
@@ -934,7 +928,8 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
               <p class="text-[8.5px] text-gray-600 mt-0.5">Đơn đã lưu sẵn trong bộ nhớ tạm! Giờ bấm mở <b>Zalo</b> hoặc <b>Facebook</b> bên dưới để gửi cho shop:</p>
             </div>
             <div class="space-y-1.5">
-              <div class="py-2 px-3 rounded-xl bg-[#0068FF] text-white font-extrabold text-[10px] flex items-center justify-center gap-1.5 shadow-sm transition-transform ${clickingZaloBtn ? 'guide-target-active scale-[1.02]' : ''}">
+              <div ${clickingZaloBtn ? 'data-guide-target="true" data-guide-anchor-x="0.5" data-guide-anchor-y="0.5"' : ''}
+                class="py-2 px-3 rounded-xl bg-[#0068FF] text-white font-extrabold text-[10px] flex items-center justify-center gap-1.5 shadow-sm ${clickingZaloBtn ? 'guide-target-active' : ''}">
                 ${IconZalo('w-4 h-4 rounded bg-white p-0.5')}
                 <span>Mở Zalo Shop (${displayPhone})</span>
               </div>
@@ -981,7 +976,8 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
             📋 Bộ nhớ tạm đã có sẵn nội dung đơn 269.000đ của bạn!
           </div>
         ` : `
-          <div class="self-end max-w-[90%] bg-[#d5e9ff] border border-blue-300 text-gray-900 rounded-2xl rounded-br-xs px-2.5 py-1.5 text-[8.5px] leading-snug shadow-xs animate-guide-pop">
+          <div ${phase === 1 ? 'data-guide-target="true" data-guide-anchor-x="0.65" data-guide-anchor-y="0.5"' : ''}
+            class="self-end max-w-[90%] bg-[#d5e9ff] border border-blue-300 text-gray-900 rounded-2xl rounded-br-xs px-2.5 py-1.5 text-[8.5px] leading-snug shadow-xs animate-guide-pop">
             <div class="font-black text-[#0052cc]">🍗 ĐƠN ĐẶT HỘ JOLLIBEE (Giao tận nơi)</div>
             <div>• Họ: <b>Nguyễn Văn</b> | Tên: <b>Minh</b> - <b>0912345678</b></div>
             <div>• Đ/C: 125 Cầu Giấy, P. Quan Hoa, HN</div>
@@ -1000,7 +996,8 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
         ` : ''}
 
         ${shopConfirmed ? `
-          <div class="self-start max-w-[93%] bg-white border-2 border-emerald-400 text-gray-900 rounded-2xl rounded-bl-xs px-2.5 py-1.5 text-[8.5px] leading-snug shadow-sm animate-guide-pop space-y-0.5">
+          <div data-guide-target="true" data-guide-anchor-x="0.55" data-guide-anchor-y="0.5"
+            class="self-start max-w-[93%] bg-white border-2 border-emerald-400 text-gray-900 rounded-2xl rounded-bl-xs px-2.5 py-1.5 text-[8.5px] leading-snug shadow-sm animate-guide-pop space-y-0.5">
             <div class="font-black text-emerald-700 flex items-center gap-1">${IconSparkles('w-3 h-3 text-amber-500')} longbtran.shop phản hồi ngay:</div>
             <div>Dạ shop nhận đơn <b>269.000đ</b> của anh Minh rồi ạ! Chi nhánh Jollibee Cầu Giấy còn đủ món nóng giòn nhé ạ.</div>
             <div class="text-emerald-800 font-extrabold">✓ Shop đặt đơn ngay — khoảng 30 phút shipper Jollibee giao tận tay anh nhé! ❤️</div>
@@ -1012,7 +1009,8 @@ function buildDetailedSceneHtml(sceneIdx, phase, config = {}) {
         <div class="flex-1 text-[9px] truncate ${!sentOrder ? 'bg-blue-50 text-[#0052cc] font-extrabold px-2 py-0.5 rounded border border-blue-300' : 'text-gray-400'}">
           ${!sentOrder ? '📋 Dán: === ĐƠN ĐẶT HỘ JOLLIBEE === (269.000đ)...' : 'Nhập tin nhắn...'}
         </div>
-        <span class="bg-[#0068FF] text-white text-[9.5px] font-black px-2.5 py-1 rounded-lg ${!sentOrder ? 'guide-target-active' : ''}">Gửi ➤</span>
+        <span ${!sentOrder ? 'data-guide-target="true" data-guide-anchor-x="0.5" data-guide-anchor-y="0.5"' : ''}
+          class="bg-[#0068FF] text-white text-[9.5px] font-black px-2.5 py-1 rounded-lg ${!sentOrder ? 'guide-target-active' : ''}">Gửi ➤</span>
       </div>
     </div>
   `,
@@ -1034,6 +1032,7 @@ export class GuideVideoPlayer {
     this._lastTs = null;
     this._rippleTimer = null;
     this._arrivalClickTimer = null;
+    this._boundResizeSync = null;
   }
 
   static buildShellHtml(config = {}) {
@@ -1046,7 +1045,7 @@ export class GuideVideoPlayer {
         <button type="button" data-guide-timeline-jump="${idx}" aria-label="Tua tới ${escapeHtml(s.shortLabel)}"
           class="group py-1 flex-1 focus:outline-none cursor-pointer">
           <div class="h-1.5 w-full rounded-full bg-white/20 overflow-hidden group-hover:h-2 transition-all">
-            <div data-guide-progress="${idx}" class="h-full bg-gradient-to-r from-[#ffc72c] via-amber-300 to-indigo-400 rounded-full transition-none" style="width: ${idx === 0 ? '5%' : '0%'};"></div>
+            <div data-guide-progress="${idx}" class="h-full bg-[#ffc72c] rounded-full transition-none" style="width: ${idx === 0 ? '5%' : '0%'};"></div>
           </div>
         </button>
       `
@@ -1066,78 +1065,75 @@ export class GuideVideoPlayer {
     ).join('');
 
     return `
-      <div id="guide-coded-video-player" class="rounded-2xl overflow-hidden border border-slate-800 shadow-xl bg-slate-950 text-white">
-        <!-- Thanh điều khiển trình phát Video Clip chuyên nghiệp -->
-        <div class="px-3 py-2 bg-gradient-to-r from-slate-900 via-[#1e1b4b] to-slate-900 border-b border-white/10 flex items-center justify-between gap-2">
+      <div id="guide-coded-video-player" class="rounded-2xl overflow-hidden border border-gray-300 shadow-lg bg-gray-900 text-white">
+        <!-- Thanh điều khiển trình phát Video Clip chuẩn tông Đỏ - Vàng Jollibee (0 Gradient) -->
+        <div class="px-3 py-2 bg-[#d71920] border-b border-red-800 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="inline-flex items-center gap-1 bg-[#d71920] text-white text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider flex-shrink-0">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#ffc72c] animate-pulse"></span> Video Clip
+            <span class="inline-flex items-center gap-1 bg-[#ffc72c] text-gray-950 text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider flex-shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#d71920] animate-pulse"></span> Video Clip
             </span>
-            <span id="guide-player-badge" class="text-[11px] font-extrabold text-amber-200 truncate">
+            <span id="guide-player-badge" class="text-[11px] font-extrabold text-white truncate">
               ${escapeHtml(first.badge)}
             </span>
           </div>
 
           <div class="flex items-center gap-1 flex-shrink-0">
             <button type="button" id="guide-player-speed" aria-label="Đổi tốc độ phát video hướng dẫn" title="Đổi tốc độ phát (0.75x Chậm dễ đọc / 1x / 1.5x)"
-              class="h-7 px-2 rounded-lg bg-white/10 hover:bg-white/20 text-amber-300 text-[10px] font-black transition active:scale-95 tabular-nums">
+              class="h-7 px-2 rounded-lg bg-black/20 hover:bg-black/30 text-[#ffc72c] text-[10px] font-black transition active:scale-95 tabular-nums">
               1x
             </button>
             <button type="button" id="guide-player-toggle" aria-label="Tạm dừng hoặc phát tiếp video hướng dẫn"
-              class="h-7 px-2.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[10px] font-extrabold flex items-center gap-1 transition active:scale-95">
+              class="h-7 px-2.5 rounded-lg bg-white text-[#d71920] hover:bg-amber-50 text-[10px] font-black flex items-center gap-1 transition active:scale-95 shadow-xs">
               ${IconPause('w-3 h-3')}
               <span id="guide-player-toggle-label">Tạm dừng</span>
             </button>
             <button type="button" id="guide-player-replay" aria-label="Xem lại từ Bước 1" title="Xem lại từ đầu"
-              class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-amber-300 flex items-center justify-center transition active:scale-95">
+              class="w-7 h-7 rounded-lg bg-black/20 hover:bg-black/30 text-[#ffc72c] flex items-center justify-center transition active:scale-95">
               ${IconRotateCcw('w-3.5 h-3.5')}
             </button>
           </div>
         </div>
 
         <!-- Thanh tua 8 chương + Đồng hồ thời lượng Video -->
-        <div class="px-3 pt-1.5 pb-0.5 bg-slate-900/95 flex items-center gap-2">
+        <div class="px-3 pt-1.5 pb-0.5 bg-gray-900 flex items-center gap-2">
           <div class="flex-1 flex items-center gap-1">
             ${progressSegmentsHtml}
           </div>
-          <span id="guide-player-timecode" class="text-[9.5px] font-bold text-slate-400 tabular-nums flex-shrink-0">
+          <span id="guide-player-timecode" class="text-[9.5px] font-bold text-gray-300 tabular-nums flex-shrink-0">
             00:00 / ${totalDurationStr}
           </span>
         </div>
 
-        <!-- Khung hình Sân khấu Video Clip (chạm vào màn hình để Tạm dừng / Xem tiếp giống YouTube) -->
-        <div id="guide-stage-viewport" class="relative px-2.5 sm:px-3.5 pt-2.5 pb-2 bg-gradient-to-br from-slate-950 via-[#131629] to-slate-950 flex items-center justify-center overflow-hidden cursor-pointer" title="Chạm vào màn hình video để Tạm dừng đọc kỹ hoặc Phát tiếp">
-          <div class="pointer-events-none absolute -top-10 -left-10 w-36 h-36 rounded-full bg-indigo-500/15 blur-2xl" aria-hidden="true"></div>
-          <div class="pointer-events-none absolute -bottom-10 -right-10 w-36 h-36 rounded-full bg-[#ffc72c]/15 blur-2xl" aria-hidden="true"></div>
-
-          <!-- Khung tọa độ 1:1 khóa chặt con trỏ vào đúng từng nút bấm trên mọi kích cỡ điện thoại & máy tính -->
+        <!-- Khung hình Sân khấu Video Clip (chạm màn hình để Tạm dừng / Xem tiếp) -->
+        <div id="guide-stage-viewport" class="relative px-2.5 sm:px-3.5 pt-2 pb-2.5 bg-gray-900 flex items-center justify-center overflow-hidden cursor-pointer" title="Chạm vào màn hình video để Tạm dừng đọc kỹ hoặc Phát tiếp">
+          <!-- Khung tọa độ 1:1 khóa chặt con trỏ vào đúng tâm phần tử mục tiêu -->
           <div id="guide-stage-canvas" class="relative z-10 w-full max-w-[450px] mx-auto">
             <div id="guide-player-stage">
               ${buildDetailedSceneHtml(0, 0, config)}
             </div>
 
-            <!-- Con trỏ Aceternity FollowingPointer + Pháo sáng ClickSpark -->
+            <!-- Con trỏ Đỏ-Vàng Jollibee + Pháo sáng ClickSpark -->
             <div id="guide-virtual-cursor" aria-hidden="true"
               class="guide-virtual-cursor pointer-events-none absolute z-20"
               style="left: ${firstBeat.left}; top: ${firstBeat.top};">
               ${buildClickSparkEffectsHtml()}
-              ${buildSleekCursorSvg(firstBeat.pill, { gradId: 'aceternity-cursor-grad-stage' })}
+              ${buildSleekCursorSvg(firstBeat.pill)}
             </div>
 
-            <!-- Nhãn báo đang Tạm dừng gọn ở góc phải trên để không che chữ hướng dẫn -->
-            <div id="guide-paused-badge" class="hidden absolute top-2 right-2 z-30 bg-slate-950/90 text-[#ffc72c] border border-amber-400/50 px-2.5 py-1 rounded-full text-[9.5px] font-black shadow-lg items-center gap-1">
+            <!-- Nhãn báo đang Tạm dừng gọn ở góc phải trên -->
+            <div id="guide-paused-badge" class="hidden absolute top-2 right-2 z-30 bg-gray-950/95 text-[#ffc72c] border border-[#ffc72c] px-2.5 py-1 rounded-full text-[9.5px] font-black shadow-lg items-center gap-1">
               ${IconPlaySolid('w-2.5 h-2.5')} Đang tạm dừng — Chạm để xem tiếp
             </div>
           </div>
         </div>
 
-        <!-- HỘP PHỤ ĐỀ VIDEO CLIP (Burned-in Subtitle kiểu CapCut / YouTube hiển thị rõ từng thao tác cần làm) -->
-        <div id="guide-video-subtitle-bar" class="px-3.5 py-2.5 bg-slate-900 border-t border-white/10 space-y-1">
+        <!-- HỘP PHỤ ĐỀ VIDEO CLIP (Hiển thị rõ từng bước làm gì, chỗ nào bấm gì) -->
+        <div id="guide-video-subtitle-bar" class="px-3.5 py-2.5 bg-gray-950 border-t border-gray-800 space-y-1">
           <div class="flex items-center justify-between gap-2">
-            <span id="guide-subtitle-action-tag" class="inline-flex items-center gap-1 bg-indigo-500/25 text-indigo-200 border border-indigo-400/40 text-[9.5px] font-black px-2 py-0.5 rounded-md uppercase tracking-wide">
+            <span id="guide-subtitle-action-tag" class="inline-flex items-center gap-1 bg-[#d71920] text-white text-[9.5px] font-black px-2 py-0.5 rounded-md uppercase tracking-wide">
               ${escapeHtml(firstBeat.actionTag)}
             </span>
-            <span class="text-[9px] font-bold text-slate-400">CC Phụ đề hướng dẫn</span>
+            <span class="text-[9px] font-bold text-[#ffc72c]">CC Phụ đề hướng dẫn</span>
           </div>
           <p id="guide-subtitle-html" class="text-xs sm:text-[13px] font-extrabold text-white leading-relaxed animate-guide-subtitle">
             ${firstBeat.subtitleHtml}
@@ -1145,7 +1141,7 @@ export class GuideVideoPlayer {
         </div>
 
         <!-- Thanh tóm tắt bước + Chọn nhanh 8 chương + Nút Thực hành trực tiếp trên giao diện chính -->
-        <div class="p-3 bg-gradient-to-r from-amber-50 via-white to-red-50/40 text-gray-900 border-t border-amber-200/80 space-y-2.5">
+        <div class="p-3 bg-[#fffbeb] text-gray-900 border-t border-amber-200 space-y-2.5">
           <div class="flex items-start gap-2">
             <span id="guide-caption-step-num"
               class="w-6 h-6 rounded-lg bg-[#d71920] text-white font-black text-xs flex items-center justify-center flex-shrink-0 shadow-xs mt-0.5">
@@ -1155,7 +1151,7 @@ export class GuideVideoPlayer {
               <h4 id="guide-caption-title" class="font-black text-xs text-gray-950 leading-snug">
                 ${escapeHtml(first.title)}
               </h4>
-              <p id="guide-caption-desc" class="text-[11px] text-gray-600 mt-0.5 leading-snug">
+              <p id="guide-caption-desc" class="text-[11px] text-gray-700 mt-0.5 leading-snug">
                 ${escapeHtml(first.desc)}
               </p>
             </div>
@@ -1166,7 +1162,7 @@ export class GuideVideoPlayer {
           </div>
 
           <button type="button" id="btn-start-live-tour"
-            class="w-full py-2.5 px-3 rounded-xl bg-amber-100 hover:bg-[#ffc72c] text-gray-950 border border-amber-300 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-xs transition active:scale-95">
+            class="w-full py-2.5 px-3 rounded-xl bg-[#ffc72c] hover:bg-[#ffbf1a] text-gray-950 border border-amber-400 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-xs transition active:scale-95">
             ${IconSparkles('w-3.5 h-3.5 text-[#d71920]')}
             <span>Thực Hành Chỉ Dẫn Trực Tiếp Trên Giao Diện Chính</span>
             ${IconArrowRight('w-3.5 h-3.5')}
@@ -1179,6 +1175,7 @@ export class GuideVideoPlayer {
   mount() {
     if (!this.rootEl || typeof this.rootEl.querySelector !== 'function') return this;
 
+    this._canvasEl = this.rootEl.querySelector('#guide-stage-canvas');
     this._stageEl = this.rootEl.querySelector('#guide-player-stage');
     this._stageViewportEl = this.rootEl.querySelector('#guide-stage-viewport');
     this._pausedBadgeEl = this.rootEl.querySelector('#guide-paused-badge');
@@ -1257,14 +1254,70 @@ export class GuideVideoPlayer {
       this._stepBtns = [];
     }
 
+    this._boundResizeSync = () => {
+      const beat = getSceneBeatMeta(this.sceneIdx, this.phase, this.config);
+      this._syncCursorPositionToTarget(beat);
+    };
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('resize', this._boundResizeSync);
+    }
+
     this._renderCurrentSceneAndPhase(true);
     this.play();
     return this;
   }
 
   /**
-   * Kích hoạt hiệu ứng Click 4 lớp (Cursor Squish + Dual Sonar Ripples + 8-Ray ClickSpark + Nhãn CLICK!)
+   * Đo trực tiếp tọa độ thực tế của phần tử [data-guide-target="true"] bên trong #guide-stage-canvas
+   * theo tỉ lệ % bất biến thu phóng (scale-invariant), đảm bảo đầu mũi chuột luôn trúng tâm mục tiêu 0px sai lệch!
    */
+  _syncCursorPositionToTarget(beat) {
+    if (!this._cursorEl || !this._cursorEl.style) return;
+
+    let pctX = parseFloat(beat.left) || 50;
+    let pctY = parseFloat(beat.top) || 50;
+
+    const targetEl =
+      this._stageEl && typeof this._stageEl.querySelector === 'function'
+        ? this._stageEl.querySelector('[data-guide-target="true"]')
+        : null;
+
+    if (
+      targetEl &&
+      this._canvasEl &&
+      typeof targetEl.getBoundingClientRect === 'function' &&
+      typeof this._canvasEl.getBoundingClientRect === 'function'
+    ) {
+      const canvasRect = this._canvasEl.getBoundingClientRect();
+      const targetRect = targetEl.getBoundingClientRect();
+      if (canvasRect.width > 0 && canvasRect.height > 0 && targetRect.width > 0 && targetRect.height > 0) {
+        const anchorX = parseFloat(targetEl.getAttribute?.('data-guide-anchor-x') || '0.5');
+        const anchorY = parseFloat(targetEl.getAttribute?.('data-guide-anchor-y') || '0.5');
+        const relX = targetRect.left - canvasRect.left + targetRect.width * anchorX;
+        const relY = targetRect.top - canvasRect.top + targetRect.height * anchorY;
+        pctX = Math.min(96, Math.max(4, (relX / canvasRect.width) * 100));
+        pctY = Math.min(96, Math.max(4, (relY / canvasRect.height) * 100));
+      }
+    }
+
+    this._cursorEl.style.left = `${pctX.toFixed(2)}%`;
+    this._cursorEl.style.top = `${pctY.toFixed(2)}%`;
+
+    if (this._cursorPillEl) {
+      const textSpan = this._cursorPillEl.querySelector?.('[data-cursor-pill-text]');
+      if (textSpan) {
+        textSpan.textContent = beat.pill || '';
+      } else {
+        this._cursorPillEl.textContent = beat.pill || '';
+      }
+      const horizCls = pctX > 56 ? 'right-3' : 'left-4';
+      const vertCls = pctY > 78 ? '-top-7' : 'top-3.5';
+      this._cursorPillEl.className = `${
+        beat.pill ? 'opacity-100' : 'opacity-0'
+      } absolute ${horizCls} ${vertCls} bg-[#ffc72c] text-gray-950 border-2 border-white text-[10px] font-black px-2.5 py-0.5 rounded-full shadow-md whitespace-nowrap inline-flex items-center gap-1 transition-opacity duration-150`;
+    }
+  }
+
   _triggerTapEffect() {
     if (!this._cursorEl || !this._rippleEl) return;
 
@@ -1285,7 +1338,7 @@ export class GuideVideoPlayer {
     clearTimeout(this._rippleTimer);
     this._rippleTimer = setTimeout(() => {
       this._cursorEl?.classList?.remove('is-pressing');
-    }, 390);
+    }, 370);
   }
 
   _updateTypewriterFrame() {
@@ -1319,7 +1372,6 @@ export class GuideVideoPlayer {
     if (this._titleEl) this._titleEl.textContent = scene.title;
     if (this._descEl) this._descEl.textContent = scene.desc;
 
-    // Cập nhật hộp Phụ đề Video Clip (với hiệu ứng trượt nhẹ mỗi khi qua nhịp mới)
     if (this._subtitleTagEl) {
       this._subtitleTagEl.textContent = beat.actionTag;
     }
@@ -1330,35 +1382,25 @@ export class GuideVideoPlayer {
       this._subtitleHtmlEl.classList?.add('animate-guide-subtitle');
     }
 
-    if (this._cursorEl && this._cursorEl.style) {
-      this._cursorEl.style.left = beat.left;
-      this._cursorEl.style.top = beat.top;
-
-      // Tự động lật thẻ FollowingPointer sang trái / lên trên khi gần mép khung hình để không bao giờ tràn viền
-      if (this._cursorPillEl) {
-        const textSpan = this._cursorPillEl.querySelector?.('[data-cursor-pill-text]');
-        if (textSpan) {
-          textSpan.textContent = beat.pill || '';
-        } else {
-          this._cursorPillEl.textContent = beat.pill || '';
+    // Đo ngay lập tức và đồng bộ lại sau khi ảnh con tải xong (nếu chưa cache)
+    this._syncCursorPositionToTarget(beat);
+    if (this._stageEl && typeof this._stageEl.querySelectorAll === 'function') {
+      this._stageEl.querySelectorAll('img').forEach(img => {
+        if (!img.complete) {
+          img.addEventListener?.('load', () => this._syncCursorPositionToTarget(beat), { once: true });
         }
-        const pctX = parseFloat(beat.left) || 50;
-        const pctY = parseFloat(beat.top) || 50;
-        const horizCls = pctX > 58 ? 'right-3' : 'left-4';
-        const vertCls = pctY > 82 ? '-top-7' : 'top-4';
-        this._cursorPillEl.className = `${
-          beat.pill ? 'opacity-100' : 'opacity-0'
-        } absolute ${horizCls} ${vertCls} bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white ring-2 ring-white/95 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow-[0_8px_20px_-4px_rgba(79,70,229,0.65)] whitespace-nowrap inline-flex items-center gap-1 transition-all duration-200`;
-      }
+      });
     }
 
     clearTimeout(this._arrivalClickTimer);
     if (triggerTap && beat.click) {
       this._triggerTapEffect();
-      // Nổ thêm nhịp ClickSpark đúng khoảnh khắc mũi tên vừa lướt chạm đích (~360ms) để mắt người xem thấy rõ cú bấm!
       this._arrivalClickTimer = setTimeout(() => {
-        if (this.isPlaying) this._triggerTapEffect();
-      }, 360);
+        if (this.isPlaying) {
+          this._syncCursorPositionToTarget(beat);
+          this._triggerTapEffect();
+        }
+      }, 340);
     }
 
     if (Array.isArray(this._stepBtns)) {
@@ -1415,7 +1457,7 @@ export class GuideVideoPlayer {
     if (this._toggleBtn) {
       this._toggleBtn.innerHTML = this.isPlaying
         ? `${IconPause('w-3 h-3')}<span id="guide-player-toggle-label">Tạm dừng</span>`
-        : `${IconPlaySolid('w-3 h-3 text-[#ffc72c]')}<span id="guide-player-toggle-label">Phát tiếp</span>`;
+        : `${IconPlaySolid('w-3 h-3 text-[#d71920]')}<span id="guide-player-toggle-label">Phát tiếp</span>`;
     }
     if (this._pausedBadgeEl && this._pausedBadgeEl.classList) {
       if (this.isPlaying) {
@@ -1497,11 +1539,15 @@ export class GuideVideoPlayer {
     this.pause();
     clearTimeout(this._rippleTimer);
     clearTimeout(this._arrivalClickTimer);
+    if (this._boundResizeSync && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+      window.removeEventListener('resize', this._boundResizeSync);
+      this._boundResizeSync = null;
+    }
   }
 }
 
 /**
- * Chế độ Thực Hành Chỉ Dẫn Trực Tiếp Trên Giao Diện Chính (Spotlight + Aceternity FollowingPointer + ClickSpark!)
+ * Chế độ Thực Hành Chỉ Dẫn Trực Tiếp Trên Giao Diện Chính (Spotlight + Con trỏ Đỏ-Vàng Jollibee chuẩn tâm phần tử thật)
  */
 export function startLiveMainPageTour(config = {}) {
   if (typeof document === 'undefined' || typeof document.createElement !== 'function') return;
@@ -1517,30 +1563,40 @@ export function startLiveMainPageTour(config = {}) {
   const steps = [
     {
       selector: '#menu-search-input',
+      cursorSubSelector: null,
+      anchorX: 0.25,
       title: 'Bước 1/5: Ô Tìm Kiếm Thông Minh (Chỗ này gõ tên món)',
       desc: 'Bấm vào đây để gõ tên món có dấu hoặc không dấu (VD: "ga gion", "mi y", "cap doi") — thực đơn bên dưới sẽ lọc tức thì!',
       cursorLabel: 'Bấm gõ tìm món tại đây'
     },
     {
       selector: '#category-tabs',
+      cursorSubSelector: 'button',
+      anchorX: 0.5,
       title: 'Bước 2/5: Thanh Danh Mục Trượt Mượt',
       desc: 'Chạm vào từng danh mục đỏ để cuộn thẳng tới khu vực Combo, Gà Giòn, Mì Ý hoặc Burger tương ứng.',
       cursorLabel: 'Chạm chọn danh mục'
     },
     {
       selector: '.product-card .btn-select-product',
+      cursorSubSelector: null,
+      anchorX: 0.5,
       title: 'Bước 3/5: Nút Tùy Chỉnh Combo & Thêm Món',
       desc: 'Bấm nút vàng "Tùy Chỉnh Combo" chỗ này để tự chọn vị gà giòn/sốt cay & nước uống. Đơn từ 100k tự giảm 15k!',
       cursorLabel: 'Bấm chọn vị gà & nước'
     },
     {
       selector: '#btn-open-cart-drawer',
+      cursorSubSelector: null,
+      anchorX: 0.5,
       title: 'Bước 4/5: Mở Giỏ Hàng, Điền Họ Tên & Sao Chép Đơn',
       desc: 'Gom đủ từ 200k gốc để được FREESHIP! Sau đó bấm nút đỏ này để chọn Giao tận nơi / Ăn tại quán, điền Họ, Tên, SĐT rồi bấm Sao Chép Đơn.',
       cursorLabel: 'Bấm mở giỏ & chốt đơn'
     },
     {
       selector: '#header-zalo-btn',
+      cursorSubSelector: null,
+      anchorX: 0.5,
       title: `Bước 5/5: Bấm Mở Zalo (${displayPhone}) / Facebook Gửi Đơn`,
       desc: 'Sau khi sao chép đơn, bấm vào nút Zalo hoặc Facebook ở đây rồi Dán (Paste) tin nhắn gửi cho chủ shop xác nhận ngay!',
       cursorLabel: 'Bấm mở Zalo gửi đơn'
@@ -1564,12 +1620,12 @@ export function startLiveMainPageTour(config = {}) {
     <div id="live-tour-cursor" aria-hidden="true" class="guide-virtual-cursor fixed z-[195] pointer-events-none"
       style="left: 50%; top: 50%;">
       ${buildClickSparkEffectsHtml()}
-      ${buildSleekCursorSvg('Bấm vào đây', { gradId: 'aceternity-cursor-grad-tour' })}
+      ${buildSleekCursorSvg('Bấm vào đây')}
     </div>
 
-    <div id="live-tour-card" class="fixed z-[196] left-3 right-3 sm:left-auto sm:right-6 bottom-24 sm:bottom-28 sm:w-96 bg-white rounded-3xl p-4 shadow-2xl border-2 border-indigo-200 space-y-3 animate-guide-pop">
+    <div id="live-tour-card" class="fixed z-[196] left-3 right-3 sm:left-auto sm:right-6 bottom-24 sm:bottom-28 sm:w-96 bg-white rounded-3xl p-4 shadow-2xl border-2 border-[#ffc72c] space-y-3 animate-guide-pop">
       <div class="flex items-center justify-between gap-2">
-        <span id="live-tour-step-badge" class="bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase">
+        <span id="live-tour-step-badge" class="bg-[#d71920] text-white text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase">
           Chỉ dẫn trực tiếp • 1/${steps.length}
         </span>
         <button type="button" id="btn-live-tour-close" aria-label="Đóng hướng dẫn thực tế"
@@ -1620,7 +1676,7 @@ export function startLiveMainPageTour(config = {}) {
     r2?.classList?.add('animate-guide-ripple-outer');
     sp?.classList?.add('animate-click-sparks');
     clearTimeout(sparkTimer);
-    sparkTimer = setTimeout(() => cursorEl.classList?.remove('is-pressing'), 390);
+    sparkTimer = setTimeout(() => cursorEl.classList?.remove('is-pressing'), 370);
   };
 
   const applyTargetRect = () => {
@@ -1640,19 +1696,35 @@ export function startLiveMainPageTour(config = {}) {
       spotlightEl.style.width = `${Math.min(viewW - 8, r.width + pad * 2)}px`;
       spotlightEl.style.height = `${r.height + pad * 2}px`;
     }
+
+    // Đặt đầu mũi chuột trúng chính giữa (50%, 50%) của nút con mục tiêu
+    const cursorTarget =
+      step.cursorSubSelector && typeof target.querySelector === 'function'
+        ? target.querySelector(step.cursorSubSelector) || target
+        : target;
+    const cr = typeof cursorTarget.getBoundingClientRect === 'function' ? cursorTarget.getBoundingClientRect() : r;
+
     if (cursorEl && cursorEl.style) {
-      const cx = Math.min(viewW - 180, Math.max(20, r.left + Math.min(r.width * 0.58, 190)));
-      const cy = Math.min(viewH - 64, Math.max(20, r.top + r.height * 0.62));
-      cursorEl.style.left = `${cx}px`;
-      cursorEl.style.top = `${cy}px`;
+      const anchorX = step.anchorX ?? 0.5;
+      const cx = Math.min(viewW - 24, Math.max(16, cr.left + cr.width * anchorX));
+      const cy = Math.min(viewH - 24, Math.max(16, cr.top + cr.height * 0.5));
+      cursorEl.style.left = `${Math.round(cx)}px`;
+      cursorEl.style.top = `${Math.round(cy)}px`;
+
+      const pill = cursorEl.querySelector?.('#guide-cursor-action-pill');
       const pillText = cursorEl.querySelector?.('[data-cursor-pill-text]');
       if (pillText) {
         pillText.textContent = step.cursorLabel;
-      } else {
-        const pill = cursorEl.querySelector?.('#guide-cursor-action-pill');
-        if (pill) pill.textContent = step.cursorLabel;
+      } else if (pill) {
+        pill.textContent = step.cursorLabel;
+      }
+      if (pill && pill.className !== undefined) {
+        const horizCls = cx > viewW * 0.62 ? 'right-3' : 'left-4';
+        const vertCls = cy > viewH * 0.82 ? '-top-7' : 'top-3.5';
+        pill.className = `opacity-100 absolute ${horizCls} ${vertCls} bg-[#ffc72c] text-gray-950 border-2 border-white text-[10px] font-black px-2.5 py-0.5 rounded-full shadow-md whitespace-nowrap inline-flex items-center gap-1`;
       }
     }
+
     if (cardEl && cardEl.style) {
       if (r.top > viewH * 0.58) {
         cardEl.style.bottom = 'auto';

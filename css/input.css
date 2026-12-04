@@ -267,11 +267,11 @@ body {
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* 5. Hiệu ứng cho Trình phát Video Clip Hướng Dẫn & Live Tour (GuideVideoPlayer v4.1 — Aceternity FollowingPointer + ClickSpark 60fps) */
+/* 5. Hiệu ứng cho Trình phát Video Clip Hướng Dẫn & Live Tour (GuideVideoPlayer v4.2 — Màu thương hiệu Jollibee Đỏ #d71920 & Vàng #ffc72c, 0 Gradient) */
 .guide-virtual-cursor {
   transition:
-    left 0.54s cubic-bezier(0.22, 1, 0.36, 1),
-    top 0.54s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.46s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.2s ease;
   will-change: left, top;
   transform-origin: 0px 0px;
@@ -279,15 +279,16 @@ body {
 
 @keyframes guide-cursor-squish {
   0% { transform: scale3d(1, 1, 1); }
-  26% { transform: scale3d(0.74, 0.74, 1) translate3d(-1px, -1px, 0); }
-  64% { transform: scale3d(1.14, 1.14, 1) translate3d(1px, 1px, 0); }
+  28% { transform: scale3d(0.76, 0.76, 1); }
+  66% { transform: scale3d(1.12, 1.12, 1); }
   100% { transform: scale3d(1, 1, 1); }
 }
 .guide-virtual-cursor.is-pressing .guide-cursor-body {
-  animation: guide-cursor-squish 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: 0px 0px;
+  animation: guide-cursor-squish 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Sóng xung kích kép (Dual Sonar Shockwave Rings) tại mũi chuột */
+/* Sóng xung kích kép màu Đỏ & Vàng Jollibee đồng tâm đúng mũi chuột (0,0) */
 @keyframes guide-tap-ripple {
   0% {
     opacity: 1;
@@ -295,27 +296,27 @@ body {
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -50%) scale3d(2.35, 2.35, 1);
+    transform: translate(-50%, -50%) scale3d(2.2, 2.2, 1);
   }
 }
 @keyframes guide-tap-ripple-outer {
   0% {
-    opacity: 0.9;
+    opacity: 0.95;
     transform: translate(-50%, -50%) scale3d(0.28, 0.28, 1);
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -50%) scale3d(3.15, 3.15, 1);
+    transform: translate(-50%, -50%) scale3d(3.0, 3.0, 1);
   }
 }
 .animate-guide-ripple {
-  animation: guide-tap-ripple 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: guide-tap-ripple 0.46s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 .animate-guide-ripple-outer {
-  animation: guide-tap-ripple-outer 0.66s 0.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: guide-tap-ripple-outer 0.64s 0.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Tia pháo sáng 8 hướng kiểu React Bits ClickSpark */
+/* Tia pháo sáng 8 hướng kiểu ClickSpark tông Đỏ - Vàng Jollibee */
 @keyframes guide-click-spark-burst {
   0% {
     opacity: 1;
@@ -336,49 +337,49 @@ body {
   opacity: 0;
 }
 .guide-spark-svg.animate-click-sparks {
-  animation: guide-click-spark-burst 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: guide-click-spark-burst 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Nhãn nổ "CLICK!" siêu nhỏ nẩy lên khi bấm */
+/* Nhãn nổ "CLICK!" màu Đỏ - Vàng Jollibee nẩy lên đúng mũi trỏ */
 @keyframes guide-click-pop-badge {
   0% {
     opacity: 0;
-    transform: translate3d(-50%, 2px, 0) scale3d(0.65, 0.65, 1);
+    transform: translate3d(-50%, 0px, 0) scale3d(0.68, 0.68, 1);
   }
-  28% {
+  30% {
     opacity: 1;
-    transform: translate3d(-50%, -12px, 0) scale3d(1.06, 1.06, 1);
+    transform: translate3d(-50%, -14px, 0) scale3d(1.05, 1.05, 1);
   }
   100% {
     opacity: 0;
-    transform: translate3d(-50%, -22px, 0) scale3d(0.92, 0.92, 1);
+    transform: translate3d(-50%, -24px, 0) scale3d(0.94, 0.94, 1);
   }
 }
 .animate-click-pop-tag {
-  animation: guide-click-pop-badge 0.54s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: guide-click-pop-badge 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Viền phát sáng làm nổi bật đúng ô / nút đang cần thao tác trong cảnh video */
+/* Viền phát sáng Đỏ - Vàng Jollibee làm nổi bật đúng ô / nút đang thao tác */
 @keyframes guide-target-ring-pulse {
   0%, 100% {
-    box-shadow: 0 0 0 2px #d71920, 0 0 0 5px rgba(255, 199, 44, 0.62);
+    box-shadow: 0 0 0 2px #d71920, 0 0 0 5px rgba(255, 199, 44, 0.68);
   }
   50% {
-    box-shadow: 0 0 0 2px #4f46e5, 0 0 0 7px rgba(255, 199, 44, 0.32);
+    box-shadow: 0 0 0 2px #b81218, 0 0 0 7px rgba(255, 199, 44, 0.32);
   }
 }
 .guide-target-active {
   animation: guide-target-ring-pulse 1.25s ease-in-out infinite;
 }
 
-/* Hiệu ứng phụ đề Video Clip (CapCut / YouTube Subtitle Style) & Chú thích tại chỗ */
+/* Hiệu ứng phụ đề Video Clip tông Vàng Jollibee #ffc72c */
 .guide-sub-hl {
-  background: rgba(255, 199, 44, 0.18);
-  color: #fde047;
+  background: rgba(255, 199, 44, 0.22);
+  color: #ffc72c;
   font-weight: 900;
   padding: 0.05rem 0.32rem;
   border-radius: 0.35rem;
-  border: 1px solid rgba(255, 199, 44, 0.35);
+  border: 1px solid rgba(255, 199, 44, 0.45);
 }
 @keyframes guide-subtitle-in {
   0% {
@@ -409,8 +410,8 @@ body {
 }
 
 @keyframes guide-spotlight-pulse {
-  0%, 100% { box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.64), 0 0 0 3px #ffc72c; }
-  50% { box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.64), 0 0 0 6px #6366f1; }
+  0%, 100% { box-shadow: 0 0 0 9999px rgba(17, 24, 39, 0.64), 0 0 0 3px #ffc72c; }
+  50% { box-shadow: 0 0 0 9999px rgba(17, 24, 39, 0.64), 0 0 0 6px #d71920; }
 }
 .guide-tour-spotlight {
   transition:
