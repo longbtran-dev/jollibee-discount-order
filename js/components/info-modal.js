@@ -22,6 +22,7 @@ import {
   IconPhone,
   IconCheckCircle
 } from '../icons.js';
+import { GuideVideoPlayer } from './guide-video-player.js?v=3.9';
 
 const TAB_ORDER = ['guide', 'reviews', 'policy'];
 
@@ -75,6 +76,7 @@ export class InfoModal {
     this._isOpen = false;
     this._releaseFocusTrap = null;
     this._renderedVideoUrl = null;
+    this._guidePlayer = null;
   }
 
   getContainer() {
@@ -147,9 +149,21 @@ export class InfoModal {
     if (scrollBody) {
       scrollBody.scrollTop = 0;
     }
+
+    if (this._guidePlayer) {
+      if (this.activeTab === 'guide') {
+        this._guidePlayer.play();
+      } else {
+        this._guidePlayer.pause();
+      }
+    }
   }
 
   close() {
+    if (this._guidePlayer) {
+      this._guidePlayer.destroy();
+      this._guidePlayer = null;
+    }
     if (this._releaseFocusTrap) {
       this._releaseFocusTrap();
       this._releaseFocusTrap = null;
@@ -228,22 +242,7 @@ export class InfoModal {
         </a>
       `;
     } else {
-      videoSectionHtml = `
-        <div class="p-4 rounded-2xl bg-gradient-to-br from-amber-50 via-red-50/40 to-orange-50 border border-dashed border-amber-300 flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-2xl bg-[#d71920]/10 text-[#d71920] flex items-center justify-center flex-shrink-0">
-            ${IconPlayCircle('w-7 h-7')}
-          </div>
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="font-extrabold text-xs sm:text-sm text-gray-900">Video hướng dẫn thực tế</span>
-              <span class="text-[10px] font-black bg-amber-200/80 text-amber-950 px-2 py-0.5 rounded-full">Sắp cập nhật</span>
-            </div>
-            <p class="text-[11px] text-gray-600 mt-0.5 leading-snug">
-              Shop đang hoàn thiện video quay màn hình chi tiết. Trong lúc chờ, bạn xem 3 bước siêu dễ ngay bên dưới nhé!
-            </p>
-          </div>
-        </div>
-      `;
+      videoSectionHtml = GuideVideoPlayer.buildShellHtml(this.config);
     }
 
     return `
@@ -378,6 +377,10 @@ export class InfoModal {
     }
 
     this._renderedVideoUrl = this.config?.guideVideoUrl || '';
+    if (this._guidePlayer) {
+      this._guidePlayer.destroy();
+      this._guidePlayer = null;
+    }
     const activeIdx = Math.max(0, TAB_ORDER.indexOf(this.activeTab));
 
     const tabBtnClass = (tabKey) =>
@@ -472,6 +475,18 @@ export class InfoModal {
           if (btn.dataset.tab) this.switchTab(btn.dataset.tab);
         });
       });
+    }
+
+    if (!resolveVideoEmbed(this.config.guideVideoUrl)) {
+      const playerRoot = typeof container.querySelector === 'function'
+        ? container.querySelector('#guide-coded-video-player')
+        : null;
+      if (playerRoot) {
+        this._guidePlayer = new GuideVideoPlayer(playerRoot, this.config).mount();
+        if (this.activeTab !== 'guide') {
+          this._guidePlayer.pause();
+        }
+      }
     }
   }
 }

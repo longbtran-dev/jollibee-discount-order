@@ -8,21 +8,23 @@
 - **Cập nhật lần cuối:** `2026-12-04`
 - **Nhánh triển khai:** `master` (tự động deploy lên Vercel `https://jollibee-discount-order.vercel.app`)
 - **Phiên bản Cache-Busting hiện hành:**
-  - `css/tailwind.min.css?v=3.7` (`index.html`)
-  - `config.js?v=3.6` & `js/app.js?v=3.8` (`index.html`)
+  - `css/tailwind.min.css?v=3.9` (`index.html`)
+  - `config.js?v=3.6` & `js/app.js?v=3.9` (`index.html`)
+  - `info-modal.js?v=3.9` & `guide-video-player.js?v=3.9` (`js/components/info-modal.js`)
   - `combo-modal.js?v=3.8` & `cart-drawer.js?v=3.8` (`js/app.js`) & `time-picker.js?v=3.3` (`js/components/cart-drawer.js`)
-- **Trạng thái kiểm thử:** **100% PASS** (`node --test tests/*.test.js` — 14 bộ test bao gồm `tests/motion_and_states.test.js` và `tests/docs_sync.test.js`).
+- **Trạng thái kiểm thử:** **100% PASS** (`node --test tests/*.test.js` — 14 bộ test bao gồm `tests/info_modal.test.js`, `tests/motion_and_states.test.js` và `tests/docs_sync.test.js`).
 - **Thông tin vận hành đang cấu hình (`config.js`):**
   - Shop: `longbtran.shop - Đặt Hộ Jollibee Giá Rẻ`
   - SĐT / Zalo / Hotline: `0985194873` | Facebook: `https://www.facebook.com/trnblng`
   - Giảm giá: `-15.000đ` mỗi `100.000đ` tiền gốc (đơn tối thiểu `100.000đ`) | Freeship đơn gốc từ `200.000đ` (dưới `200.000đ` ship `10.000đ`, ăn tại quán `0đ`).
   - Giờ hoạt động nhận đơn ăn tại quán: `09:00 – 21:00` (giờ Việt Nam, chuẩn bị đơn tối thiểu `30 phút`).
   - Bảo vệ chống F12 / chuột phải: **Đang bật** (`enableContentProtection: true`).
-  - Video hướng dẫn (`guideVideoUrl`): Đang để trống `""` chờ chủ shop quay video xong dán link YouTube / Shorts / MP4 vào là tự hiển thị.
+  - Video hướng dẫn: Mặc định chạy sẵn **Trình phát Video Mô Phỏng 5 Bước Bằng Code (`GuideVideoPlayer`)** ngay trong tab *Hướng Dẫn* (chủ shop vẫn có thể dán link YouTube / Shorts / MP4 vào `guideVideoUrl` nếu muốn thay bằng video quay thật).
 
 ---
 
 ## 2. Nhật Ký Thay Đổi Gần Nhất (Mới Nhất Ở Trên)
+- **`2026-12-04` — Trình phát Video Hướng Dẫn Đặt Đơn 5 Bước Bằng Code (`js/components/guide-video-player.js`, `js/components/info-modal.js`, `css/input.css`, `tests/info_modal.test.js`):** Xây dựng video mô phỏng tương tác 60fps ngay trong tab *Hướng Dẫn* gồm 5 chương chi tiết (Chọn món & Tùy chỉnh Combo → Mở Giỏ & Chọn Giao tận nơi / Ăn tại quán → Điền Họ/Tên/SĐT & Báo giá → Sao chép đơn 1 chạm → Mô phỏng khung chat Zalo `0985194873` khách dán gửi đơn và chủ shop phản hồi xác nhận ngay), kèm con trỏ bàn tay ảo, sóng chạm, thanh tiến trình Story, nút Tạm dừng / Xem lại và tự động tạm dừng khi đổi tab.
 - **`2026-12-04` — Khắc phục mã hóa SVG dự phòng & tải tức thì ảnh tùy chọn trong `ComboModal` (`js/utils.js`, `js/components/combo-modal.js`, `js/app.js`):** Mã hóa chuẩn `%22` cho `FALLBACK_FOOD_IMAGE` (tránh lỗi nháy đơn trong `onerror`), thêm trình nghe `error` toàn cục dự phòng khi đứt mạng/tắt localhost, và gỡ `loading="lazy"` cho ảnh nhỏ `48x48` bên trong `ComboModal` để hiện tức thì ngay khi mở.
 - **`2026-12-04` — Shimmer Skeleton, Empty States thông minh, View Transitions & Hiệu ứng Magic UI (`index.html`, `css/input.css`, `js/effects.js`, `js/app.js`, `js/components/cart-drawer.js`, `tests/motion_and_states.test.js`):** Nâng cấp khung xương Shimmer khớp bố cục thẻ món thật & ảnh hiện dần êm ái; bổ sung chip lọc nhanh 1 chạm khi Tìm kiếm trống và gợi ý chọn ngay Combo bán chạy khi Giỏ hàng trống; tích hợp Browser View Transitions API + Staggered Spring khi lọc món/đổi hình thức giỏ hàng, Number Ticker lăn số tiền mượt mà và viền tia sáng `.magic-border-beam` cho thẻ *Bán chạy #1*.
 - **`2026-12-01` — Hệ thống Tài liệu Đa-AI & Tự động đồng bộ (`AGENTS.md`, `CLAUDE.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/PROJECT_STATE.md`, `tests/docs_sync.test.js`):** Thiết lập bộ tài liệu chuẩn giúp chuyển đổi mượt giữa mọi AI (Claude, Cursor, Codex, Antigravity...) và giữa các phiên mà không mất ngữ cảnh; thêm test tự động cảnh báo khi thêm module mới hoặc đổi cấu hình nhưng quên cập nhật docs.

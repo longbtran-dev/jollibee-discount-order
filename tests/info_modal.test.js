@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { InfoModal, resolveVideoEmbed } from '../js/components/info-modal.js';
+import { GuideVideoPlayer, GUIDE_VIDEO_SCENES } from '../js/components/guide-video-player.js';
 import { getActiveModalCount, resetActiveModalCount } from '../js/utils.js';
 
 describe('InfoModal (Guide Video, Customer Reviews & Policies)', () => {
@@ -51,10 +52,12 @@ describe('InfoModal (Guide Video, Customer Reviews & Policies)', () => {
 
     const modal = new InfoModal(config);
 
-    // 1. Mở tab Hướng dẫn khi guideVideoUrl đang trống -> hiện hướng dẫn từng bước & khung chờ video
+    // 1. Mở tab Hướng dẫn khi guideVideoUrl đang trống -> tự động hiển thị Trình phát Video Hướng Dẫn Bằng Code 5 bước
     modal.open('guide');
     assert.equal(getActiveModalCount(), 1);
     assert.ok(mockContainer.innerHTML.includes('Hướng dẫn'));
+    assert.ok(mockContainer.innerHTML.includes('id="guide-coded-video-player"'), 'Phải nhúng trình phát video mô phỏng bằng code');
+    assert.ok(mockContainer.innerHTML.includes('5. Gửi Zalo/FB'), 'Có đủ 5 chương tới bước nhắn tin gửi shop');
     assert.ok(mockContainer.innerHTML.includes('https://www.facebook.com/trnblng'));
 
     // 2. Chuyển sang tab Đánh giá / Feedback
@@ -167,5 +170,91 @@ describe('InfoModal (Guide Video, Customer Reviews & Policies)', () => {
     assert.equal(mockIndicator.style.transform, 'translate3d(200%, 0, 0)');
 
     modal.close();
+  });
+
+  it('GuideVideoPlayer mô phỏng đủ 5 bước đặt hàng và khung chat Zalo gửi đơn + chủ shop xác nhận', () => {
+    assert.equal(GUIDE_VIDEO_SCENES.length, 5, 'Phải có đầy đủ 5 cảnh từ chọn món đến gửi tin nhắn Zalo');
+
+    const stageEl = { innerHTML: '' };
+    const badgeEl = { textContent: '' };
+    const stepNumEl = { textContent: '' };
+    const titleEl = { textContent: '' };
+    const descEl = { textContent: '' };
+    const cursorEl = { style: {}, classList: { add() {}, remove() {} } };
+    const rippleEl = { offsetWidth: 20, classList: { add() {}, remove() {} } };
+    let toggleClickHandler = null;
+    const toggleBtn = {
+      innerHTML: '',
+      addEventListener(ev, fn) {
+        if (ev === 'click') toggleClickHandler = fn;
+      }
+    };
+
+    const progressBars = GUIDE_VIDEO_SCENES.map(() => ({ style: { width: '0%' } }));
+    const stepBtns = GUIDE_VIDEO_SCENES.map((_, idx) => ({
+      dataset: { guideStep: String(idx) },
+      className: '',
+      setAttribute() {},
+      addEventListener() {}
+    }));
+
+    const rootEl = {
+      querySelector(sel) {
+        if (sel === '#guide-player-stage') return stageEl;
+        if (sel === '#guide-player-badge') return badgeEl;
+        if (sel === '#guide-caption-step-num') return stepNumEl;
+        if (sel === '#guide-caption-title') return titleEl;
+        if (sel === '#guide-caption-desc') return descEl;
+        if (sel === '#guide-virtual-cursor') return cursorEl;
+        if (sel === '#guide-cursor-ripple') return rippleEl;
+        if (sel === '#guide-player-toggle') return toggleBtn;
+        return null;
+      },
+      querySelectorAll(sel) {
+        if (sel === '[data-guide-progress]') return progressBars;
+        if (sel === '[data-guide-step]') return stepBtns;
+        return [];
+      }
+    };
+
+    let rafCb = null;
+    global.window = {
+      requestAnimationFrame(cb) {
+        rafCb = cb;
+        return 1;
+      },
+      cancelAnimationFrame() {
+        rafCb = null;
+      }
+    };
+
+    const player = new GuideVideoPlayer(rootEl, { hotline: '0985194873' }).mount();
+    assert.equal(player.isPlaying, true);
+    assert.ok(stageEl.innerHTML.includes('Combo Cặp Đôi Ăn Ý'), 'Bước 1 hiển thị thẻ Combo bán chạy');
+
+    // Chuyển tới Bước 5 (index = 4): Mô phỏng khung chat Zalo gửi đơn cho shop & phản hồi từ chủ shop
+    player.goToScene(4, true);
+    assert.equal(stepNumEl.textContent, '5');
+    assert.ok(stageEl.innerHTML.includes('0985194873'), 'Bước 5 hiển thị đúng SĐT Zalo của shop');
+
+    // Tua rAF từng nhịp 100ms qua pha 1 (1800ms: khách dán gửi đơn) -> pha 2 (3800ms: chủ shop xác nhận đơn ngay)
+    for (let t = 1000; t <= 3000; t += 100) {
+      rafCb?.(t);
+    }
+    assert.ok(stageEl.innerHTML.includes('ĐƠN ĐẶT HỘ JOLLIBEE'), 'Hiện bong bóng tin nhắn đơn hàng khách vừa dán');
+
+    for (let t = 3100; t <= 5100; t += 100) {
+      rafCb?.(t);
+    }
+    assert.ok(stageEl.innerHTML.includes('Chủ shop xác nhận ngay'), 'Hiện bong bóng phản hồi xác nhận của chủ shop');
+
+    // Kiểm tra nút Tạm dừng / Phát tiếp
+    toggleClickHandler?.();
+    assert.equal(player.isPlaying, false);
+    toggleClickHandler?.();
+    assert.equal(player.isPlaying, true);
+
+    player.destroy();
+    assert.equal(player.isPlaying, false);
   });
 });
