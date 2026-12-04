@@ -18,7 +18,7 @@ Tài liệu này giúp bất kỳ lập trình viên hoặc AI Agent nào nắm 
 ### Giao diện & Dữ liệu (`css/`, `data/`, `images/`, `scripts/`)
 | Đường dẫn | Vai trò |
 |---|---|
-| `css/input.css` | Nguồn CSS đầu vào chứa `@tailwind` và các hiệu ứng tối ưu GPU 60fps: `.marquee-track` (chữ chạy liên tục không dừng khi hover), `.category-tab-indicator` (viên thuốc đỏ trượt mượt), `.animate-tab-fade`, `.animate-drawer-panel`, `.animate-modal-panel`, `.shimmer-effect`. |
+| `css/input.css` | Nguồn CSS đầu vào chứa `@tailwind` và các hiệu ứng tối ưu GPU 60fps: `.marquee-track` (chữ chạy liên tục không dừng khi hover), `.category-tab-indicator` (viên thuốc đỏ trượt mượt), `.skeleton-shimmer` (khung xương ánh sáng GPU), `.magic-border-beam` (viền tia sáng chạy quanh thẻ #1), quy tắc `::view-transition`, `.animate-tab-fade`, `.animate-drawer-panel`, `.animate-modal-panel`, `.shimmer-effect`. |
 | `css/tailwind.min.css` | File CSS tĩnh đã biên dịch & nén từ `css/input.css` (được nhúng trực tiếp vào `index.html`, giúp tải trang tức thì không cần CDN runtime). |
 | `data/menu.json` | Cơ sở dữ liệu thực đơn tĩnh gồm 8 danh mục chính thức của Jollibee Việt Nam, thông tin món lẻ và cấu trúc `option_groups` / `base_price` cho từng Combo. |
 | `images/` | Toàn bộ ảnh món ăn Jollibee cục bộ + logo vector chính thức `images/zalo-icon.svg`. |
@@ -33,7 +33,7 @@ Tài liệu này giúp bất kỳ lập trình viên hoặc AI Agent nào nắm 
 | `js/cart.js` | Lớp `Cart` quản lý trạng thái giỏ hàng, gộp thông minh các Combo có cùng tùy chọn, lưu/khôi phục an toàn với `localStorage` (lọc chống dữ liệu hỏng/`NaN`), hỗ trợ `updateItemOptions` (đổi món tại chỗ) và `undoLastAdd` (hoàn tác). |
 | `js/order-message.js` | Định dạng văn bản đơn hàng xuất ra clipboard (`formatOrderText`), định dạng tiền tệ VNĐ (`formatCurrency`), và tạo URL mở Zalo / Messenger (`generateZaloUrl`, `generateMessengerUrl`). |
 | `js/icons.js` | Bộ biểu tượng SVG nội tuyến sắc nét (Lucide-style + `IconZalo` dẫn tới `images/zalo-icon.svg` và `IconFacebook`). |
-| `js/effects.js` | Hiệu ứng tương tác 60fps: bay ảnh món vào giỏ (`flyToCart`), rung giỏ hàng (`bounceCartBadge`), bắn pháo hoa chúc mừng khi đạt mốc Freeship hoặc chốt đơn (`fireFreeshipMilestone`, `fireOrderCelebration`). |
+| `js/effects.js` | Hiệu ứng tương tác & chuyển cảnh 60fps: Browser View Transitions (`runViewTransition`), xuất hiện lệch nhịp lò xo (`staggerAnimateCards`), số tiền cuộn mượt kiểu Magic UI (`animateNumberTicker`), bay ảnh món vào giỏ (`flyToCart`), rung giỏ hàng (`bounceCartBadge`), và pháo hoa chúc mừng (`fireFreeshipMilestone`, `fireOrderCelebration`). |
 | `js/confetti.js` | Thư viện `canvas-confetti` gọn nhẹ (~10KB, chạy trên Web Worker `blob:` không chặn luồng chính). |
 | `js/mouse-drag-scroll.js` | Hỗ trợ nhấn giữ kéo chuột cuộn ngang mượt mà trên máy tính cho thanh danh mục (`bindMouseDragScroll`), tự chặn click nhầm vào nút con khi vừa kéo. |
 | `js/protection.js` | Chống mở DevTools / sao chép giao diện (`initContentProtection`, `isBlockedShortcut`): chặn `F12`, `Ctrl+Shift+I/J/C/K`, `Ctrl+U`, `Ctrl+S`, kéo ảnh `dragstart` và chuột phải ngoài giao diện, nhưng giữ nguyên quyền Dán (`Paste`) trong `<input>` và `<textarea>`. |
@@ -62,6 +62,7 @@ Chạy bằng `node --test tests/*.test.js` (không cần cài Jest/Vitest):
 - `tests/protection.test.js` — Kiểm thử HTTP Security Headers trong `vercel.json` và module chống F12 (`js/protection.js`).
 - `tests/utils.test.js` — Kiểm thử chuẩn hóa tiếng Việt, SĐT, Modal Stack LIFO & Focus Trap.
 - `tests/e2e_flow.test.js` — Kiểm thử tích hợp toàn luồng từ duyệt menu, lọc tìm kiếm, cuộn rAF danh mục tới chốt đơn.
+- `tests/motion_and_states.test.js` — Kiểm thử Shimmer Skeleton, Empty States thông minh (Tìm kiếm & Giỏ hàng), View Transitions, Number Ticker và viền sáng Magic UI.
 - `tests/docs_sync.test.js` — Kiểm thử tự động đảm bảo tài liệu dự án (`AGENTS.md`, `CLAUDE.md`, `docs/*`) luôn đồng bộ với mã nguồn thực tế.
 
 ---

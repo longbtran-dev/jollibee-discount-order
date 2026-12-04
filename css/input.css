@@ -149,6 +149,124 @@ body {
   pointer-events: none;
 }
 
+/* 1. Magic UI Shimmer Skeleton (GPU translate3d, 0% CPU repaint) */
+@keyframes skeleton-wave {
+  0% { transform: translate3d(-100%, 0, 0); }
+  100% { transform: translate3d(100%, 0, 0); }
+}
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+  background-color: #f1f5f9;
+}
+.skeleton-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.78) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: translate3d(-100%, 0, 0);
+  animation: skeleton-wave 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Hiệu ứng ảnh món ăn hiện dần êm ái từ khung Shimmer */
+.menu-food-img {
+  opacity: 0;
+  transform: scale3d(0.97, 0.97, 1);
+  transition:
+    opacity 0.28s ease-out,
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.menu-food-img.is-loaded {
+  opacity: 1;
+  transform: scale3d(1, 1, 1);
+}
+@media (hover: hover) {
+  .group:hover .menu-food-img.is-loaded {
+    transform: scale3d(1.05, 1.05, 1);
+  }
+}
+
+/* 2. Magic UI Border Beam (Viền tia sáng chạy êm quanh thẻ Bán chạy #1) */
+@property --beam-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes border-beam-spin {
+  to { --beam-angle: 360deg; }
+}
+.magic-border-beam {
+  position: relative;
+}
+.magic-border-beam::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg 220deg,
+    #ffc72c 275deg,
+    #d71920 330deg,
+    #fde68a 352deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+  animation: border-beam-spin 4.2s linear infinite;
+}
+
+/* 3. Biểu tượng nổi bồng bềnh nhẹ cho Empty States & Number Ticker */
+@keyframes float-gentle {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -5px, 0); }
+}
+.animate-float-gentle {
+  animation: float-gentle 2.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+@keyframes ticker-pop {
+  0% { transform: scale3d(1, 1, 1); }
+  45% { transform: scale3d(1.07, 1.07, 1); }
+  100% { transform: scale3d(1, 1, 1); }
+}
+.animate-ticker-pop {
+  display: inline-block;
+  animation: ticker-pop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 4. Browser View Transitions API — Chuyển cảnh lọc thực đơn & bố cục mượt mà, không chặn click */
+::view-transition {
+  pointer-events: none;
+}
+#sticky-nav-bar {
+  view-transition-name: sticky-nav;
+}
+#floating-cart-bar {
+  view-transition-name: floating-cart;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.19s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /* Hiệu ứng hover & active xúc giác cho thẻ món */
 .product-card {
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
@@ -230,7 +348,9 @@ body {
 /* Giảm hiệu ứng trang trí nền lặp vô hạn khi thiết bị bật tiết kiệm chuyển động, nhưng giữ mượt các chuyển động tương tác chính */
 @media (prefers-reduced-motion: reduce) {
   .shimmer-effect::after,
-  .has-items-glow::after {
+  .has-items-glow::after,
+  .magic-border-beam::before,
+  .animate-float-gentle {
     animation: none !important;
   }
 }

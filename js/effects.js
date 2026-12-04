@@ -1,12 +1,14 @@
 /**
- * Quản lý các hiệu ứng thị giác mượt mà & siêu nhẹ cho ứng dụng (tôn trọng prefers-reduced-motion):
+ * Quản lý các hiệu ứng thị giác mượt mà & siêu nhẹ cho ứng dụng (chuẩn 60fps GPU):
  * 1. Nổ pháo giấy confetti (canvas-confetti) khi đạt mốc Freeship hoặc chốt đơn
- * 2. Hiệu ứng bay món ăn vào giỏ (Fly to Cart)
- * 3. Hiệu ứng nảy giỏ hàng (Cart Bounce)
+ * 2. Hiệu ứng bay món ăn vào giỏ (Fly to Cart) & nảy giỏ hàng (Cart Bounce)
+ * 3. Browser View Transitions API + Staggered Spring Reveal cho thẻ món (chuẩn Motion)
+ * 4. Number Ticker (Số tiền cuộn mượt mà kiểu Magic UI)
  */
 import { prefersReducedMotion } from './utils.js';
 
 let confettiInstance = null;
+let activeViewTransition = null;
 
 // Khởi tạo an toàn cho confetti
 export function initConfetti() {
@@ -16,6 +18,149 @@ export function initConfetti() {
     return confettiInstance;
   }
   return null;
+}
+
+/**
+ * Thực thi biến đổi DOM mượt mà qua Browser View Transitions API (nếu trình duyệt hỗ trợ),
+ * tự động fallback đồng bộ tức thì trên trình duyệt cũ hoặc môi trường kiểm thử Node.js.
+ * @param {() => void} mutateFn
+ */
+export function runViewTransition(mutateFn) {
+  if (typeof mutateFn !== 'function') return;
+
+  const canUseVT =
+    typeof document !== 'undefined' &&
+    typeof document.startViewTransition === 'function' &&
+    !document.hidden &&
+    !prefersReducedMotion();
+
+  if (!canUseVT) {
+    mutateFn();
+    return;
+  }
+
+  try {
+    if (activeViewTransition && typeof activeViewTransition.skipTransition === 'function') {
+      activeViewTransition.skipTransition();
+    }
+    const vt = document.startViewTransition(() => {
+      mutateFn();
+    });
+    activeViewTransition = vt;
+    vt?.finished
+      ?.catch(() => {})
+      ?.finally(() => {
+        if (activeViewTransition === vt) {
+          activeViewTransition = null;
+        }
+      });
+  } catch {
+    mutateFn();
+  }
+}
+
+/**
+ * Tạo hiệu ứng xuất hiện lệch nhịp lò xo nhẹ (Staggered Spring Reveal) cho tối đa N thẻ đầu tiên trong vùng nhìn thấy
+ * @param {HTMLElement | null} container
+ * @param {string} [selector='.product-card']
+ * @param {number} [maxItems=8]
+ */
+export function staggerAnimateCards(container, selector = '.product-card', maxItems = 8) {
+  if (!container || typeof container.querySelectorAll !== 'function' || prefersReducedMotion()) return;
+  const cards = container.querySelectorAll(selector);
+  const limit = Math.min(cards.length, maxItems);
+
+  for (let i = 0; i < limit; i++) {
+    const card = cards[i];
+    if (card && typeof card.animate === 'function') {
+      card.animate(
+        [
+          { opacity: 0, transform: 'translate3d(0, 10px, 0) scale(0.985)' },
+          { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' }
+        ],
+        {
+          duration: 230,
+          delay: i * 26,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          fill: 'both'
+        }
+      );
+    }
+  }
+}
+
+/**
+ * Hiệu ứng lăn/nhảy số tiền mượt mà (Magic UI Number Ticker) trong 240ms
+ * - Đảm bảo an toàn đồng bộ khi chạy unit test hoặc khi giá trị không đổi
+ * @param {HTMLElement | null} el
+ * @param {number} targetValue
+ * @param {(val: number) => string} formatFn
+ * @param {{ duration?: number }} [options={}]
+ */
+export function animateNumberTicker(el, targetValue, formatFn, { duration = 240 } = {}) {
+  if (!el || typeof formatFn !== 'function') return;
+  const safeTarget = Math.max(0, Number(targetValue) || 0);
+
+  const setDisplayedText = (str) => {
+    el.innerText = str;
+    if ('textContent' in el) el.textContent = str;
+  };
+
+  let prevValue = el._tickerValue;
+  if (typeof prevValue !== 'number' || Number.isNaN(prevValue)) {
+    const currentText = String(el.innerText ?? el.textContent ?? '');
+    const digits = currentText.replace(/[^\d]/g, '');
+    prevValue = digits.length > 0 ? Number(digits) : safeTarget;
+  }
+
+  el._tickerValue = safeTarget;
+
+  const raf = typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function'
+    ? window.requestAnimationFrame.bind(window)
+    : null;
+  const caf = typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function'
+    ? window.cancelAnimationFrame.bind(window)
+    : null;
+
+  if (el._tickerRaf && caf) {
+    caf(el._tickerRaf);
+    el._tickerRaf = null;
+  }
+
+  if (!raf || prefersReducedMotion() || prevValue === safeTarget) {
+    setDisplayedText(formatFn(safeTarget));
+    return;
+  }
+
+  const startValue = prevValue;
+  const diff = safeTarget - startValue;
+  let startTime = null;
+
+  if (el.classList && typeof el.classList.remove === 'function') {
+    el.classList.remove('animate-ticker-pop');
+    void el.offsetWidth;
+    el.classList.add('animate-ticker-pop');
+  }
+
+  const step = (timestamp) => {
+    if (startTime === null) startTime = timestamp;
+    const elapsed = timestamp - startTime;
+    const progress = Math.min(1, elapsed / duration);
+    const easeOut = 1 - Math.pow(1 - progress, 4);
+
+    if (progress < 1) {
+      const rawCurrent = startValue + diff * easeOut;
+      const roundedCurrent =
+        Math.abs(diff) >= 1000 ? Math.round(rawCurrent / 1000) * 1000 : Math.round(rawCurrent);
+      setDisplayedText(formatFn(roundedCurrent));
+      el._tickerRaf = raf(step);
+    } else {
+      el._tickerRaf = null;
+      setDisplayedText(formatFn(safeTarget));
+    }
+  };
+
+  el._tickerRaf = raf(step);
 }
 
 /**

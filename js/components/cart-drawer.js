@@ -19,7 +19,7 @@ import {
   trapFocusInModal,
   debounce
 } from '../utils.js';
-import { fireOrderCelebration } from '../effects.js';
+import { fireOrderCelebration, runViewTransition, animateNumberTicker } from '../effects.js';
 import {
   showToast as uiShowToast,
   showConfirmDialog as uiShowConfirmDialog,
@@ -59,6 +59,9 @@ export class CartDrawer {
     this.onEditCombo = extraOptions.onEditCombo || null;
     this.getUpsellSuggestions = extraOptions.getUpsellSuggestions || null;
     this.onQuickAddUpsell = extraOptions.onQuickAddUpsell || null;
+    this.getFeaturedEmptyCartItems = extraOptions.getFeaturedEmptyCartItems || null;
+    this.onPickEmptyCartItem = extraOptions.onPickEmptyCartItem || null;
+    this._lastDrawerFinalTotal = null;
 
     this.orderType = null; // Khách chủ động chọn 'delivery' hoặc 'dinein' khi mở giỏ hàng
     this.containerId = 'cart-drawer-container';
@@ -525,13 +528,65 @@ export class CartDrawer {
 
     let itemsListHtml = '';
     if (items.length === 0) {
+      const featured =
+        typeof this.getFeaturedEmptyCartItems === 'function'
+          ? this.getFeaturedEmptyCartItems() || []
+          : [];
+
+      const featuredCardsHtml =
+        featured.length > 0
+          ? `
+            <div class="mt-5 text-left space-y-2">
+              <div class="flex items-center justify-between px-1">
+                <span class="text-[11px] font-black uppercase tracking-wider text-gray-600 flex items-center gap-1">
+                  ${IconSparkles('w-3.5 h-3.5 text-[#d71920]')}
+                  <span>Gợi ý bán chạy nhất</span>
+                </span>
+                <span class="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">-15k mỗi 100k</span>
+              </div>
+              <div class="space-y-2">
+                ${featured
+                  .map(prod => {
+                    const orig = Number(prod.price) || 0;
+                    const disc = orig >= 100000 ? Math.floor(orig / 100000) * 15000 : 0;
+                    const finalP = orig - disc;
+                    return `
+                      <div class="flex items-center gap-2.5 p-2.5 rounded-2xl bg-amber-50/50 hover:bg-amber-50 border border-amber-200/80 transition">
+                        <img src="${safeImageUrl(prod.image)}" alt="${escapeHtml(prod.name)}" width="48" height="48" loading="lazy" decoding="async"
+                          class="w-12 h-12 rounded-xl bg-white p-1 border border-amber-100 object-contain flex-shrink-0"
+                          onerror="this.onerror=null; this.src='${FALLBACK_FOOD_IMAGE}'">
+                        <div class="flex-1 min-w-0">
+                          <p class="font-extrabold text-xs text-gray-900 truncate">${escapeHtml(prod.name)}</p>
+                          <div class="flex items-baseline gap-1.5 mt-0.5">
+                            <span class="text-xs font-black text-[#d71920]">${formatCurrency(finalP)}</span>
+                            ${disc > 0 ? `<span class="text-[10px] text-gray-400 line-through font-semibold">${formatCurrency(orig)}</span>` : ''}
+                          </div>
+                        </div>
+                        <button type="button" data-id="${escapeHtml(prod.id)}"
+                          class="btn-empty-cart-pick bg-[#d71920] hover:bg-[#b81218] text-white text-[11px] font-extrabold px-3 py-1.5 rounded-xl shadow-xs active:scale-95 transition flex-shrink-0">
+                          ${prod.is_combo ? 'Tùy chọn' : '+ Thêm'}
+                        </button>
+                      </div>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            </div>
+          `
+          : '';
+
       itemsListHtml = `
-        <div class="text-center py-12 text-gray-500">
-          <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+        <div class="text-center py-6 px-1 text-gray-500 animate-tab-fade">
+          <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-amber-50 to-red-50 border border-amber-200/80 text-[#d71920] flex items-center justify-center shadow-xs animate-float-gentle">
             ${IconShoppingBag('w-8 h-8')}
           </div>
-          <p class="font-bold text-gray-700 text-sm">Giỏ hàng của bạn đang trống</p>
-          <p class="text-xs text-gray-500 mt-1">Hãy chọn món ăn ngon để xem báo giá ưu đãi nhé!</p>
+          <p class="font-black text-gray-900 text-sm sm:text-base">Giỏ hàng của bạn đang trống</p>
+          <p class="text-xs text-gray-600 mt-1">Chọn món từ <b>100.000đ</b> để mở khóa giảm ngay <b>15.000đ</b> nhé!</p>
+          ${featuredCardsHtml}
+          <button type="button" id="btn-empty-browse-menu"
+            class="mt-4 w-full py-2.5 px-4 rounded-xl bg-gray-100 hover:bg-gray-200/80 text-gray-800 font-extrabold text-xs transition active:scale-95">
+            Xem Toàn Bộ Thực Đơn
+          </button>
         </div>
       `;
     } else {
@@ -896,7 +951,7 @@ export class CartDrawer {
                 <span class="font-extrabold text-sm text-gray-900">${this.orderType ? 'Khách thực trả:' : 'Tạm tính sau giảm:'}</span>
                 <p class="text-[10px] text-gray-500">${this.orderType ? 'Cam kết không phát sinh phụ phí' : 'Chưa tính phí ship (nếu giao hàng < 200k)'}</p>
               </div>
-              <span class="font-black text-2xl text-red-600">${formatCurrency(pricing.finalTotal)}</span>
+              <span id="cart-drawer-final-total" class="font-black text-2xl text-red-600 tabular-nums">${formatCurrency(pricing.finalTotal)}</span>
             </div>
           </div>
 
@@ -947,7 +1002,7 @@ export class CartDrawer {
               <span>👆 Chọn "Giao Tận Nơi" hoặc "Ăn Tại Quán" ở trên để chốt đơn</span>
             </div>
           ` : ''}
-          <button type="button" id="btn-copy-order" class="w-full ${pricing.originalTotal < 100000 ? 'bg-red-400 opacity-85' : 'bg-[#d71920] hover:bg-[#b81218]'} text-white font-extrabold py-3 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 active:scale-95 transition text-sm whitespace-nowrap truncate">
+          <button type="button" id="btn-copy-order" class="w-full ${pricing.originalTotal < 100000 ? 'bg-red-400 opacity-85' : 'bg-[#d71920] hover:bg-[#b81218] shimmer-effect'} text-white font-extrabold py-3 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 active:scale-95 transition text-sm whitespace-nowrap truncate">
             ${IconCopy('w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0')}
             <span class="truncate">Sao Chép Đơn & Gửi Shop Đặt Ngay</span>
           </button>
@@ -1003,7 +1058,13 @@ export class CartDrawer {
       if (innerContainer) {
         innerContainer.innerHTML = innerContentHtml;
       }
+      const drawerTotalEl = panel.querySelector('#cart-drawer-final-total');
+      if (drawerTotalEl && this._lastDrawerFinalTotal !== null && this._lastDrawerFinalTotal !== pricing.finalTotal) {
+        drawerTotalEl._tickerValue = this._lastDrawerFinalTotal;
+        animateNumberTicker(drawerTotalEl, pricing.finalTotal, formatCurrency);
+      }
     }
+    this._lastDrawerFinalTotal = items.length > 0 ? pricing.finalTotal : 0;
 
     const newScrollEl = container.querySelector('.drawer-scroll-body');
     if (newScrollEl && prevScrollTop > 0) {
@@ -1133,12 +1194,26 @@ export class CartDrawer {
       const target = e.target;
       if (!target || typeof target.closest !== 'function') return;
 
-      // 1. Chuyển hình thức Giao hàng / Ăn tại quán
+      // 0. Chọn nhanh món gợi ý hoặc đóng giỏ khi giỏ hàng đang trống
+      const emptyPickBtn = target.closest('.btn-empty-cart-pick');
+      if (emptyPickBtn && emptyPickBtn.dataset.id) {
+        if (typeof this.onPickEmptyCartItem === 'function') {
+          this.onPickEmptyCartItem(emptyPickBtn.dataset.id);
+        }
+        return;
+      }
+
+      if (target.closest('#btn-empty-browse-menu')) {
+        this.close();
+        return;
+      }
+
+      // 1. Chuyển hình thức Giao hàng / Ăn tại quán (View Transition mượt)
       if (target.closest('#btn-type-delivery')) {
         this._saveFormInputs();
         this.orderType = 'delivery';
         if (this.onOrderTypeChanged) this.onOrderTypeChanged('delivery');
-        this.render();
+        runViewTransition(() => this.render());
         return;
       }
 
@@ -1146,7 +1221,7 @@ export class CartDrawer {
         this._saveFormInputs();
         this.orderType = 'dinein';
         if (this.onOrderTypeChanged) this.onOrderTypeChanged('dinein');
-        this.render();
+        runViewTransition(() => this.render());
         return;
       }
 
@@ -1200,7 +1275,7 @@ export class CartDrawer {
         return;
       }
 
-      // 5. Xóa 1 món
+      // 5. Xóa 1 món (View Transition mượt mà khi thu gọn danh sách)
       const removeBtn = target.closest('.btn-cart-remove');
       if (removeBtn) {
         this._saveFormInputs();
@@ -1208,7 +1283,7 @@ export class CartDrawer {
         const itemToRemove = this.cart.getItems().find(i => i.cartItemId === cartItemId);
         this.cart.removeItem(cartItemId);
         if (this.onCartChanged) this.onCartChanged();
-        this.render();
+        runViewTransition(() => this.render());
         if (itemToRemove) {
           this.showToast(`Đã bỏ "${itemToRemove.name}" khỏi giỏ hàng`, 'info');
         }

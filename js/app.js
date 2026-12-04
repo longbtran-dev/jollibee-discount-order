@@ -3,7 +3,7 @@
  */
 import { Cart } from './cart.js';
 import { ComboModal } from './components/combo-modal.js';
-import { CartDrawer } from './components/cart-drawer.js?v=3.3';
+import { CartDrawer } from './components/cart-drawer.js?v=3.7';
 import { ImageModal } from './components/image-modal.js';
 import { InfoModal } from './components/info-modal.js';
 import { showToast, showUndoToast } from './components/ui-feedback.js';
@@ -18,8 +18,56 @@ import {
   debounce
 } from './utils.js';
 import { IconSliders, IconClock, IconPlus, IconMinus, IconSearch, IconZoomIn, IconFlame } from './icons.js';
-import { flyToCart, bounceCartBadge, fireFreeshipMilestone } from './effects.js';
+import {
+  flyToCart,
+  bounceCartBadge,
+  fireFreeshipMilestone,
+  runViewTransition,
+  staggerAnimateCards,
+  animateNumberTicker
+} from './effects.js';
 import { initContentProtection } from './protection.js';
+
+/**
+ * Sinh HTML khung xương Shimmer Skeleton mô phỏng đúng cấu trúc thẻ món thật (0 Layout Shift)
+ * @param {number} [cardCount=4]
+ */
+export function buildMenuSkeletonHtml(cardCount = 4) {
+  const cards = Array.from({ length: cardCount })
+    .map(
+      () => `
+        <div class="skeleton-product-card bg-white rounded-2xl border border-gray-200/80 p-3 sm:p-4 space-y-3 shadow-sm">
+          <div class="flex gap-3 items-start">
+            <div class="w-20 h-20 sm:w-28 sm:h-28 rounded-xl skeleton-shimmer flex-shrink-0"></div>
+            <div class="flex-1 space-y-2 py-0.5">
+              <div class="h-4 w-24 rounded-full skeleton-shimmer"></div>
+              <div class="h-4 w-4/5 rounded-md skeleton-shimmer"></div>
+              <div class="h-3 w-full rounded-md skeleton-shimmer"></div>
+              <div class="h-3 w-2/3 rounded-md skeleton-shimmer"></div>
+              <div class="h-5 w-32 rounded-md skeleton-shimmer mt-1"></div>
+            </div>
+          </div>
+          <div class="pt-2.5 border-t border-gray-100 flex items-center justify-between">
+            <div class="h-3.5 w-28 rounded-md skeleton-shimmer"></div>
+            <div class="h-9 w-32 rounded-xl skeleton-shimmer"></div>
+          </div>
+        </div>
+      `
+    )
+    .join('');
+
+  return `
+    <div class="space-y-3.5" aria-busy="true" aria-label="Đang tải thực đơn">
+      <div class="flex items-center justify-between pb-1.5 border-b-2 border-amber-100">
+        <div class="h-6 w-48 rounded-lg skeleton-shimmer"></div>
+        <div class="h-4 w-12 rounded-md skeleton-shimmer"></div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+        ${cards}
+      </div>
+    </div>
+  `;
+}
 
 export class JollibeeApp {
   constructor() {
@@ -47,7 +95,9 @@ export class JollibeeApp {
       {
         onEditCombo: cartItem => this.handleEditComboInCart(cartItem),
         getUpsellSuggestions: needed => this.getUpsellSuggestions(needed),
-        onQuickAddUpsell: productId => this.handleQuickAddUpsell(productId)
+        onQuickAddUpsell: productId => this.handleQuickAddUpsell(productId),
+        getFeaturedEmptyCartItems: () => this.getFeaturedEmptyCartItems(),
+        onPickEmptyCartItem: productId => this.handlePickFromEmptyCart(productId)
       }
     );
 
@@ -86,15 +136,7 @@ export class JollibeeApp {
   async retryLoadMenu() {
     const container = document.getElementById('menu-sections-container');
     if (container) {
-      container.innerHTML = `
-        <div class="animate-pulse space-y-4">
-          <div class="h-6 w-40 bg-gray-200 rounded"></div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="h-36 bg-gray-200 rounded-2xl"></div>
-            <div class="h-36 bg-gray-200 rounded-2xl"></div>
-          </div>
-        </div>
-      `;
+      container.innerHTML = buildMenuSkeletonHtml(4);
     }
     const loaded = await this.loadMenu();
     if (loaded) {
@@ -761,7 +803,82 @@ export class JollibeeApp {
     );
   }
 
-  renderMenuSections(filterKeyword = '') {
+  /**
+   * Lấy tối đa 3 món/combo nổi bật nhất để gợi ý ngay trong Giỏ hàng trống
+   */
+  getFeaturedEmptyCartItems() {
+    if (!this.menuData || !Array.isArray(this.menuData.categories)) return [];
+    const picked = [];
+    const seen = new Set();
+
+    const priorityIds = Array.isArray(this.config?.priorityProductIds)
+      ? this.config.priorityProductIds.map(String)
+      : [];
+
+    for (const id of priorityIds) {
+      const prod = this.productMap?.get(id);
+      if (prod && !seen.has(String(prod.id))) {
+        seen.add(String(prod.id));
+        picked.push({
+          ...prod,
+          badge: this._getProductBadge(prod)
+        });
+        if (picked.length >= 3) return picked;
+      }
+    }
+
+    for (const cat of this.menuData.categories) {
+      for (const prod of cat.products || []) {
+        if (prod && !seen.has(String(prod.id))) {
+          seen.add(String(prod.id));
+          picked.push({
+            ...prod,
+            badge: this._getProductBadge(prod)
+          });
+          if (picked.length >= 3) return picked;
+        }
+      }
+    }
+
+    return picked;
+  }
+
+  /**
+   * Xử lý khi khách bấm chọn nhanh món từ Trạng thái trống của Giỏ hàng
+   */
+  handlePickFromEmptyCart(productId) {
+    const product = this.productMap?.get(String(productId));
+    if (!product) return;
+
+    if (product.is_combo) {
+      this.comboModal.open(product, (configuredProduct, selectedOptions) => {
+        this.cart.addItem(configuredProduct, selectedOptions, 1);
+        this.updateFloatingCart();
+        this.syncProductCardControls();
+        runViewTransition(() => this.cartDrawer.render());
+        bounceCartBadge(document.getElementById('floating-cart-badge'));
+        showToast(`Đã thêm "${product.name}" vào giỏ hàng!`, 'success');
+      });
+    } else {
+      this.cart.addItem(product, [], 1);
+      this.updateFloatingCart();
+      this.syncProductCardControls();
+      runViewTransition(() => this.cartDrawer.render());
+      bounceCartBadge(document.getElementById('floating-cart-badge'));
+      showToast(`Đã thêm "${product.name}" vào giỏ hàng!`, 'success');
+    }
+  }
+
+  /**
+   * Chuyển cảnh mượt khi người dùng lọc từ khóa hoặc bấm chip tìm kiếm nhanh
+   */
+  transitionMenuFilter(filterKeyword = '') {
+    runViewTransition(() => {
+      this.renderMenuSections(filterKeyword, { animateCards: true });
+    });
+  }
+
+  renderMenuSections(filterKeyword = '', { animateCards = false } = {}) {
     const container = document.getElementById('menu-sections-container');
     if (!container || !this.menuData) return;
 
@@ -853,14 +970,14 @@ export class JollibeeApp {
         }
 
         const cardBorderClass = isTopRank
-          ? 'border-amber-300 ring-1 ring-amber-200/80'
+          ? 'border-amber-300 ring-1 ring-amber-200/80 magic-border-beam'
           : 'border-gray-200/90';
 
         cardsHtml += `
           <div class="product-card bg-white rounded-2xl border ${cardBorderClass} shadow-sm hover:shadow-md transition overflow-hidden flex flex-col justify-between p-3 sm:p-4">
             <div class="flex gap-2.5 sm:gap-3.5 items-start">
               <button type="button" 
-                class="btn-preview-image text-left focus:outline-none relative w-20 h-20 sm:w-28 sm:h-28 rounded-xl bg-amber-50/50 p-1 border border-amber-100 flex-shrink-0 overflow-hidden flex items-center justify-center self-start cursor-zoom-in group active:scale-95 transition"
+                class="btn-preview-image text-left focus:outline-none relative w-20 h-20 sm:w-28 sm:h-28 rounded-xl bg-amber-50/50 p-1 border border-amber-100 flex-shrink-0 overflow-hidden flex items-center justify-center self-start cursor-zoom-in group active:scale-95 transition skeleton-shimmer"
                 data-id="${safeProductId}"
                 aria-label="Xem ảnh lớn ${safeProductName}"
                 title="Nhấn để xem ảnh to">
@@ -869,8 +986,8 @@ export class JollibeeApp {
                   width="112"
                   height="112"
                   ${imgLoadingAttr}
-                  class="w-full h-full object-contain transform group-hover:scale-105 transition duration-200"
-                  onerror="this.onerror=null; this.src='${FALLBACK_FOOD_IMAGE}'">
+                  class="menu-food-img w-full h-full object-contain"
+                  onerror="this.onerror=null; this.src='${FALLBACK_FOOD_IMAGE}'; this.classList.add('is-loaded');">
                 ${isCombo ? `
                   <span class="absolute top-1 left-1 bg-[#d71920] text-white text-[9px] font-black px-1.5 py-0.5 rounded-md shadow-sm uppercase tracking-wide">
                     Combo
@@ -925,20 +1042,53 @@ export class JollibeeApp {
     });
 
     if (totalMatchedProducts === 0) {
+      const quickSuggestions = [
+        ['ban chay', '🔥 Bán chạy'],
+        ['ga gion', '🍗 Gà Giòn'],
+        ['ga sot cay', '🌶️ Gà Sốt Cay'],
+        ['mi y', '🍝 Mì Ý'],
+        ['burger', '🍔 Burger & Cơm'],
+        ['pepsi', '🥤 Nước ngọt']
+      ];
+      const chipsHtml = quickSuggestions
+        .map(
+          ([kw, label]) => `
+            <button type="button" data-quick-search="${kw}"
+              class="px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-200/90 text-xs font-extrabold transition active:scale-95 shadow-xs">
+              ${label}
+            </button>
+          `
+        )
+        .join('');
+
       container.innerHTML = `
-        <div class="text-center py-16 bg-white rounded-3xl border border-gray-200 shadow-sm px-4">
-          <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+        <div class="text-center py-12 sm:py-14 bg-white rounded-3xl border border-gray-200/90 shadow-sm px-4 sm:px-6 animate-tab-fade">
+          <div class="w-16 h-16 mx-auto mb-3.5 rounded-2xl bg-gradient-to-br from-red-50 to-amber-100 border border-amber-200/80 text-[#d71920] flex items-center justify-center shadow-xs animate-float-gentle">
             ${IconSearch('w-7 h-7')}
           </div>
-          <p class="font-bold text-gray-800 text-base">Không tìm thấy món ăn nào phù hợp với từ khóa "${escapeHtml(filterKeyword)}"</p>
-          <p class="text-xs text-gray-600 mt-1">Bạn có thể gõ có dấu hoặc không dấu (ví dụ: ga gion, mi y, burger, nuoc)</p>
-          <button type="button" id="btn-reset-search" class="mt-4 bg-[#ffc72c] hover:bg-[#ffbf1a] font-extrabold text-xs px-4 py-2.5 rounded-xl text-gray-950 shadow-sm active:scale-95 transition">
+          <p class="font-black text-gray-900 text-base sm:text-lg">Không tìm thấy món phù hợp với "${escapeHtml(filterKeyword)}"</p>
+          <p class="text-xs text-gray-600 mt-1 max-w-md mx-auto">Thử chọn nhanh một danh mục quen thuộc bên dưới hoặc xem lại toàn bộ thực đơn nóng giòn nhé:</p>
+          <div class="mt-4 flex flex-wrap items-center justify-center gap-2 max-w-lg mx-auto" role="group" aria-label="Từ khóa gợi ý nhanh">
+            ${chipsHtml}
+          </div>
+          <button type="button" id="btn-reset-search" class="mt-5 bg-[#d71920] hover:bg-[#b81218] font-extrabold text-xs px-5 py-2.5 rounded-xl text-white shadow-sm active:scale-95 transition">
             Xem Tất Cả Món Ăn
           </button>
         </div>
       `;
     } else {
       container.innerHTML = html;
+      if (typeof container.querySelectorAll === 'function') {
+        container.querySelectorAll('img.menu-food-img').forEach(img => {
+          if (img.complete && img.naturalWidth > 0) {
+            img.classList?.add('is-loaded');
+            img.parentElement?.classList?.remove('skeleton-shimmer');
+          }
+        });
+      }
+      if (animateCards) {
+        staggerAnimateCards(container, '.product-card', 8);
+      }
     }
     this.setupScrollSpy();
   }
@@ -1039,13 +1189,14 @@ export class JollibeeApp {
 
     if (badgeEl) badgeEl.innerText = totalItems;
     if (labelEl) labelEl.innerText = this.orderType ? 'Thực trả:' : 'Tạm tính:';
-    if (priceEl) priceEl.innerText = formatCurrency(totals.finalTotal);
+    if (priceEl) animateNumberTicker(priceEl, totals.finalTotal, formatCurrency);
 
     if (totalItems > 0 && totals.originalTotal > 0) {
       if (origWrapper) origWrapper.classList.remove('hidden');
-      if (origPriceEl) origPriceEl.innerText = formatCurrency(totals.originalTotal);
+      if (origPriceEl) animateNumberTicker(origPriceEl, totals.originalTotal, formatCurrency);
     } else {
       if (origWrapper) origWrapper.classList.add('hidden');
+      if (origPriceEl) origPriceEl._tickerValue = 0;
     }
 
     if (hintEl) {
@@ -1114,8 +1265,22 @@ export class JollibeeApp {
     // 4. Ủy quyền 1 listener duy nhất cho toàn bộ danh sách thực đơn (#menu-sections-container)
     const searchInput = document.getElementById('menu-search-input');
     const clearBtn = document.getElementById('clear-search-btn');
+    const menuSectionsEl = document.getElementById('menu-sections-container');
 
-    document.getElementById('menu-sections-container')?.addEventListener('click', e => {
+    // Gỡ hiệu ứng Shimmer & hiện ảnh mượt ngay khi từng ảnh món ăn tải xong
+    menuSectionsEl?.addEventListener(
+      'load',
+      e => {
+        const img = e.target;
+        if (img && img.classList?.contains('menu-food-img')) {
+          img.classList.add('is-loaded');
+          img.parentElement?.classList?.remove('skeleton-shimmer');
+        }
+      },
+      true
+    );
+
+    menuSectionsEl?.addEventListener('click', e => {
       const target = e.target;
       if (!target || typeof target.closest !== 'function') return;
 
@@ -1125,11 +1290,25 @@ export class JollibeeApp {
         return;
       }
 
+      // Chip gợi ý từ khóa nhanh ở màn hình Tìm kiếm trống
+      const quickSearchChip = target.closest('[data-quick-search]');
+      if (quickSearchChip) {
+        const kw = quickSearchChip.dataset.quickSearch || '';
+        if (searchInput) searchInput.value = kw;
+        if (kw) {
+          clearBtn?.classList.remove('hidden');
+        } else {
+          clearBtn?.classList.add('hidden');
+        }
+        this.transitionMenuFilter(kw);
+        return;
+      }
+
       // Nút đặt lại tìm kiếm (đồng bộ ẩn nút Xóa)
       if (target.closest('#btn-reset-search')) {
         if (searchInput) searchInput.value = '';
         clearBtn?.classList.add('hidden');
-        this.renderMenuSections('');
+        this.transitionMenuFilter('');
         return;
       }
 
@@ -1173,9 +1352,9 @@ export class JollibeeApp {
       }
     });
 
-    // 5. Tìm kiếm món ăn thông minh không dấu (Debounce 200ms)
+    // 5. Tìm kiếm món ăn thông minh không dấu (Debounce 200ms + View Transition mượt)
     const debouncedSearch = debounce(val => {
-      this.renderMenuSections(val);
+      this.transitionMenuFilter(val);
     }, 200);
 
     searchInput?.addEventListener('input', e => {
@@ -1194,7 +1373,7 @@ export class JollibeeApp {
         searchInput.focus();
       }
       clearBtn.classList.add('hidden');
-      this.renderMenuSections('');
+      this.transitionMenuFilter('');
     });
   }
 }
