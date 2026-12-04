@@ -3,10 +3,10 @@
  */
 
 /**
- * Ảnh dự phòng SVG nội tuyến siêu nhẹ (0 HTTP request, không bao giờ 404 hay phụ thuộc domain bên thứ 3)
+ * Ảnh dự phòng SVG nội tuyến siêu nhẹ (0 HTTP request, mã hóa %22 không chứa dấu nháy đơn/kép thô để an toàn tuyệt đối trong mọi thuộc tính HTML)
  */
 export const FALLBACK_FOOD_IMAGE =
-  "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Crect width='160' height='160' rx='20' fill='%23fffaf0'/%3E%3Ctext x='50%25' y='52%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='16' fill='%23d71920'%3EJollibee%3C/text%3E%3C/svg%3E";
+  'data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%22160%22%20height=%22160%22%20viewBox=%220%200%20160%20160%22%3E%3Crect%20width=%22160%22%20height=%22160%22%20rx=%2220%22%20fill=%22%23fffaf0%22/%3E%3Ctext%20x=%2250%25%22%20y=%2252%25%22%20dominant-baseline=%22middle%22%20text-anchor=%22middle%22%20font-family=%22sans-serif%22%20font-weight=%22800%22%20font-size=%2216%22%20fill=%22%23d71920%22%3EJollibee%3C/text%3E%3C/svg%3E';
 
 /**
  * Mã hóa an toàn chuỗi văn bản chống tấn công XSS

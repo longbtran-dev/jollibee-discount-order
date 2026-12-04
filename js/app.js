@@ -2,8 +2,8 @@
  * Khởi tạo và điều phối giao diện ứng dụng chính
  */
 import { Cart } from './cart.js';
-import { ComboModal } from './components/combo-modal.js';
-import { CartDrawer } from './components/cart-drawer.js?v=3.7';
+import { ComboModal } from './components/combo-modal.js?v=3.8';
+import { CartDrawer } from './components/cart-drawer.js?v=3.8';
 import { ImageModal } from './components/image-modal.js';
 import { InfoModal } from './components/info-modal.js';
 import { showToast, showUndoToast } from './components/ui-feedback.js';
@@ -1266,6 +1266,20 @@ export class JollibeeApp {
     const searchInput = document.getElementById('menu-search-input');
     const clearBtn = document.getElementById('clear-search-btn');
     const menuSectionsEl = document.getElementById('menu-sections-container');
+
+    // Chốt chặn dự phòng toàn cục: nếu bất kỳ thẻ <img> nào lỗi mạng thì tự thay bằng FALLBACK_FOOD_IMAGE
+    document.addEventListener(
+      'error',
+      e => {
+        const img = e.target;
+        if (img && String(img.tagName || '').toUpperCase() === 'IMG' && img.src !== FALLBACK_FOOD_IMAGE) {
+          img.src = FALLBACK_FOOD_IMAGE;
+          img.classList?.add('is-loaded');
+          img.parentElement?.classList?.remove('skeleton-shimmer');
+        }
+      },
+      true
+    );
 
     // Gỡ hiệu ứng Shimmer & hiện ảnh mượt ngay khi từng ảnh món ăn tải xong
     menuSectionsEl?.addEventListener(

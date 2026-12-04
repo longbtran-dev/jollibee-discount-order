@@ -188,6 +188,8 @@ describe('Utility Functions', () => {
     assert.equal(safeImageUrl('images/products/ga.jpg'), 'images/products/ga.jpg');
     assert.equal(safeImageUrl('images/a"b.jpg'), 'images/a&quot;b.jpg');
     assert.ok(FALLBACK_FOOD_IMAGE.startsWith('data:image/svg+xml'));
+    assert.equal(FALLBACK_FOOD_IMAGE.includes("'"), false, 'FALLBACK_FOOD_IMAGE không được chứa nháy đơn thô gây lỗi cú pháp onerror');
+    assert.equal(FALLBACK_FOOD_IMAGE.includes('"'), false, 'FALLBACK_FOOD_IMAGE không được chứa nháy kép thô');
   });
 
   it('trapFocusInModal giữ vòng lặp phím Tab trong Modal và khôi phục Focus khi đóng', () => {

@@ -189,7 +189,7 @@ export class ComboModal {
         const iconHtml = isNone
           ? `<div class="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center text-gray-500 font-bold border border-gray-200 flex-shrink-0">${IconMinus('w-5 h-5')}</div>`
           : (opt.image
-              ? `<img src="${safeImageUrl(opt.image)}" alt="${escapeHtml(opt.name)}" width="48" height="48" loading="lazy" decoding="async" class="w-12 h-12 object-contain rounded bg-white p-1 border border-amber-100 flex-shrink-0" onerror="this.onerror=null; this.src='${FALLBACK_FOOD_IMAGE}'">`
+              ? `<img src="${safeImageUrl(opt.image)}" alt="${escapeHtml(opt.name)}" width="48" height="48" decoding="async" class="w-12 h-12 object-contain rounded bg-white p-1 border border-amber-100 flex-shrink-0" onerror="this.onerror=null; this.src='${FALLBACK_FOOD_IMAGE}'">`
               : `<div class="w-12 h-12 rounded bg-amber-50 flex items-center justify-center text-amber-700 border border-amber-100 flex-shrink-0">${IconShoppingBag('w-6 h-6')}</div>`);
 
         optionsListHtml += `
