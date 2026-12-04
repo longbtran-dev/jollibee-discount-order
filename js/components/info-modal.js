@@ -22,7 +22,7 @@ import {
   IconPhone,
   IconCheckCircle
 } from '../icons.js';
-import { GuideVideoPlayer } from './guide-video-player.js?v=3.9';
+import { GuideVideoPlayer, startLiveMainPageTour } from './guide-video-player.js?v=4.0';
 
 const TAB_ORDER = ['guide', 'reviews', 'policy'];
 
@@ -390,7 +390,7 @@ export class InfoModal {
 
     container.innerHTML = `
       <div id="info-modal-backdrop" class="fixed inset-0 z-[120] bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-backdrop" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
-        <div id="info-modal-panel" class="relative w-full max-w-lg max-h-[88vh] bg-gray-50 rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-modal-panel transform-gpu will-change-transform border border-gray-100">
+        <div id="info-modal-panel" class="relative w-full max-w-xl max-h-[90vh] bg-gray-50 rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-modal-panel transform-gpu will-change-transform border border-gray-100">
           <!-- Header -->
           <div class="flex items-center justify-between px-4 py-3.5 bg-[#d71920] text-white flex-shrink-0">
             <h3 id="info-modal-title" class="font-extrabold text-sm sm:text-base truncate pr-2">
@@ -482,7 +482,12 @@ export class InfoModal {
         ? container.querySelector('#guide-coded-video-player')
         : null;
       if (playerRoot) {
-        this._guidePlayer = new GuideVideoPlayer(playerRoot, this.config).mount();
+        this._guidePlayer = new GuideVideoPlayer(playerRoot, this.config, {
+          onStartLiveTour: () => {
+            this.close();
+            startLiveMainPageTour(this.config);
+          }
+        }).mount();
         if (this.activeTab !== 'guide') {
           this._guidePlayer.pause();
         }

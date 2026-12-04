@@ -104,12 +104,13 @@ export function debounce(fn, delay = 200) {
 // Quản lý tập trung ngăn xếp Modal (LIFO Modal Stack) & Khóa cuộn Body an toàn
 // ============================================================================
 let activeModalCount = 0;
-const openModalStack = []; // [{ id: string, onEscape: Function }]
+const openModalStack = []; // [{ id: string, onEscape: Function, lockScroll: boolean }]
 let boundEscDoc = null;
 
 function syncBodyOverflowClass() {
   if (typeof document === 'undefined' || !document.body || !document.body.classList) return;
-  if (activeModalCount + openModalStack.length > 0) {
+  const lockingStackCount = openModalStack.filter(m => m.lockScroll !== false).length;
+  if (activeModalCount + lockingStackCount > 0) {
     document.body.classList.add('overflow-hidden');
   } else {
     document.body.classList.remove('overflow-hidden');
@@ -132,14 +133,16 @@ function handleGlobalEscape(e) {
  * và đảm bảo nhấn phím Escape chỉ đóng đúng Modal đang nằm trên đỉnh.
  * @param {string} id
  * @param {Function} [onEscape]
+ * @param {object} [options]
+ * @param {boolean} [options.lockScroll=true]
  */
-export function registerOpenModal(id, onEscape) {
+export function registerOpenModal(id, onEscape, { lockScroll = true } = {}) {
   if (!id) return;
   const existingIdx = openModalStack.findIndex(m => m.id === id);
   if (existingIdx !== -1) {
     openModalStack.splice(existingIdx, 1);
   }
-  openModalStack.push({ id, onEscape });
+  openModalStack.push({ id, onEscape, lockScroll: lockScroll !== false });
 
   syncBodyOverflowClass();
 

@@ -8,9 +8,9 @@
 - **Cập nhật lần cuối:** `2026-12-04`
 - **Nhánh triển khai:** `master` (tự động deploy lên Vercel `https://jollibee-discount-order.vercel.app`)
 - **Phiên bản Cache-Busting hiện hành:**
-  - `css/tailwind.min.css?v=3.9` (`index.html`)
-  - `config.js?v=3.6` & `js/app.js?v=3.9` (`index.html`)
-  - `info-modal.js?v=3.9` & `guide-video-player.js?v=3.9` (`js/components/info-modal.js`)
+  - `css/tailwind.min.css?v=4.0` (`index.html`)
+  - `config.js?v=3.6` & `js/app.js?v=4.0` (`index.html`)
+  - `info-modal.js?v=4.0` & `guide-video-player.js?v=4.0` (`js/components/info-modal.js`)
   - `combo-modal.js?v=3.8` & `cart-drawer.js?v=3.8` (`js/app.js`) & `time-picker.js?v=3.3` (`js/components/cart-drawer.js`)
 - **Trạng thái kiểm thử:** **100% PASS** (`node --test tests/*.test.js` — 14 bộ test bao gồm `tests/info_modal.test.js`, `tests/motion_and_states.test.js` và `tests/docs_sync.test.js`).
 - **Thông tin vận hành đang cấu hình (`config.js`):**
@@ -19,11 +19,12 @@
   - Giảm giá: `-15.000đ` mỗi `100.000đ` tiền gốc (đơn tối thiểu `100.000đ`) | Freeship đơn gốc từ `200.000đ` (dưới `200.000đ` ship `10.000đ`, ăn tại quán `0đ`).
   - Giờ hoạt động nhận đơn ăn tại quán: `09:00 – 21:00` (giờ Việt Nam, chuẩn bị đơn tối thiểu `30 phút`).
   - Bảo vệ chống F12 / chuột phải: **Đang bật** (`enableContentProtection: true`).
-  - Video hướng dẫn: Mặc định chạy sẵn **Trình phát Video Mô Phỏng 5 Bước Bằng Code (`GuideVideoPlayer`)** ngay trong tab *Hướng Dẫn* (chủ shop vẫn có thể dán link YouTube / Shorts / MP4 vào `guideVideoUrl` nếu muốn thay bằng video quay thật).
+  - Video hướng dẫn: Mặc định chạy sẵn **Trình phát Video Hướng Dẫn 8 Bước Giao Diện Chính (`GuideVideoPlayer` v4.0)** kèm chế độ **Thực Hành Chỉ Dẫn Trực Tiếp Trên Giao Diện Chính (`startLiveMainPageTour`)** ngay trong tab *Hướng Dẫn* (chủ shop vẫn có thể dán link YouTube / Shorts / MP4 vào `guideVideoUrl` nếu muốn thay bằng video quay thật).
 
 ---
 
 ## 2. Nhật Ký Thay Đổi Gần Nhất (Mới Nhất Ở Trên)
+- **`2026-12-04` — Nâng cấp Video Hướng Dẫn v4.0 Chi Tiết 8 Chương Giao Diện Thật, Con Trỏ Mũi Tên Mới & Tour Trực Tiếp (`js/components/guide-video-player.js`, `js/components/info-modal.js`, `js/utils.js`, `css/input.css`, `tests/info_modal.test.js`):** Thay con trỏ bàn tay tròn đỏ bằng mũi tên chuột sắc nét chuẩn macOS/Figma (`buildSleekCursorSvg`, neo đúng mũi nhọn `(0,0)` không che chữ, tự lật nhãn hành động sang trái khi gần mép phải); nâng cấp video lên 8 chương chi tiết lấy nguyên giao diện chính & ảnh món thật từ `data/menu.json` (Tìm món → Tùy chỉnh Combo → Gom 200k Freeship → Chọn Giao tận nơi / Ăn tại quán → Vòng cuộn giờ `09:00 – 21:00` → Điền 2 ô `Họ` & `Tên` chuẩn App Jollibee → Bảng thanh toán & Sao chép đơn → Chat Zalo `0985194873` chủ shop phản hồi xác nhận ngay); bổ sung nút *"Thực Hành Chỉ Dẫn Trực Tiếp Trên Giao Diện Chính"* (`startLiveMainPageTour`) soi sáng từng nút thật trên trang.
 - **`2026-12-04` — Trình phát Video Hướng Dẫn Đặt Đơn 5 Bước Bằng Code (`js/components/guide-video-player.js`, `js/components/info-modal.js`, `css/input.css`, `tests/info_modal.test.js`):** Xây dựng video mô phỏng tương tác 60fps ngay trong tab *Hướng Dẫn* gồm 5 chương chi tiết (Chọn món & Tùy chỉnh Combo → Mở Giỏ & Chọn Giao tận nơi / Ăn tại quán → Điền Họ/Tên/SĐT & Báo giá → Sao chép đơn 1 chạm → Mô phỏng khung chat Zalo `0985194873` khách dán gửi đơn và chủ shop phản hồi xác nhận ngay), kèm con trỏ bàn tay ảo, sóng chạm, thanh tiến trình Story, nút Tạm dừng / Xem lại và tự động tạm dừng khi đổi tab.
 - **`2026-12-04` — Khắc phục mã hóa SVG dự phòng & tải tức thì ảnh tùy chọn trong `ComboModal` (`js/utils.js`, `js/components/combo-modal.js`, `js/app.js`):** Mã hóa chuẩn `%22` cho `FALLBACK_FOOD_IMAGE` (tránh lỗi nháy đơn trong `onerror`), thêm trình nghe `error` toàn cục dự phòng khi đứt mạng/tắt localhost, và gỡ `loading="lazy"` cho ảnh nhỏ `48x48` bên trong `ComboModal` để hiện tức thì ngay khi mở.
 - **`2026-12-04` — Shimmer Skeleton, Empty States thông minh, View Transitions & Hiệu ứng Magic UI (`index.html`, `css/input.css`, `js/effects.js`, `js/app.js`, `js/components/cart-drawer.js`, `tests/motion_and_states.test.js`):** Nâng cấp khung xương Shimmer khớp bố cục thẻ món thật & ảnh hiện dần êm ái; bổ sung chip lọc nhanh 1 chạm khi Tìm kiếm trống và gợi ý chọn ngay Combo bán chạy khi Giỏ hàng trống; tích hợp Browser View Transitions API + Staggered Spring khi lọc món/đổi hình thức giỏ hàng, Number Ticker lăn số tiền mượt mà và viền tia sáng `.magic-border-beam` cho thẻ *Bán chạy #1*.

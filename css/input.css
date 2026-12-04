@@ -267,30 +267,43 @@ body {
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* 5. Hiệu ứng cho Trình phát Video Hướng Dẫn Bằng Code (GuideVideoPlayer 60fps) */
+/* 5. Hiệu ứng cho Trình phát Video Hướng Dẫn Bằng Code & Live Tour (GuideVideoPlayer v4.0 60fps) */
 .guide-virtual-cursor {
   transition:
-    left 0.62s cubic-bezier(0.22, 1, 0.36, 1),
-    top 0.62s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.25s ease;
+    left 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease;
   will-change: left, top, transform;
+  transform-origin: 4px 4px;
 }
 .guide-virtual-cursor.is-pressing {
-  transform: scale3d(0.84, 0.84, 1);
+  transform: scale3d(0.86, 0.86, 1) rotate(-6deg);
 }
 @keyframes guide-tap-ripple {
   0% {
     opacity: 0.95;
-    transform: translate(-50%, -50%) scale3d(0.35, 0.35, 1);
+    transform: translate(-50%, -50%) scale3d(0.25, 0.25, 1);
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -50%) scale3d(2.3, 2.3, 1);
+    transform: translate(-50%, -50%) scale3d(2.4, 2.4, 1);
   }
 }
 .animate-guide-ripple {
-  animation: guide-tap-ripple 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: guide-tap-ripple 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes guide-spotlight-pulse {
+  0%, 100% { box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.62), 0 0 0 3px #ffc72c; }
+  50% { box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.62), 0 0 0 6px #d71920; }
+}
+.guide-tour-spotlight {
+  transition:
+    top 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: guide-spotlight-pulse 1.8s ease-in-out infinite;
 }
 @keyframes guide-bubble-pop {
   0% {

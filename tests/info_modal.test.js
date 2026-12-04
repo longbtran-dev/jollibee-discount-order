@@ -1,7 +1,12 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { InfoModal, resolveVideoEmbed } from '../js/components/info-modal.js';
-import { GuideVideoPlayer, GUIDE_VIDEO_SCENES } from '../js/components/guide-video-player.js';
+import {
+  GuideVideoPlayer,
+  GUIDE_VIDEO_SCENES,
+  buildSleekCursorSvg,
+  startLiveMainPageTour
+} from '../js/components/guide-video-player.js';
 import { getActiveModalCount, resetActiveModalCount } from '../js/utils.js';
 
 describe('InfoModal (Guide Video, Customer Reviews & Policies)', () => {
@@ -52,12 +57,13 @@ describe('InfoModal (Guide Video, Customer Reviews & Policies)', () => {
 
     const modal = new InfoModal(config);
 
-    // 1. Mở tab Hướng dẫn khi guideVideoUrl đang trống -> tự động hiển thị Trình phát Video Hướng Dẫn Bằng Code 5 bước
+    // 1. Mở tab Hướng dẫn khi guideVideoUrl đang trống -> tự động hiển thị Trình phát Video Hướng Dẫn 8 bước giao diện thật + nút Tour trực tiếp
     modal.open('guide');
     assert.equal(getActiveModalCount(), 1);
     assert.ok(mockContainer.innerHTML.includes('Hướng dẫn'));
     assert.ok(mockContainer.innerHTML.includes('id="guide-coded-video-player"'), 'Phải nhúng trình phát video mô phỏng bằng code');
-    assert.ok(mockContainer.innerHTML.includes('5. Gửi Zalo/FB'), 'Có đủ 5 chương tới bước nhắn tin gửi shop');
+    assert.ok(mockContainer.innerHTML.includes('8. Gửi Zalo &amp; Nhận đơn'), 'Có đủ 8 chương chi tiết tới bước nhắn tin Zalo gửi shop');
+    assert.ok(mockContainer.innerHTML.includes('id="btn-start-live-tour"'), 'Có nút kích hoạt Tour thực hành trực tiếp trên giao diện chính');
     assert.ok(mockContainer.innerHTML.includes('https://www.facebook.com/trnblng'));
 
     // 2. Chuyển sang tab Đánh giá / Feedback
@@ -172,8 +178,13 @@ describe('InfoModal (Guide Video, Customer Reviews & Policies)', () => {
     modal.close();
   });
 
-  it('GuideVideoPlayer mô phỏng đủ 5 bước đặt hàng và khung chat Zalo gửi đơn + chủ shop xác nhận', () => {
-    assert.equal(GUIDE_VIDEO_SCENES.length, 5, 'Phải có đầy đủ 5 cảnh từ chọn món đến gửi tin nhắn Zalo');
+  it('GuideVideoPlayer tái hiện 8 bước trên giao diện chính thật, con trỏ mũi tên hiện đại & mô phỏng chat Zalo gửi đơn', () => {
+    assert.equal(GUIDE_VIDEO_SCENES.length, 8, 'Phải có đầy đủ 8 chương chi tiết trên giao diện chính tới bước chat Zalo');
+
+    const cursorSvgHtml = buildSleekCursorSvg('Bấm chọn');
+    assert.ok(cursorSvgHtml.includes('<svg'), 'Con trỏ mới là mũi tên vector sắc nét');
+    assert.ok(cursorSvgHtml.includes('#0F172A'), 'Mũi tên màu đen viền trắng nổi bật chuẩn macOS/Figma');
+    assert.ok(cursorSvgHtml.includes('id="guide-cursor-action-pill"'), 'Có nhãn hành động động đi kèm con trỏ');
 
     const stageEl = { innerHTML: '' };
     const badgeEl = { textContent: '' };
@@ -181,6 +192,7 @@ describe('InfoModal (Guide Video, Customer Reviews & Policies)', () => {
     const titleEl = { textContent: '' };
     const descEl = { textContent: '' };
     const cursorEl = { style: {}, classList: { add() {}, remove() {} } };
+    const cursorPillEl = { textContent: '', className: '' };
     const rippleEl = { offsetWidth: 20, classList: { add() {}, remove() {} } };
     let toggleClickHandler = null;
     const toggleBtn = {
@@ -206,6 +218,7 @@ describe('InfoModal (Guide Video, Customer Reviews & Policies)', () => {
         if (sel === '#guide-caption-title') return titleEl;
         if (sel === '#guide-caption-desc') return descEl;
         if (sel === '#guide-virtual-cursor') return cursorEl;
+        if (sel === '#guide-cursor-action-pill') return cursorPillEl;
         if (sel === '#guide-cursor-ripple') return rippleEl;
         if (sel === '#guide-player-toggle') return toggleBtn;
         return null;
@@ -230,23 +243,37 @@ describe('InfoModal (Guide Video, Customer Reviews & Policies)', () => {
 
     const player = new GuideVideoPlayer(rootEl, { hotline: '0985194873' }).mount();
     assert.equal(player.isPlaying, true);
-    assert.ok(stageEl.innerHTML.includes('Combo Cặp Đôi Ăn Ý'), 'Bước 1 hiển thị thẻ Combo bán chạy');
+    assert.ok(stageEl.innerHTML.includes('images/products/4000742_cap-oi-an-y.jpg'), 'Bước 1 hiển thị ảnh thật của Combo Cặp Đôi Ăn Ý trên giao diện chính');
 
-    // Chuyển tới Bước 5 (index = 4): Mô phỏng khung chat Zalo gửi đơn cho shop & phản hồi từ chủ shop
+    // Bước 2 (index = 1): Giao diện ComboModal thật với ảnh tùy chọn thật
+    player.goToScene(1, true);
+    assert.equal(stepNumEl.textContent, '2');
+    assert.ok(stageEl.innerHTML.includes('images/options/668_1-mieng-ga-sot-cay.jpg'), 'Bước 2 hiển thị ảnh tùy chọn Gà Sốt Cay thật');
+
+    // Bước 5 (index = 4): Vòng cuộn chọn giờ Ăn Tại Quán 09:00 – 21:00
     player.goToScene(4, true);
-    assert.equal(stepNumEl.textContent, '5');
-    assert.ok(stageEl.innerHTML.includes('0985194873'), 'Bước 5 hiển thị đúng SĐT Zalo của shop');
+    assert.ok(stageEl.innerHTML.includes('09:00 – 21:00'), 'Bước 5 hướng dẫn vòng cuộn hẹn giờ 09:00 – 21:00');
 
-    // Tua rAF từng nhịp 100ms qua pha 1 (1800ms: khách dán gửi đơn) -> pha 2 (3800ms: chủ shop xác nhận đơn ngay)
-    for (let t = 1000; t <= 3000; t += 100) {
+    // Bước 6 (index = 5): Form tách 2 ô Họ * và Tên * chuẩn App Jollibee
+    player.goToScene(5, true);
+    assert.ok(stageEl.innerHTML.includes('Họ (chuẩn App Jollibee) *'), 'Bước 6 hiển thị ô Họ & Tên tách đôi');
+
+    // Bước 8 (index = 7): Mô phỏng khung chat Zalo gửi đơn cho shop & phản hồi xác nhận từ chủ shop
+    player.goToScene(7, true);
+    assert.equal(stepNumEl.textContent, '8');
+    assert.ok(stageEl.innerHTML.includes('0985194873'), 'Bước 8 hiển thị đúng SĐT Zalo của shop');
+    assert.ok(cursorPillEl.className.includes('right-4'), 'Con trỏ sát mép phải (>62%) tự lật nhãn sang trái để không tràn khung');
+
+    // Tua rAF từng nhịp 100ms qua pha 1 (2100ms: khách dán gửi đơn) -> pha 2 (4400ms: longbtran.shop phản hồi ngay)
+    for (let t = 1000; t <= 3300; t += 100) {
       rafCb?.(t);
     }
     assert.ok(stageEl.innerHTML.includes('ĐƠN ĐẶT HỘ JOLLIBEE'), 'Hiện bong bóng tin nhắn đơn hàng khách vừa dán');
 
-    for (let t = 3100; t <= 5100; t += 100) {
+    for (let t = 3400; t <= 5800; t += 100) {
       rafCb?.(t);
     }
-    assert.ok(stageEl.innerHTML.includes('Chủ shop xác nhận ngay'), 'Hiện bong bóng phản hồi xác nhận của chủ shop');
+    assert.ok(stageEl.innerHTML.includes('longbtran.shop phản hồi ngay'), 'Hiện bong bóng phản hồi xác nhận của chủ shop');
 
     // Kiểm tra nút Tạm dừng / Phát tiếp
     toggleClickHandler?.();
@@ -256,5 +283,84 @@ describe('InfoModal (Guide Video, Customer Reviews & Policies)', () => {
 
     player.destroy();
     assert.equal(player.isPlaying, false);
+  });
+
+  it('startLiveMainPageTour soi sáng trực tiếp phần tử thật trên giao diện chính mà không khóa cuộn trang (lockScroll: false)', () => {
+    resetActiveModalCount();
+    const bodyClasses = new Set();
+    let appendedOverlay = null;
+    const listeners = {};
+
+    const createSubEl = () => ({
+      style: {},
+      textContent: '',
+      querySelector() { return { textContent: '' }; },
+      addEventListener(ev, fn) {
+        listeners[`${this.id}:${ev}`] = fn;
+      }
+    });
+
+    const subMap = {
+      '#live-tour-spotlight': Object.assign(createSubEl(), { id: 'live-tour-spotlight' }),
+      '#live-tour-cursor': Object.assign(createSubEl(), { id: 'live-tour-cursor' }),
+      '#live-tour-step-badge': Object.assign(createSubEl(), { id: 'live-tour-step-badge' }),
+      '#live-tour-title': Object.assign(createSubEl(), { id: 'live-tour-title' }),
+      '#live-tour-desc': Object.assign(createSubEl(), { id: 'live-tour-desc' }),
+      '#btn-live-tour-prev': Object.assign(createSubEl(), { id: 'btn-live-tour-prev' }),
+      '#btn-live-tour-next': Object.assign(createSubEl(), { id: 'btn-live-tour-next' }),
+      '#btn-live-tour-close': Object.assign(createSubEl(), { id: 'btn-live-tour-close' }),
+      '#live-tour-next-label': Object.assign(createSubEl(), { id: 'live-tour-next-label' }),
+      '#live-tour-card': Object.assign(createSubEl(), { id: 'live-tour-card' })
+    };
+
+    const mockTarget = {
+      getBoundingClientRect: () => ({ top: 140, left: 24, bottom: 184, width: 320, height: 44 }),
+      scrollIntoView() {}
+    };
+
+    global.window = {
+      innerHeight: 800,
+      innerWidth: 1024,
+      addEventListener() {},
+      removeEventListener() {}
+    };
+
+    global.document = {
+      body: {
+        classList: {
+          add: (c) => bodyClasses.add(c),
+          remove: (c) => bodyClasses.delete(c)
+        },
+        appendChild(el) {
+          appendedOverlay = el;
+        }
+      },
+      getElementById: () => null,
+      querySelector: () => mockTarget,
+      createElement: () => ({
+        id: '',
+        className: '',
+        innerHTML: '',
+        setAttribute() {},
+        querySelector: (sel) => subMap[sel] || null,
+        remove() { appendedOverlay = null; }
+      }),
+      addEventListener() {},
+      removeEventListener() {}
+    };
+
+    const tour = startLiveMainPageTour({ hotline: '0985194873' });
+    assert.ok(appendedOverlay, 'Đã gắn lớp phủ hướng dẫn trực tiếp lên trang chính');
+    assert.equal(bodyClasses.has('overflow-hidden'), false, 'Không được khóa overflow-hidden trên body để trang tự cuộn mượt');
+    assert.ok(subMap['#live-tour-title'].textContent.includes('Bước 1/5'), 'Hiển thị tiêu đề Bước 1/5');
+
+    // Bấm Bước tiếp theo -> sang Bước 2/5
+    listeners['btn-live-tour-next:click']?.();
+    assert.ok(subMap['#live-tour-title'].textContent.includes('Bước 2/5'), 'Chuyển sang Bước 2/5 trên giao diện chính');
+
+    // Đóng Tour -> gỡ sạch overlay
+    tour.close();
+    assert.equal(appendedOverlay, null, 'Đã gỡ sạch lớp phủ tour khi đóng');
+    assert.equal(getActiveModalCount(), 0);
   });
 });
